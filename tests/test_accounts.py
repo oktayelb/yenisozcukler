@@ -3,6 +3,7 @@
 import json
 from unittest.mock import patch
 
+from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
@@ -112,6 +113,22 @@ class LoginViewTests(TestCase):
         )
         self.assertEqual(resp.status_code, 200)
         self.assertTrue(resp.json()['success'])
+
+    @patch('core.http.http_requests.post', side_effect=_turnstile_ok)
+    def test_login_upgrades_old_pbkdf2_password_to_argon2(self, _mock):
+        self.user.password = make_password('correct123', hasher='pbkdf2_sha256')
+        self.user.save()
+
+        resp = self.client.post(
+            reverse('login'),
+            data=json.dumps({'username': 'loginuser', 'password': 'correct123', 'token': 'tok'}),
+            content_type='application/json',
+        )
+
+        self.assertEqual(resp.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.password.startswith('argon2$argon2id$v=19$m=19456,t=2,p=1$'))
+        self.assertTrue(self.user.check_password('correct123'))
 
     @patch('core.http.http_requests.post', side_effect=_turnstile_ok)
     def test_login_wrong_password(self, _mock):
