@@ -80,7 +80,6 @@ def check_turnstile(request):
 @ratelimit(key=universal_rate_key, rate='5/m', method='POST')
 @api_view(['POST'])
 @permission_classes([])
-@transaction.atomic
 def add(request):
     if not request.user.is_authenticated and not use_word_turnstile_pass(request):
         captcha_token = request.data.get('cf_turnstile_response')
@@ -95,16 +94,17 @@ def add(request):
         if request.user.is_authenticated:
             save_kwargs['user'] = request.user
         
-        word = serializer.save(**save_kwargs)
-        
-        if request.user.is_authenticated:
-            Vote.objects.create(
-                word=word,
-                user=request.user,
-                value=1
-            )
-            word.score = 1
-            word.save(update_fields=['score'])
+        with transaction.atomic():
+            word = serializer.save(**save_kwargs)
+
+            if request.user.is_authenticated:
+                Vote.objects.create(
+                    word=word,
+                    user=request.user,
+                    value=1
+                )
+                word.score = 1
+                word.save(update_fields=['score'])
 
         log_activity(request, detail=f'"{word.word}" (#{word.id}) onay bekliyor')
         return Response({'success': True})

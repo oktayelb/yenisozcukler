@@ -4,8 +4,8 @@ from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
-from django.db import IntegrityError, transaction
-from django.test import TestCase, override_settings
+from django.db import IntegrityError, connection, transaction
+from django.test import TestCase, TransactionTestCase, override_settings
 from django.urls import reverse
 
 from category.models import Category
@@ -606,3 +606,35 @@ class WordIndexTests(TestCase):
         _make_approved_word(user=self.user, word='armağan', definition='hediye')
         words = [entry['word'] for entry in self.client.get(reverse('get_word_index')).json()['words']]
         self.assertEqual(words[0], 'armağan')
+
+
+@override_settings(RATELIMIT_ENABLE=False)
+class AddWordTransactionTests(TransactionTestCase):
+
+    def _add_word(self):
+        return self.client.post(
+            reverse('add_word'),
+            data=json.dumps({
+                'word': 'deneme', 'definition': 'tanım', 'example': 'örnek.', 'etymology': 'köken',
+                'cf_turnstile_response': 'token',
+            }),
+            content_type='application/json',
+        )
+
+    def test_turnstile_check_runs_outside_transaction(self):
+        in_transaction = []
+
+        def fake_verify(token):
+            in_transaction.append(connection.in_atomic_block)
+            return True
+
+        with patch('words.views.words.verify_turnstile', side_effect=fake_verify):
+            self.assertEqual(self._add_word().status_code, 200)
+        self.assertEqual(in_transaction, [False])
+
+    def test_word_is_not_saved_when_its_vote_fails(self):
+        self.client.force_login(User.objects.create_user(username='writer', password='pass123'))
+        with patch('words.views.words.Vote.objects.create', side_effect=IntegrityError):
+            with self.assertRaises(IntegrityError):
+                self._add_word()
+        self.assertFalse(Word.objects.exists())
