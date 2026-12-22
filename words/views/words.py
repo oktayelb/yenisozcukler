@@ -24,7 +24,7 @@ from words.utils import (
 @ratelimit(key='ip', rate='1000/m', method='GET')
 @api_view(['GET'])
 @permission_classes([])
-def get_words(request, word_slug=None):
+def get(request, word_slug=None):
     words = (
         Word.objects.filter(status='approved')
         .annotate(comment_count=Count('comments'))
@@ -50,7 +50,7 @@ def get_words(request, word_slug=None):
 @ratelimit(key='ip', rate='600/m', method='GET')
 @api_view(['GET'])
 @permission_classes([])
-def get_word_index(request):
+def get_index(request):
     words = Word.objects.filter(status='approved', slug__isnull=False)
 
     entries = []
@@ -69,7 +69,7 @@ def get_word_index(request):
 @ratelimit(key='ip', rate='10/m', method='POST')
 @api_view(['POST'])
 @permission_classes([])
-def check_word_turnstile(request):
+def check_turnstile(request):
     if not verify_turnstile(request.data.get('cf_turnstile_response')):
         return Response({'success': False, 'error': 'Lütfen robot olmadığınızı doğrulayın.'}, status=400)
 
@@ -81,7 +81,7 @@ def check_word_turnstile(request):
 @api_view(['POST'])
 @permission_classes([])
 @transaction.atomic
-def add_word(request):
+def add(request):
     if not request.user.is_authenticated and not use_word_turnstile_pass(request):
         captcha_token = request.data.get('cf_turnstile_response')
         if not verify_turnstile(captcha_token):

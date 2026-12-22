@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 @ratelimit(key=universal_rate_key, rate='60/m', method='GET')
 @api_view(['GET'])
-def get_notifications(request):
+def get(request):
     page_number = request.GET.get('page', 1)
     limit = min(int(request.GET.get('limit', 20)), 50)
 
@@ -39,14 +39,14 @@ def get_notifications(request):
 
 @ratelimit(key=universal_rate_key, rate='120/m', method='GET')
 @api_view(['GET'])
-def get_unread_count(request):
+def count_unread(request):
     count = Notification.objects.filter(recipient=request.user, is_read=False, is_active=True).count()
     return Response({'success': True, 'unread_count': count})
 
 
 @ratelimit(key=universal_rate_key, rate='30/m', method='POST')
 @api_view(['POST'])
-def mark_notifications_read(request):
+def mark_read(request):
     ids = request.data.get('ids')
     qs = Notification.objects.filter(recipient=request.user, is_read=False, is_active=True)
     

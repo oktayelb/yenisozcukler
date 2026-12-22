@@ -19,7 +19,7 @@ from words.models import Word
 @ratelimit(key='ip', rate='1000/m', method='GET')
 @api_view(['GET'])
 @permission_classes([])
-def get_comments(request, word_id):
+def get(request, word_id):
     page = request.GET.get('page', 1)
     try:
         limit = int(request.GET.get('limit', 10))
@@ -63,7 +63,7 @@ def get_comments(request, word_id):
 @ratelimit(key=universal_rate_key, rate='10/m', method='POST')
 @api_view(['POST'])
 @transaction.atomic
-def add_comment(request):
+def add(request):
     serializer = CommentCreateSerializer(data=request.data)
     
     if serializer.is_valid():

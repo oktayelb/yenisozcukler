@@ -12,7 +12,7 @@ from .logger import log_activity
 @csrf_exempt
 @require_POST
 @ratelimit(key='ip', rate='10/m', method='POST', block=False)
-def ban_pass_view(request):
+def grant_pass(request):
     next_url = ban_pass.safe_next_url(request, request.POST.get('next'))
 
     if getattr(request, 'limited', False):

@@ -5,8 +5,8 @@ from rest_framework.response import Response
 
 from django.shortcuts import get_object_or_404
 from django_ratelimit.decorators import ratelimit
+from django.contrib import auth
 from django.contrib.auth.models import User
-from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Count, Sum
@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 @ratelimit(key=login_username_key, rate='5/10m', method='POST')
 @api_view(['POST'])
 @permission_classes([])
-def login_view(request):
+def login(request):
     captcha_token = request.data.get('token')
     if not verify_turnstile(captcha_token):
         log_activity(request, 'login_failed', detail='CAPTCHA doğrulanamadı')
@@ -46,20 +46,20 @@ def login_view(request):
     except User.MultipleObjectsReturned:
         canonical_username = username
 
-    user = authenticate(request, username=canonical_username, password=password)
+    user = auth.authenticate(request, username=canonical_username, password=password)
 
     if user is None:
         log_activity(request, detail='Hatalı kullanıcı adı veya şifre', username=canonical_username)
         return Response({'success': False, 'error': 'Bu kullanıcı adı veya şifre hatalı.'}, status=400)
     
-    login(request, user)    
+    auth.login(request, user)    
 
     return Response({'success': True, 'username': user.username, 'message': 'Giriş başarılı.'})
 
 @ratelimit(key=universal_rate_key, rate='2/h', method='POST')
 @api_view(['POST'])
 @permission_classes([])
-def register_view(request):
+def register(request):
     captcha_token = request.data.get('token')
     if not verify_turnstile(captcha_token):
         log_activity(request, 'register_failed', detail='CAPTCHA doğrulanamadı')
@@ -83,14 +83,14 @@ def register_view(request):
         try:
             with transaction.atomic():
                 user = User.objects.create_user(username=username, password=password)
-                login(request, user)
+                auth.login(request, user)
                 log_activity(request, 'register', username=user.username)
                 return Response({'success': True, 'username': user.username, 'message': 'Kayıt başarılı.'}, status=201)
         except IntegrityError:
             log_activity(request, 'register_failed', detail='Kullanıcı adı alınmış', username=username)
             return Response({'success': False, 'error': 'Bu kullanıcı adı zaten alınmış.'}, status=400)
         except Exception as e:
-            logger.error('register_view failed for username=%s: %s', username, e, exc_info=True)
+            logger.error('register failed for username=%s: %s', username, e, exc_info=True)
             log_activity(request, 'register_failed', detail='Sunucu hatası', username=username)
             return Response({'success': False, 'error': 'Kayıt oluşturulamadı.'}, status=500)
 
@@ -101,14 +101,14 @@ def register_view(request):
 @ratelimit(key='ip', rate='10/m', method='POST')
 @api_view(['POST'])
 @permission_classes([])
-def logout_view(request):
-    logout(request)
+def logout(request):
+    auth.logout(request)
     return Response({'success': True})
 
 @ratelimit(key='ip', rate='300/m', method='GET')
 @api_view(['GET'])
 @permission_classes([])
-def get_user_profile(request):
+def get_profile(request):
     target_username = request.GET.get('username')
 
     if target_username:
@@ -147,7 +147,7 @@ def change_password(request):
     if len(current_password) > 60:
         return Response({'success': False, 'error': 'Mevcut şifre hatalı.'}, status=400)
 
-    if not authenticate(request, username=user.username, password=current_password):
+    if not auth.authenticate(request, username=user.username, password=current_password):
         log_activity(request, detail='Mevcut şifre hatalı')
         return Response({'success': False, 'error': 'Mevcut şifre hatalı.'}, status=400)
 
@@ -163,7 +163,7 @@ def change_password(request):
 
     user.set_password(new_password)
     user.save()
-    update_session_auth_hash(request, user)
+    auth.update_session_auth_hash(request, user)
     
     log_activity(request, detail='Şifre güncellendi')
     return Response({'success': True, 'message': 'Şifreniz başarıyla güncellendi.'})

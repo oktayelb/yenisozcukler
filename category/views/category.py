@@ -9,7 +9,7 @@ from category.serializers import CategorySerializer
 @ratelimit(key='ip', rate='600/m', method='GET')
 @api_view(['GET'])
 @permission_classes([])
-def get_categories(request):
+def get(request):
     categories = Category.objects.filter(is_active=True)
     serializer = CategorySerializer(categories, many=True)
     return Response({'success': True, 'categories': serializer.data})

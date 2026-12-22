@@ -56,10 +56,10 @@ _ROBOTS_TXT = (
     "Sitemap: https://yenisozcukler.com/sitemap.xml\n"
 )
 
-def robots_txt(request):
+def get_robots(request):
     return HttpResponse(_ROBOTS_TXT, content_type='text/plain')
 
-def sitemap_xml(request):
+def get_sitemap(request):
     words = (
         Word.objects
         .filter(status='approved', slug__isnull=False)
@@ -88,7 +88,7 @@ def sitemap_xml(request):
 
 
 @permission_classes([])
-def index_view(request):
+def show_index(request):
     if is_bot(request.META.get('HTTP_USER_AGENT')):
         words = Word.objects.filter(status='approved').select_related('user').order_by('-timestamp')[:50]
         response = render(request, 'bot_index.html', {'words': words})
@@ -99,7 +99,7 @@ def index_view(request):
     return response
 
 @permission_classes([])
-def category_view(request, slug):
+def show_category(request, slug):
     if is_bot(request.META.get('HTTP_USER_AGENT')):
         category = get_object_or_404(Category, slug=slug)
         words = Word.objects.filter(status='approved', categories=category).select_related('user').order_by('-timestamp')[:50]
@@ -111,7 +111,7 @@ def category_view(request, slug):
     return response
 
 @permission_classes([])
-def word_detail(request, word_slug):
+def show_word(request, word_slug):
     if is_bot(request.META.get('HTTP_USER_AGENT')):
         word = get_object_or_404(
             Word.objects.select_related('user').prefetch_related('categories'),
@@ -126,7 +126,7 @@ def word_detail(request, word_slug):
     return response
 
 @permission_classes([])
-def spa_catchall(request, *args, **kwargs):
+def show_app(request, *args, **kwargs):
     if is_bot(request.META.get('HTTP_USER_AGENT')):
         return HttpResponseNotFound()
     return render(request, 'index.html')
