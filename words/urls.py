@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import comments, votes, words
+from .views import comments, words
 
 urlpatterns = [
     path('api/words', words.get_words, name='get_words'),
@@ -9,5 +9,4 @@ urlpatterns = [
     path('api/word/turnstile-check', words.check_word_turnstile, name='check_word_turnstile'),
     path('api/comments/<int:word_id>', comments.get_comments, name='get_comments'),
     path('api/comment', comments.add_comment, name='add_comment'),
-    path('api/vote/<str:entity_type>/<int:entity_id>', votes.vote, name='vote'),
 ]

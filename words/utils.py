@@ -3,7 +3,7 @@ import time
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.db.models import Q
 
-from .models import WordVote
+from votes.models import Vote
 from .serializers import WordSerializer
 
 DEFAULT_PAGE_SIZE = 20
@@ -72,7 +72,7 @@ def get_user_votes(user, words):
         return {}
 
     word_ids = [word.id for word in words]
-    votes = WordVote.objects.filter(user=user, word_id__in=word_ids)
+    votes = Vote.objects.filter(user=user, word_id__in=word_ids)
     return dict(votes.values_list('word_id', 'value'))
 
 

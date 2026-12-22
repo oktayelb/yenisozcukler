@@ -6,17 +6,17 @@ from django_ratelimit.decorators import ratelimit
 from django.db.models import F
 from django.db import transaction, IntegrityError
 
-from core.http import get_client_ip, universal_rate_key
+from core.http import universal_rate_key
 from logs.logger import log_activity
 from notifications.models import Notification
-from words.models import Comment, CommentVote, Word, WordVote
+from votes.models import Vote
+from words.models import Comment, Word
 
 
 @ratelimit(key=universal_rate_key, rate='15/m', method='POST')
 @api_view(['POST'])
 @transaction.atomic 
 def vote(request, entity_type, entity_id):
-    client_ip = get_client_ip(request)
     user = request.user
     
     action = request.data.get('action') 
@@ -27,12 +27,8 @@ def vote(request, entity_type, entity_id):
 
     if entity_type == 'word':
         ModelClass = Word
-        VoteClass = WordVote
-        lookup_field = 'word'
     elif entity_type == 'comment':
         ModelClass = Comment
-        VoteClass = CommentVote
-        lookup_field = 'comment'
     else:
         return Response({'error': 'Geçersiz tip.'}, status=404)
 
@@ -41,7 +37,8 @@ def vote(request, entity_type, entity_id):
     if entity_type == 'word' and obj.status != 'approved':
         return Response({'error': 'Geçersiz içerik.'}, status=404)
 
-    existing_vote = VoteClass.objects.filter(user=user, **{lookup_field: obj}).first()
+    target = {entity_type: obj}
+    existing_vote = Vote.objects.filter(user=user, **target).first()
     response_action = 'none'
 
     if existing_vote:
@@ -56,13 +53,7 @@ def vote(request, entity_type, entity_id):
             response_action = 'liked' if vote_val == 1 else 'disliked'
     else:
         try:
-            new_vote = VoteClass(
-                value=vote_val,
-                ip_address=client_ip,
-                user=user,
-                **{lookup_field: obj}
-            )
-            new_vote.save()
+            Vote.objects.create(user=user, value=vote_val, **target)
         except IntegrityError:
             return Response({'error': 'Oy zaten kaydedildi.'}, status=409)
         obj.score = F('score') + vote_val
@@ -79,15 +70,13 @@ def vote(request, entity_type, entity_id):
         current_type = like_type if vote_val == 1 else dislike_type
         opposite_type = dislike_type if vote_val == 1 else like_type
 
-        lookup_kwargs = {'word': obj} if entity_type == 'word' else {'comment': obj}
-
         if response_action == 'none':
             Notification.objects.filter(
-                recipient=owner, actor=user, notification_type=current_type, **lookup_kwargs
+                recipient=owner, actor=user, notification_type=current_type, **target
             ).update(is_active=False)
         else:
             Notification.objects.filter(
-                recipient=owner, actor=user, notification_type=opposite_type, **lookup_kwargs
+                recipient=owner, actor=user, notification_type=opposite_type, **target
             ).update(is_active=False)
             
             defaults = {'comment': None} if entity_type == 'word' else {'word': obj.word}
@@ -95,7 +84,7 @@ def vote(request, entity_type, entity_id):
             
             notif, created = Notification.objects.get_or_create(
                 recipient=owner, actor=user, notification_type=current_type, 
-                **lookup_kwargs, defaults=defaults
+                **target, defaults=defaults
             )
             
             if not created and not notif.is_active:

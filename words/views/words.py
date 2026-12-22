@@ -11,7 +11,8 @@ from django.db.models import Count
 from core.http import verify_turnstile, get_client_ip, universal_rate_key
 from core.text import turkish_index_letter, turkish_sort_key
 from logs.logger import log_activity
-from words.models import Word, WordVote
+from votes.models import Vote
+from words.models import Word
 from words.serializers import WordCreateSerializer
 from words.utils import (
     WORD_TURNSTILE_SESSION_KEY, filter_words,
@@ -89,8 +90,7 @@ def add_word(request):
     serializer = WordCreateSerializer(data=request.data, context={'request': request})
     
     if serializer.is_valid():
-        client_ip = get_client_ip(request)
-        save_kwargs = {'status': 'pending', 'ip_address': client_ip}
+        save_kwargs = {'status': 'pending', 'ip_address': get_client_ip(request)}
         
         if request.user.is_authenticated:
             save_kwargs['user'] = request.user
@@ -98,11 +98,10 @@ def add_word(request):
         word = serializer.save(**save_kwargs)
         
         if request.user.is_authenticated:
-            WordVote.objects.create(
+            Vote.objects.create(
                 word=word,
                 user=request.user,
-                value=1,
-                ip_address=client_ip
+                value=1
             )
             word.score = 1
             word.save(update_fields=['score'])

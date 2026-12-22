@@ -4,11 +4,13 @@ from unittest.mock import patch
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
+from django.db import IntegrityError, transaction
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from category.models import Category
 from core.text import turkish_index_letter, turkish_sort_key
+from votes.models import Vote
 from words.models import Comment, Word
 from words.serializers import CommentCreateSerializer, WordCreateSerializer
 from words.utils import WORD_TURNSTILE_PASS_SECONDS, WORD_TURNSTILE_SESSION_KEY
@@ -260,6 +262,26 @@ class VoteTests(TestCase):
             content_type='application/json',
         )
         self.assertEqual(resp.status_code, 404)
+
+    def test_word_and_comment_votes_stay_separate(self):
+        self.client.force_login(self.user)
+        comment = Comment.objects.create(word=self.word, user=self.user, comment='yorum')
+        Vote.objects.create(user=self.user, comment=comment, value=-1)
+        self._vote('like')
+        self.assertEqual(self.word.votes.get().value, 1)
+        self.assertEqual(comment.votes.get().value, -1)
+
+    def test_vote_needs_exactly_one_target(self):
+        comment = Comment.objects.create(word=self.word, user=self.user, comment='yorum')
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Vote.objects.create(user=self.user, value=1)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Vote.objects.create(user=self.user, word=self.word, comment=comment, value=1)
+
+    def test_user_cannot_have_two_votes_on_one_word(self):
+        Vote.objects.create(user=self.user, word=self.word, value=1)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Vote.objects.create(user=self.user, word=self.word, value=-1)
 
 class RateLimitTests(TestCase):
 

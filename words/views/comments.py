@@ -7,10 +7,11 @@ from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.db.models import F
 from django.db import transaction, DatabaseError, OperationalError
 
-from core.http import get_client_ip, universal_rate_key
+from core.http import universal_rate_key
 from logs.logger import log_activity
 from notifications.models import Notification
-from words.models import Comment, CommentVote, Word
+from votes.models import Vote
+from words.models import Comment, Word
 from words.serializers import CommentCreateSerializer, CommentSerializer
 
 
@@ -39,7 +40,7 @@ def get_comments(request, word_id):
     try:
         if comments_page and request.user.is_authenticated:
             page_comment_ids = [c.id for c in comments_page]
-            votes = CommentVote.objects.filter(
+            votes = Vote.objects.filter(
                 user=request.user,
                 comment_id__in=page_comment_ids
             ).values('comment', 'value')
@@ -66,7 +67,6 @@ def add_comment(request):
     
     if serializer.is_valid():
         word = get_object_or_404(Word, id=serializer.validated_data['word_id'], status='approved')
-        client_ip = get_client_ip(request)
 
         new_comment = Comment.objects.create(
             word=word,
@@ -75,11 +75,10 @@ def add_comment(request):
             score=0
         )
 
-        CommentVote.objects.create(
+        Vote.objects.create(
             comment=new_comment,
             user=request.user,
-            value=1,
-            ip_address=client_ip
+            value=1
         )
         Comment.objects.filter(pk=new_comment.pk).update(score=F('score') + 1)
         new_comment.score = 1
