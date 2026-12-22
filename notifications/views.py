@@ -5,7 +5,6 @@ from rest_framework.response import Response
 
 from django_ratelimit.decorators import ratelimit
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-from django.core.cache import cache
 
 from .models import Notification
 from .serializers import NotificationSerializer
@@ -47,11 +46,7 @@ def get_unread_count(request):
     if getattr(request, 'limited', False):
         return Response({'error': 'Too many requests'}, status=429)
 
-    cache_key = f'notif_unread_{request.user.id}'
-    count = cache.get(cache_key)
-    if count is None:
-        count = Notification.objects.filter(recipient=request.user, is_read=False, is_active=True).count()
-        cache.set(cache_key, count, 60)
+    count = Notification.objects.filter(recipient=request.user, is_read=False, is_active=True).count()
     return Response({'success': True, 'unread_count': count})
 
 
@@ -72,6 +67,5 @@ def mark_notifications_read(request):
         return Response({'success': False, 'error': 'İşaretlenecek bildirim ID\'leri eksik.'}, status=400)
         
     qs.update(is_read=True)
-    cache.delete(f'notif_unread_{request.user.id}')
 
     return Response({'success': True})

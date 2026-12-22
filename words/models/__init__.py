@@ -2,7 +2,6 @@ from .words import (
     ANONYMOUS_AUTHOR,
     Category,
     REJECTION_REASONS,
-    WORD_INDEX_CACHE_KEY,
     Word,
     generate_unique_slug,
 )
@@ -13,7 +12,6 @@ __all__ = [
     'ANONYMOUS_AUTHOR',
     'Category',
     'REJECTION_REASONS',
-    'WORD_INDEX_CACHE_KEY',
     'Word',
     'generate_unique_slug',
     'Comment',

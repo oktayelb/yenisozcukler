@@ -3,7 +3,6 @@ from rest_framework.response import Response
 
 from django.shortcuts import get_object_or_404
 from django_ratelimit.decorators import ratelimit
-from django.core.cache import cache
 from django.db.models import F
 from django.db import transaction, IntegrityError
 
@@ -87,12 +86,9 @@ def vote(request, entity_type, entity_id):
         lookup_kwargs = {'word': obj} if entity_type == 'word' else {'comment': obj}
 
         if response_action == 'none':
-            updated = Notification.objects.filter(
+            Notification.objects.filter(
                 recipient=owner, actor=user, notification_type=current_type, **lookup_kwargs
             ).update(is_active=False)
-            
-            if updated:
-                cache.delete(f'notif_unread_{owner.id}')
         else:
             Notification.objects.filter(
                 recipient=owner, actor=user, notification_type=opposite_type, **lookup_kwargs
@@ -110,9 +106,6 @@ def vote(request, entity_type, entity_id):
                 notif.is_active = True
                 notif.is_read = False
                 notif.save(update_fields=['is_active', 'is_read'])
-                cache.delete(f'notif_unread_{owner.id}')
-            elif created:
-                cache.delete(f'notif_unread_{owner.id}')
 
     log_activity(
         request,

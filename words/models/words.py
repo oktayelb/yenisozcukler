@@ -1,10 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import User
-from django.core.cache import cache
 
 from core.text import turkish_to_ascii
 
-WORD_INDEX_CACHE_KEY = 'word_index'
 
 ANONYMOUS_AUTHOR = 'Anonim'
 
@@ -85,19 +83,8 @@ class Word(models.Model):
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = generate_unique_slug(self.word, exclude_id=self.pk)
-            
-        super().save(*args, **kwargs)
-        
-        if self.slug:
-            cache.delete(f'word_slug_{self.slug}')
-        cache.delete(WORD_INDEX_CACHE_KEY)
 
-    def delete(self, *args, **kwargs):
-        if self.slug:
-            cache.delete(f'word_slug_{self.slug}')
-        cache.delete(WORD_INDEX_CACHE_KEY)
-        
-        super().delete(*args, **kwargs)
+        super().save(*args, **kwargs)
 
     @property
     def display_author(self):

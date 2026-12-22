@@ -3,7 +3,6 @@ import time
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
-from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -478,6 +477,14 @@ class GetWordsTests(TestCase):
         resp = self.client.get(reverse('get_words'), {'search': 'a' * 60})
         self.assertEqual(resp.status_code, 200)
 
+    def test_rejected_word_is_not_served_by_slug(self):
+        word = Word.objects.get(word='araba')
+        url = reverse('get_word_by_slug', args=[word.slug])
+        self.assertEqual(self.client.get(url).status_code, 200)
+
+        Word.objects.filter(id=word.id).update(status='rejected')
+        self.assertEqual(self.client.get(url).status_code, 404)
+
     def test_invalid_limit_falls_back_to_default(self):
         resp = self.client.get(reverse('get_words'), {'limit': 'abc'})
         self.assertEqual(resp.status_code, 200)
@@ -550,7 +557,6 @@ class TurkishSortingTests(TestCase):
 class WordIndexTests(TestCase):
 
     def setUp(self):
-        cache.clear()
         self.user = User.objects.create_user(username='indexuser', password='pass123')
         _make_approved_word(user=self.user, word='çığıran', definition='ses')
         _make_approved_word(user=self.user, word='bilişke', definition='bilgi')
@@ -569,7 +575,7 @@ class WordIndexTests(TestCase):
         self.assertEqual(entry['definition'], 'ses')
         self.assertTrue(entry['slug'])
 
-    def test_newly_approved_word_appears_without_waiting_for_cache(self):
+    def test_newly_approved_word_appears_immediately(self):
         self.client.get(reverse('get_word_index'))
         _make_approved_word(user=self.user, word='armağan', definition='hediye')
         words = [entry['word'] for entry in self.client.get(reverse('get_word_index')).json()['words']]

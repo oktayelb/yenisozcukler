@@ -1,13 +1,12 @@
 import random
 import time
 
-from django.core.cache import cache
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.db.models import Count, Q
 from rest_framework.response import Response
 
 from core.text import turkish_index_letter, turkish_sort_key
-from .models import WORD_INDEX_CACHE_KEY, Word, WordVote
+from .models import Word, WordVote
 from .serializers import WordSerializer
 
 DEFAULT_PAGE_SIZE = 20
@@ -21,10 +20,6 @@ SORT_ORDERS = {
     'score_desc': ['-score', '-timestamp'],
     'score_asc': ['score', '-timestamp'],
 }
-
-FEED_CACHE_SECONDS = 45
-FEED_CACHE_MAX_PAGE = 10
-WORD_INDEX_CACHE_SECONDS = 10 * 60
 
 WORD_TURNSTILE_SESSION_KEY = 'word_turnstile_passed_at'
 WORD_TURNSTILE_PASS_SECONDS = 10 * 60
@@ -102,29 +97,6 @@ def word_response(request, word):
     return Response({'success': True, 'word': serialize_words(request, [word])[0]})
 
 
-def get_feed_cache_key(request):
-    params = request.GET
-    if request.user.is_authenticated:
-        return None
-    if params.get('username') or params.get('tag') or params.get('search'):
-        return None
-    if get_page_size(params) != DEFAULT_PAGE_SIZE:
-        return None
-
-    sort = params.get('sort', DEFAULT_SORT)
-    if sort not in SORT_ORDERS:
-        return None
-
-    try:
-        page_number = int(params.get('page', 1))
-    except ValueError:
-        return None
-    if page_number < 1 or page_number > FEED_CACHE_MAX_PAGE:
-        return None
-
-    return f'words_feed:{page_number}:{sort}'
-
-
 def build_word_index():
     rows = Word.objects.filter(status='approved', slug__isnull=False).values('slug', 'word', 'definition')
 
@@ -144,16 +116,11 @@ def build_word_index():
     return entries
 
 
-def get_word_index_entries():
-    entries = cache.get(WORD_INDEX_CACHE_KEY)
-    if entries is None:
-        entries = build_word_index()
-        cache.set(WORD_INDEX_CACHE_KEY, entries, WORD_INDEX_CACHE_SECONDS)
-    return entries
-
-
 def pick_random_word(excluded_slug):
-    slugs = [entry['slug'] for entry in get_word_index_entries()]
+    slugs = list(
+        Word.objects.filter(status='approved', slug__isnull=False)
+        .values_list('slug', flat=True)
+    )
     if not slugs:
         return None
 

@@ -4,7 +4,6 @@ from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
 from django_ratelimit.decorators import ratelimit
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-from django.core.cache import cache
 from django.db.models import F
 from django.db import transaction, DatabaseError, OperationalError
 
@@ -100,7 +99,6 @@ def add_comment(request):
                 word=word,
                 comment=new_comment,
             )
-            cache.delete(f'notif_unread_{word.user.id}')
 
         log_activity(request, detail=f'"{word.word}" (#{word.id}): {new_comment.comment[:80]}')
         return Response({'success': True, 'comment': CommentSerializer(new_comment).data}, status=201)

@@ -5,17 +5,16 @@ from rest_framework.response import Response
 
 from django.shortcuts import get_object_or_404
 from django_ratelimit.decorators import ratelimit
-from django.core.cache import cache
 from django.db import transaction
 
 from core.http import verify_turnstile, get_client_ip, universal_rate_key
 from logs.logger import log_activity
-from words.models import WORD_INDEX_CACHE_KEY, Category, Word, WordVote
+from words.models import Category, Word, WordVote
 from words.serializers import CategorySerializer, WordAddExampleSerializer, WordCreateSerializer
 from words.utils import (
-    FEED_CACHE_SECONDS, WORD_TURNSTILE_SESSION_KEY, approved_words, filter_words,
-    get_feed_cache_key, get_word_index_entries, paginate, pick_random_word,
-    serialize_words, sort_words, use_word_turnstile_pass, word_response,
+    WORD_TURNSTILE_SESSION_KEY, approved_words, build_word_index, filter_words,
+    paginate, pick_random_word, serialize_words, sort_words,
+    use_word_turnstile_pass, word_response,
 )
 
 
@@ -26,16 +25,9 @@ def get_categories(request):
     if getattr(request, 'limited', False):
         return Response({'error': 'Too many requests'}, status=429)
 
-    cache_key = 'all_active_categories'
-    categories_data = cache.get(cache_key)
-    
-    if not categories_data:
-        categories = Category.objects.filter(is_active=True)
-        serializer = CategorySerializer(categories, many=True)
-        categories_data = serializer.data
-        cache.set(cache_key, categories_data, 60 * 60) 
-
-    return Response({'success': True, 'categories': categories_data})
+    categories = Category.objects.filter(is_active=True)
+    serializer = CategorySerializer(categories, many=True)
+    return Response({'success': True, 'categories': serializer.data})
 
 
 @ratelimit(key='ip', rate='1000/m', method='GET', block=False)
@@ -45,24 +37,15 @@ def get_words(request):
     if getattr(request, 'limited', False):
         return Response({'error': 'Too many requests'}, status=429)
 
-    cache_key = get_feed_cache_key(request)
-    if cache_key:
-        cached_payload = cache.get(cache_key)
-        if cached_payload is not None:
-            return Response(cached_payload)
-
     words = filter_words(approved_words(), request.GET)
     words = sort_words(words, request.GET)
     page_words, total_count = paginate(words, request.GET)
 
-    payload = {
+    return Response({
         'status': 'full',
         'words': serialize_words(request, page_words),
         'total_count': total_count,
-    }
-    if cache_key:
-        cache.set(cache_key, payload, FEED_CACHE_SECONDS)
-    return Response(payload)
+    })
 
 
 @ratelimit(key='ip', rate='1000/m', method='GET', block=False)
@@ -72,12 +55,7 @@ def get_word_by_slug(request, word_slug):
     if getattr(request, 'limited', False):
         return Response({'error': 'Too many requests'}, status=429)
 
-    cache_key = f'word_slug_{word_slug}'
-    word = cache.get(cache_key)
-    if word is None:
-        word = get_object_or_404(approved_words(), slug=word_slug)
-        cache.set(cache_key, word, 60 * 60)
-
+    word = get_object_or_404(approved_words(), slug=word_slug)
     return word_response(request, word)
 
 
@@ -88,7 +66,7 @@ def get_word_index(request):
     if getattr(request, 'limited', False):
         return Response({'error': 'Too many requests'}, status=429)
 
-    return Response({'success': True, 'words': get_word_index_entries()})
+    return Response({'success': True, 'words': build_word_index()})
 
 
 @ratelimit(key='ip', rate='120/m', method='GET', block=False)
@@ -98,11 +76,7 @@ def get_random_word(request):
     if getattr(request, 'limited', False):
         return Response({'error': 'Too many requests'}, status=429)
 
-    excluded_slug = request.GET.get('exclude', '')
-    word = pick_random_word(excluded_slug)
-    if word is None:
-        cache.delete(WORD_INDEX_CACHE_KEY)
-        word = pick_random_word(excluded_slug)
+    word = pick_random_word(request.GET.get('exclude', ''))
     if word is None:
         return Response({'success': False, 'error': 'Sözcük bulunamadı.'}, status=404)
 
