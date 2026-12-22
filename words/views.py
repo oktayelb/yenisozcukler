@@ -99,7 +99,7 @@ def get_words(request):
         .annotate(comment_count=Count('comments'))\
         .select_related('user')\
         .prefetch_related('categories')\
-        .only('id', 'word', 'definition', 'example', 'etymology', 'author', 'timestamp', 'score', 'user__username')
+        .only('id', 'word', 'definition', 'example', 'etymology', 'timestamp', 'score', 'user__username')
 
     if sort == 'date_asc':
         words_queryset = words_queryset.order_by('timestamp')
@@ -320,8 +320,6 @@ def add_word(request):
         
         if request.user.is_authenticated:
             save_kwargs['user'] = request.user
-        else:
-            save_kwargs['author'] = 'Anonim'
         
         word = serializer.save(**save_kwargs)
         
@@ -617,7 +615,6 @@ def add_comment(request):
         new_comment = Comment.objects.create(
             word=word,
             user=request.user,
-            author=request.user.username,
             comment=serializer.validated_data['comment'],
             score=0
         )

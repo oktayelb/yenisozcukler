@@ -1,5 +1,5 @@
 /* --- FORM TOGGLE & WORD SUBMISSION --- */
-import { state, isUserLoggedIn } from './state.js';
+import { state } from './state.js';
 import { apiRequest, showCustomAlert, updateCount } from './utils.js';
 
 const CONTRIBUTION_DRAFT_KEY = 'contributionFormDraft';
@@ -149,7 +149,6 @@ export async function submitWord() {
     const d = document.getElementById('inputDef').value.trim();
     const ex = document.getElementById('inputExample').value.trim();
     const et = document.getElementById('inputEtymology').value.trim();
-    const n = isUserLoggedIn ? state.currentUserUsername : 'Anonim';
 
     const btn = document.querySelector(".form-card button[type='submit']");
     const turnstileToken = document.querySelector('#contributionForm [name="cf-turnstile-response"]')?.value;
@@ -169,7 +168,6 @@ export async function submitWord() {
             definition: d,
             example: ex,
             etymology: et,
-            nickname: n,
             category_ids: Array.from(state.selectedFormCategories),
             cf_turnstile_response: turnstileToken
         });
