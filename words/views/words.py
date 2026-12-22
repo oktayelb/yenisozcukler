@@ -9,11 +9,12 @@ from django.db import transaction
 from django.db.models import Count
 
 from core.http import verify_turnstile, get_client_ip, universal_rate_key
+from core.text import turkish_index_letter, turkish_sort_key
 from logs.logger import log_activity
 from words.models import Category, Word, WordVote
 from words.serializers import CategorySerializer, WordCreateSerializer
 from words.utils import (
-    WORD_TURNSTILE_SESSION_KEY, build_word_index, filter_words,
+    WORD_TURNSTILE_SESSION_KEY, filter_words,
     paginate, serialize_words, sort_words,
     use_word_turnstile_pass,
 )
@@ -58,7 +59,19 @@ def get_words(request, word_slug=None):
 @api_view(['GET'])
 @permission_classes([])
 def get_word_index(request):
-    return Response({'success': True, 'words': build_word_index()})
+    words = Word.objects.filter(status='approved', slug__isnull=False)
+
+    entries = []
+    for word in words.values('slug', 'word', 'definition'):
+        entries.append({
+            'slug': word['slug'],
+            'word': word['word'],
+            'definition': word['definition'],
+            'letter': turkish_index_letter(word['word']),
+        })
+
+    entries.sort(key=lambda entry: turkish_sort_key(entry['word']))
+    return Response({'success': True, 'words': entries})
 
 
 @ratelimit(key='ip', rate='10/m', method='POST')

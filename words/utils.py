@@ -3,8 +3,7 @@ import time
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.db.models import Q
 
-from core.text import turkish_index_letter, turkish_sort_key
-from .models import Word, WordVote
+from .models import WordVote
 from .serializers import WordSerializer
 
 DEFAULT_PAGE_SIZE = 20
@@ -80,25 +79,6 @@ def get_user_votes(user, words):
 def serialize_words(request, words):
     context = {'user_votes': get_user_votes(request.user, words)}
     return WordSerializer(words, many=True, context=context).data
-
-
-def build_word_index():
-    rows = Word.objects.filter(status='approved', slug__isnull=False).values('slug', 'word', 'definition')
-
-    entries = []
-    for row in rows:
-        entries.append({
-            'slug': row['slug'],
-            'word': row['word'],
-            'definition': row['definition'],
-            'letter': turkish_index_letter(row['word']),
-        })
-
-    def sort_key_of_entry(entry):
-        return turkish_sort_key(entry['word'])
-
-    entries.sort(key=sort_key_of_entry)
-    return entries
 
 
 def use_word_turnstile_pass(request):
