@@ -11,22 +11,13 @@ from django.db.models import Count
 from core.http import verify_turnstile, get_client_ip, universal_rate_key
 from core.text import turkish_index_letter, turkish_sort_key
 from logs.logger import log_activity
-from words.models import Category, Word, WordVote
-from words.serializers import CategorySerializer, WordCreateSerializer
+from words.models import Word, WordVote
+from words.serializers import WordCreateSerializer
 from words.utils import (
     WORD_TURNSTILE_SESSION_KEY, filter_words,
     paginate, serialize_words, sort_words,
     use_word_turnstile_pass,
 )
-
-
-@ratelimit(key='ip', rate='600/m', method='GET')
-@api_view(['GET'])
-@permission_classes([])
-def get_categories(request):
-    categories = Category.objects.filter(is_active=True)
-    serializer = CategorySerializer(categories, many=True)
-    return Response({'success': True, 'categories': serializer.data})
 
 
 @ratelimit(key='ip', rate='1000/m', method='GET')

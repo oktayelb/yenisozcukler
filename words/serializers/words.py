@@ -1,9 +1,11 @@
 from rest_framework import serializers
 
+from category.models import Category
+from category.serializers import CategorySerializer
 from core.text import (
     turkish_lower, turkish_to_ascii, clean_text, clean_word, validate_example_text,
 )
-from words.models import Category, Word
+from words.models import Word
 
 
 def generate_unique_slug(word_text):
@@ -15,12 +17,6 @@ def generate_unique_slug(word_text):
         slug = f'{base}{counter}'
         counter += 1
     return slug
-
-
-class CategorySerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Category
-        fields = ['id', 'name', 'slug', 'description']
 
 
 class WordSerializer(serializers.ModelSerializer):

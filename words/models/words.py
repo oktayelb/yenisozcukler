@@ -1,6 +1,8 @@
 from django.db import models
 from django.contrib.auth.models import User
 
+from category.models import Category
+
 
 REJECTION_REASONS = [
     ("Bu sözcük zaten Türkçede mevcut.", "Bu sözcük zaten Türkçede mevcut."),
@@ -9,21 +11,6 @@ REJECTION_REASONS = [
     ("Sözcük daha önce önerilmiş.", "Sözcük daha önce önerilmiş."),
     ("Kök yapısı Türkçe dil kurallarına uygun değil.", "Kök yapısı Türkçe dil kurallarına uygun değil."),
 ]
-
-
-class Category(models.Model):
-    name = models.CharField(max_length=30)  
-    slug = models.SlugField(unique=True)    
-    description = models.CharField(max_length=150) 
-    order = models.IntegerField(default=0)  
-    is_active = models.BooleanField(default=True) 
-
-    class Meta:
-        verbose_name_plural = "Categories"
-        ordering = ['order', 'name']
-
-    def __str__(self):
-        return self.name
 
 
 class Word(models.Model):

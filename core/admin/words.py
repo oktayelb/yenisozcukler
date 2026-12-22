@@ -4,9 +4,10 @@ from django.contrib.auth.models import User
 from django.http import HttpResponseRedirect
 from django.shortcuts import render
 
+from category.models import Category
 from logs.logger import log_activity
 from notifications.models import Notification
-from words.models import Category, Comment, CommentVote, REJECTION_REASONS, Word, WordVote
+from words.models import Comment, CommentVote, REJECTION_REASONS, Word, WordVote
 
 ANONYMOUS_AUTHOR = 'Anonim'
 CUSTOM_REASON_VALUE = '__custom__'

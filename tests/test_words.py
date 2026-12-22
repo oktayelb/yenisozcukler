@@ -7,8 +7,9 @@ from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from category.models import Category
 from core.text import turkish_index_letter, turkish_sort_key
-from words.models import Category, Comment, Word
+from words.models import Comment, Word
 from words.serializers import CommentCreateSerializer, WordCreateSerializer
 from words.utils import WORD_TURNSTILE_PASS_SECONDS, WORD_TURNSTILE_SESSION_KEY
 

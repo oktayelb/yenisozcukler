@@ -5,6 +5,7 @@ from decouple import config
 urlpatterns = [
     path(config('ADMIN_PATH'), admin.site.urls),
     path('', include('accounts.urls')),
+    path('', include('category.urls')),
     path('', include('words.urls')),
     path('', include('notifications.urls')),
     path('', include('logs.urls')),
