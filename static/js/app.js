@@ -19,6 +19,7 @@ import { closeCommentView } from './modules/comments.js';
 import { openProfileModal, openMyWordsModal, openEditProfileModal, handleChangeUsername, handleChangePassword, backToProfile } from './modules/profile.js';
 import { initNotifications, openNotificationsModal, closeNotificationsModal, notifBackToProfile, loadMoreNotifications } from './modules/notifications.js';
 import { initRouter } from './modules/router.js';
+import { setupWordIndex } from './modules/wordIndex.js';
 
 /* --- INIT --- */
 document.addEventListener('DOMContentLoaded', () => {
@@ -38,6 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initTopAppBar();
     initNotifications();
     fetchCategories();
+    setupWordIndex();
 
     // Always fetch the home feed. It's the background content
     // that shows when overlays close or user navigates back to /

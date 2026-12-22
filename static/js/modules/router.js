@@ -16,6 +16,7 @@ import { apiRequest, updatePageMeta } from './utils.js';
 import { fetchWords } from './feed.js';
 import { animateAndOpenCommentView, closeCommentView } from './comments.js';
 import { clearRandomMode } from './randomWord.js';
+import { showPane } from './wordIndex.js';
 
 /**
  * True while the router is dispatching a route handler.
@@ -174,6 +175,7 @@ async function handleWordRoute(wordSlug) {
 
 function handleCategoryRoute(slug) {
     if (state.activeCardClone) closeCommentView();
+    showPane('feed');
     clearRandomMode();
 
     // Already filtering this category

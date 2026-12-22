@@ -24,9 +24,10 @@ from django.db.models import Count, F, Q
 from django.db import transaction, DatabaseError, OperationalError, IntegrityError
 
 from core.http import verify_turnstile, get_client_ip, universal_rate_key
+from core.text import turkish_sort_key, turkish_index_letter
 from logs.logger import log_activity
 from notifications.models import Notification
-from .models import Word, WordVote, Category, Comment, CommentVote
+from .models import Word, WordVote, Category, Comment, CommentVote, WORD_INDEX_CACHE_KEY
 from .serializers import (
     WordSerializer, WordCreateSerializer, WordAddExampleSerializer, CategorySerializer,
     CommentSerializer, CommentCreateSerializer,
@@ -211,6 +212,40 @@ def get_word_by_slug(request, word_slug):
 
     serializer = WordSerializer(word, context={'user_votes': user_votes})
     return Response({'success': True, 'word': serializer.data})
+
+def build_word_index():
+    rows = Word.objects.filter(status='approved', slug__isnull=False).values('slug', 'word', 'definition')
+
+    entries = []
+    for row in rows:
+        entries.append({
+            'slug': row['slug'],
+            'word': row['word'],
+            'definition': row['definition'],
+            'letter': turkish_index_letter(row['word']),
+        })
+
+    def sort_key_of_entry(entry):
+        return turkish_sort_key(entry['word'])
+
+    entries.sort(key=sort_key_of_entry)
+    return entries
+
+
+@ratelimit(key='ip', rate='600/m', method='GET', block=False)
+@api_view(['GET'])
+@permission_classes([])
+def get_word_index(request):
+    if getattr(request, 'limited', False):
+        return Response({'error': 'Too many requests'}, status=429)
+
+    entries = cache.get(WORD_INDEX_CACHE_KEY)
+    if entries is None:
+        entries = build_word_index()
+        cache.set(WORD_INDEX_CACHE_KEY, entries, 60 * 10)
+
+    return Response({'success': True, 'words': entries})
+
 
 @ratelimit(key='ip', rate='120/m', method='GET', block=False)
 @api_view(['GET'])

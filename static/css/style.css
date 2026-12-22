@@ -9,6 +9,7 @@
 
 /* 4. Modals & Overlays */
 @import 'modals.css';
+@import 'word-index.css';
 
 /* 5. Mobile Responsiveness (MUST BE LAST) */
 @import 'responsive.css';
