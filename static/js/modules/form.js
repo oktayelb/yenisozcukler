@@ -1,5 +1,5 @@
 /* --- FORM TOGGLE & WORD SUBMISSION --- */
-import { state } from './state.js';
+import { state, isUserLoggedIn } from './state.js';
 import { apiRequest, showCustomAlert, updateCount } from './utils.js';
 
 const CONTRIBUTION_DRAFT_KEY = 'contributionFormDraft';
@@ -142,6 +142,11 @@ export function initTopAppBar() {
     onScroll();
 }
 
+function resetWordFormTurnstile() {
+    const widget = document.getElementById('wordFormTurnstile');
+    if (widget && window.turnstile) window.turnstile.reset(widget);
+}
+
 export function handleWordSubmit(e) { e.preventDefault(); submitWord(); }
 
 export async function submitWord() {
@@ -155,7 +160,7 @@ export async function submitWord() {
 
     if (!w || !d || !ex || !et) return showCustomAlert("Lütfen tüm alanları doldurun.", "error");
 
-    if (!turnstileToken) return showCustomAlert("Lütfen robot olmadığınızı doğrulayın.", "error");
+    if (!isUserLoggedIn && !turnstileToken) return showCustomAlert("Lütfen robot olmadığınızı doğrulayın.", "error");
 
     if (d.length > 300) return showCustomAlert("Tanım çok uzun.", "error");
     if (ex.length > 200) return showCustomAlert("Örnek cümle çok uzun.", "error");
@@ -185,11 +190,11 @@ export async function submitWord() {
         clearContributionDraft();
 
         showCustomAlert("Sözcük gönderildi (Onay bekleniyor)!");
-        if (window.turnstile) window.turnstile.reset(document.getElementById('wordFormTurnstile'));
+        resetWordFormTurnstile();
 
     } catch (e) {
         showCustomAlert(e.message, "error");
-        if (window.turnstile) window.turnstile.reset(document.getElementById('wordFormTurnstile'));
+        resetWordFormTurnstile();
     }
     finally {
         btn.disabled = false;

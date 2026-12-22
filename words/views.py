@@ -308,9 +308,10 @@ def add_word(request):
     if getattr(request, 'limited', False):
         return Response({'success': False, 'error': 'Çok fazla istek gönderdiniz.'}, status=429)
     
-    captcha_token = request.data.get('cf_turnstile_response')
-    if not verify_turnstile(captcha_token):
-        return Response({'success': False, 'error': 'Lütfen robot olmadığınızı doğrulayın.'}, status=400)
+    if not request.user.is_authenticated:
+        captcha_token = request.data.get('cf_turnstile_response')
+        if not verify_turnstile(captcha_token):
+            return Response({'success': False, 'error': 'Lütfen robot olmadığınızı doğrulayın.'}, status=400)
     
     serializer = WordCreateSerializer(data=request.data, context={'request': request})
     

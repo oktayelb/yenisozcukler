@@ -281,6 +281,36 @@ class AddWordTests(TestCase):
         self.assertEqual(word.user, user)
 
     @patch('core.http.http_requests.post', side_effect=_turnstile_ok)
+    def test_logged_in_user_skips_turnstile(self, turnstile_request):
+        user = User.objects.create_user(username='writer', password='pass123')
+        self.client.force_login(user)
+        payload = self._valid_payload()
+        del payload['cf_turnstile_response']
+
+        resp = self.client.post(
+            reverse('add_word'),
+            data=json.dumps(payload),
+            content_type='application/json',
+        )
+
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(Word.objects.get(word='yenikelime').user, user)
+        turnstile_request.assert_not_called()
+
+    def test_guest_without_turnstile_token_rejected(self):
+        payload = self._valid_payload()
+        del payload['cf_turnstile_response']
+
+        resp = self.client.post(
+            reverse('add_word'),
+            data=json.dumps(payload),
+            content_type='application/json',
+        )
+
+        self.assertEqual(resp.status_code, 400)
+        self.assertFalse(Word.objects.filter(word='yenikelime').exists())
+
+    @patch('core.http.http_requests.post', side_effect=_turnstile_ok)
     def test_invalid_word_rejected(self, _mock):
         resp = self.client.post(
             reverse('add_word'),

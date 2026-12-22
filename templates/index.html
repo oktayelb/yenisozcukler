@@ -123,9 +123,11 @@
                             </div>
                         </div>
 
+                        {% if not request.user.is_authenticated %}
                         <div class="span-full">
                             <div class="cf-turnstile" id="wordFormTurnstile" data-sitekey="0x4AAAAAACKXoAcWo8k1VLPm" data-theme="auto"></div>
                         </div>
+                        {% endif %}
 
                         <div class="form-submit-wrapper">
                             <div class="submission-hint">
