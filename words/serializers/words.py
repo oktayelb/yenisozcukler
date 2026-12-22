@@ -1,9 +1,20 @@
 from rest_framework import serializers
 
 from core.text import (
-    turkish_lower, clean_text, clean_word, validate_example_text,
+    turkish_lower, turkish_to_ascii, clean_text, clean_word, validate_example_text,
 )
 from words.models import Category, Word
+
+
+def generate_unique_slug(word_text):
+    base = turkish_to_ascii(word_text)
+    existing = set(Word.objects.filter(slug__startswith=base).values_list('slug', flat=True))
+    slug = base
+    counter = 2
+    while slug in existing:
+        slug = f'{base}{counter}'
+        counter += 1
+    return slug
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -17,7 +28,7 @@ class WordSerializer(serializers.ModelSerializer):
     user_vote = serializers.SerializerMethodField()
     comment_count = serializers.IntegerField(read_only=True)
     categories = CategorySerializer(many=True, read_only=True)
-    author = serializers.CharField(source='display_author', read_only=True)
+    author = serializers.CharField(source='user.username', allow_null=True, read_only=True)
 
     class Meta:
         model = Word
@@ -51,7 +62,8 @@ class WordCreateSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         categories = validated_data.pop('category_ids', [])
-        word = Word.objects.create(**validated_data)
+        slug = generate_unique_slug(validated_data['word'])
+        word = Word.objects.create(slug=slug, **validated_data)
         
         if categories:
             word.categories.set(categories)

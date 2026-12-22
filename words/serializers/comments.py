@@ -7,7 +7,7 @@ from words.models import Comment
 class CommentSerializer(serializers.ModelSerializer):
     score = serializers.IntegerField(read_only=True)
     user_vote = serializers.SerializerMethodField()
-    author = serializers.CharField(source='display_author', read_only=True)
+    author = serializers.CharField(source='user.username', allow_null=True, read_only=True)
 
     class Meta:
         model = Comment

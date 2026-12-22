@@ -7,7 +7,9 @@ from django.contrib.auth.models import User
 
 from logs.logger import log_activity
 from notifications.models import Notification
-from .models import Word, WordVote, Category, Comment, CommentVote, ANONYMOUS_AUTHOR, REJECTION_REASONS
+from .models import Word, WordVote, Category, Comment, CommentVote, REJECTION_REASONS
+
+ANONYMOUS_AUTHOR = 'Anonim'
 
 
 @admin.action(description='Mark selected words as Approved')
@@ -66,7 +68,7 @@ def reject_words(modeladmin, request, queryset):
         <p>You are about to reject <strong>{{ words|length }}</strong> word(s):</p>
         <ul style="background: #f8f8f8; padding: 10px 20px; border-radius: 5px; margin-bottom: 20px;">
             {% for word in words|slice:":5" %}
-                <li>{{ word.word }} (by {{ word.display_author }})</li>
+                <li>{{ word.word }} (by {{ word.user.username|default:"Anonim" }})</li>
             {% endfor %}
             {% if words|length > 5 %}
                 <li>... and {{ words|length|add:"-5" }} more.</li>
@@ -142,7 +144,7 @@ def change_author(modeladmin, request, queryset):
         
         <ul style="background: #f8f8f8; padding: 10px 20px; border-radius: 5px; margin-bottom: 20px;">
             {% for word in words|slice:":5" %}
-                <li>{{ word.word }} (Current: <strong>{{ word.display_author }}</strong>)</li>
+                <li>{{ word.word }} (Current: <strong>{{ word.user.username|default:"Anonim" }}</strong>)</li>
             {% endfor %}
             {% if words|length > 5 %}
                 <li>... and {{ words|length|add:"-5" }} more.</li>

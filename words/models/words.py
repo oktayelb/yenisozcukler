@@ -1,10 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
 
-from core.text import turkish_to_ascii
-
-
-ANONYMOUS_AUTHOR = 'Anonim'
 
 REJECTION_REASONS = [
     ("Bu sözcük zaten Türkçede mevcut.", "Bu sözcük zaten Türkçede mevcut."),
@@ -13,20 +9,6 @@ REJECTION_REASONS = [
     ("Sözcük daha önce önerilmiş.", "Sözcük daha önce önerilmiş."),
     ("Kök yapısı Türkçe dil kurallarına uygun değil.", "Kök yapısı Türkçe dil kurallarına uygun değil."),
 ]
-
-
-def generate_unique_slug(word_text, exclude_id=None):
-    base = turkish_to_ascii(word_text)
-    qs = Word.objects.all()
-    if exclude_id:
-        qs = qs.exclude(id=exclude_id)
-    existing = set(qs.filter(slug__startswith=base).values_list('slug', flat=True))
-    slug = base
-    counter = 2
-    while slug in existing:
-        slug = f'{base}{counter}'
-        counter += 1
-    return slug
 
 
 class Category(models.Model):
@@ -79,18 +61,6 @@ class Word(models.Model):
     timestamp = models.DateTimeField(auto_now_add=True, db_index=True)
 
     score = models.IntegerField(default=0, db_index=True)
-
-    def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = generate_unique_slug(self.word, exclude_id=self.pk)
-
-        super().save(*args, **kwargs)
-
-    @property
-    def display_author(self):
-        if self.user:
-            return self.user.username
-        return ANONYMOUS_AUTHOR
 
     def __str__(self):
         return self.word

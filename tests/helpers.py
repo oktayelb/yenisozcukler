@@ -1,6 +1,7 @@
 from unittest.mock import MagicMock
 
 from words.models import Word
+from words.serializers.words import generate_unique_slug
 
 
 def _turnstile_ok(*args, **kwargs):
@@ -18,6 +19,7 @@ def _turnstile_fail(*args, **kwargs):
 def _make_approved_word(user=None, word='test', definition='tanim', score=0):
     return Word.objects.create(
         word=word,
+        slug=generate_unique_slug(word),
         definition=definition,
         example='örnek cümle.',
         etymology='test',
@@ -30,6 +32,7 @@ def _make_approved_word(user=None, word='test', definition='tanim', score=0):
 def _make_pending_word(user=None):
     return Word.objects.create(
         word='bekliyor',
+        slug=generate_unique_slug('bekliyor'),
         definition='tanim',
         example='örnek cümle.',
         etymology='test',

@@ -15,42 +15,44 @@ from words.utils import WORD_TURNSTILE_PASS_SECONDS, WORD_TURNSTILE_SESSION_KEY
 from .helpers import _make_approved_word, _make_pending_word, _turnstile_fail, _turnstile_ok
 
 
-class DisplayAuthorTests(TestCase):
+@override_settings(RATELIMIT_ENABLE=False)
+class AuthorTests(TestCase):
 
-    def test_word_display_author_with_user(self):
-        user = User.objects.create_user(username='alice', password='pass123')
-        word = _make_approved_word(user=user)
-        self.assertEqual(word.display_author, 'alice')
+    def setUp(self):
+        self.user = User.objects.create_user(username='alice', password='pass123')
+        self.word = _make_approved_word(user=self.user)
+        self.comment = Comment.objects.create(word=self.word, user=self.user, comment='iyi')
 
-    def test_word_display_author_without_user(self):
-        word = Word.objects.create(
-            word='anonim', definition='tanim', example='örnek.', etymology='test',
-            status='approved',
-        )
-        self.assertEqual(word.display_author, 'Anonim')
+    def _get_authors(self):
+        word = self.client.get(reverse('get_word_by_slug', args=[self.word.slug])).json()['word']
+        comments = self.client.get(reverse('get_comments', args=[self.word.id])).json()['comments']
+        return word['author'], comments[0]['author']
 
-    def test_comment_display_author_with_user(self):
-        user = User.objects.create_user(username='bob', password='pass123')
-        word = _make_approved_word(user=user)
-        comment = Comment.objects.create(word=word, user=user, comment='iyi')
-        self.assertEqual(comment.display_author, 'bob')
+    def test_author_is_username(self):
+        self.assertEqual(self._get_authors(), ('alice', 'alice'))
 
-    def test_comment_display_author_without_user(self):
-        word = _make_approved_word()
-        comment = Comment.objects.create(word=word, comment='iyi')
-        self.assertEqual(comment.display_author, 'Anonim')
+    def test_deleted_users_content_has_no_author(self):
+        self.user.delete()
+        self.assertEqual(self._get_authors(), (None, None))
 
-    def test_deleted_users_content_becomes_anonymous(self):
-        user = User.objects.create_user(username='carol', password='pass123')
-        word = _make_approved_word(user=user)
-        comment = Comment.objects.create(word=word, user=user, comment='iyi')
+    def test_word_page_shows_anonim_without_author(self):
+        self.user.delete()
+        response = self.client.get(f'/sozcuk/{self.word.slug}/', HTTP_USER_AGENT='Googlebot')
+        self.assertContains(response, 'Yazar: Anonim')
 
-        user.delete()
 
-        word.refresh_from_db()
-        comment.refresh_from_db()
-        self.assertEqual(word.display_author, 'Anonim')
-        self.assertEqual(comment.display_author, 'Anonim')
+class WordSlugTests(TestCase):
+
+    def _create_word(self):
+        serializer = WordCreateSerializer(data={
+            'word': 'çağrı', 'definition': 'tanım', 'example': 'örnek.', 'etymology': 'köken',
+        })
+        serializer.is_valid(raise_exception=True)
+        return serializer.save()
+
+    def test_same_word_gets_numbered_slug(self):
+        self.assertEqual(self._create_word().slug, 'cagri')
+        self.assertEqual(self._create_word().slug, 'cagri2')
 
 
 class ChangeAuthorAdminActionTests(TestCase):

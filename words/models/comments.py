@@ -1,7 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
 
-from .words import ANONYMOUS_AUTHOR, Word
+from .words import Word
 
 
 class Comment(models.Model):
@@ -25,11 +25,5 @@ class Comment(models.Model):
             models.Index(fields=['word', 'timestamp']),
         ]
 
-    @property
-    def display_author(self):
-        if self.user:
-            return self.user.username
-        return ANONYMOUS_AUTHOR
-
     def __str__(self):
-        return f"{self.display_author}: {self.comment[:20]}"
+        return f"{self.user or 'Anonim'}: {self.comment[:20]}"
