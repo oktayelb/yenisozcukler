@@ -437,7 +437,6 @@ class ActivityLogCoverageTests(TransactionTestCase):
             ('post', '/api/notifications/mark-read'),
             ('patch', '/api/password'),
             ('patch', '/api/username'),
-            ('patch', '/api/example'),
         ]
 
     def _hit_all(self):

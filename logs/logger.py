@@ -108,7 +108,6 @@ URL_ACTION_MAP = {
     'check_word_turnstile': 'word_turnstile',
     'add_comment': 'comment_add',
     'vote': 'vote',
-    'add_example': 'example_add',
     'change_password': 'password_change',
     'change_username': 'username_change',
     'mark_notifications_read': 'notifications_read',

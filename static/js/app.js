@@ -9,7 +9,6 @@ import { toggleAuthMode, setupAuthTriggers, handleAuthSubmit, handleLogout, open
 import { fetchCategories } from './modules/categories.js';
 import { fetchWords, clearCategoryFilter, loadMoreWords, executeSearch, focusContributionForm } from './modules/feed.js';
 import { toggleContributionForm, initTopAppBar, handleWordSubmit, initContributionDraft, initWordTurnstileCheck } from './modules/form.js';
-import { submitExample } from './modules/example.js';
 import { closeCommentView } from './modules/comments.js';
 import { openProfileModal, openMyWordsModal, openEditProfileModal, handleChangeUsername, handleChangePassword, backToProfile } from './modules/profile.js';
 import { initNotifications, openNotificationsModal, closeNotificationsModal, notifBackToProfile, loadMoreNotifications } from './modules/notifications.js';
@@ -130,10 +129,6 @@ function setupAllEventListeners() {
             executeSearch('');
         });
     }
-
-    document.getElementById('addExampleModal')?.addEventListener('click', (e) => closeModal('addExampleModal', false, e));
-    document.getElementById('addExampleCloseBtn')?.addEventListener('click', () => closeModal('addExampleModal', true));
-    document.getElementById('submitExampleBtn')?.addEventListener('click', submitExample);
 
     document.getElementById('profileModal')?.addEventListener('click', closeProfileModal);
     document.getElementById('profileCloseBtn')?.addEventListener('click', (e) => closeProfileModal(e, true));

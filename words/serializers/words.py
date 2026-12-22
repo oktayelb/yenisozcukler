@@ -37,14 +37,6 @@ class WordSerializer(serializers.ModelSerializer):
         return data
 
 
-class WordAddExampleSerializer(serializers.Serializer):
-    word_id = serializers.IntegerField(required=True)
-    example = serializers.CharField(max_length=200, required=True)
-
-    def validate_example(self, value):
-        return validate_example_text(value)
-
-
 class WordCreateSerializer(serializers.ModelSerializer):
     category_ids = serializers.PrimaryKeyRelatedField(
         many=True, 

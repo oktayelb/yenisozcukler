@@ -416,60 +416,6 @@ class AddCommentTests(TestCase):
         self.assertEqual(resp.status_code, 400)
 
 @override_settings(RATELIMIT_ENABLE=False)
-class AddExampleTests(TestCase):
-
-    def setUp(self):
-        self.owner = User.objects.create_user(username='owner', password='pass123')
-        self.other = User.objects.create_user(username='other', password='pass123')
-        self.word = Word.objects.create(
-            word='örnekyok',
-            definition='tanim',
-            example='',
-            etymology='test',
-            status='approved',
-            user=self.owner,
-        )
-
-    def test_owner_can_add_example(self):
-        self.client.force_login(self.owner)
-        resp = self.client.patch(
-            reverse('add_example'),
-            data=json.dumps({'word_id': self.word.id, 'example': 'yeni örnek cümlesi.'}),
-            content_type='application/json',
-        )
-        self.assertEqual(resp.status_code, 200)
-        self.word.refresh_from_db()
-        self.assertEqual(self.word.example, 'yeni örnek cümlesi.')
-
-    def test_non_owner_cannot_add_example(self):
-        self.client.force_login(self.other)
-        resp = self.client.patch(
-            reverse('add_example'),
-            data=json.dumps({'word_id': self.word.id, 'example': 'hacker örnek.'}),
-            content_type='application/json',
-        )
-        self.assertEqual(resp.status_code, 403)
-
-    def test_cannot_overwrite_existing_example(self):
-        self.word.example = 'zaten var.'
-        self.word.save()
-        self.client.force_login(self.owner)
-        resp = self.client.patch(
-            reverse('add_example'),
-            data=json.dumps({'word_id': self.word.id, 'example': 'yeni örnek.'}),
-            content_type='application/json',
-        )
-        self.assertEqual(resp.status_code, 400)
-
-    def test_anonymous_cannot_add_example(self):
-        resp = self.client.patch(
-            reverse('add_example'),
-            data=json.dumps({'word_id': self.word.id, 'example': 'yeni örnek.'}),
-            content_type='application/json',
-        )
-        self.assertEqual(resp.status_code, 403)
-
-@override_settings(RATELIMIT_ENABLE=False)
 class GetWordsTests(TestCase):
 
     def setUp(self):

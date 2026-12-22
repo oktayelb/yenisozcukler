@@ -11,7 +11,7 @@ from django.db.models import Count
 from core.http import verify_turnstile, get_client_ip, universal_rate_key
 from logs.logger import log_activity
 from words.models import Category, Word, WordVote
-from words.serializers import CategorySerializer, WordAddExampleSerializer, WordCreateSerializer
+from words.serializers import CategorySerializer, WordCreateSerializer
 from words.utils import (
     WORD_TURNSTILE_SESSION_KEY, build_word_index, filter_words,
     paginate, serialize_words, sort_words,
@@ -109,29 +109,3 @@ def add_word(request):
         first_error = next(iter(serializer.errors.values()))[0]
         log_activity(request, detail=f'Reddedildi: {first_error}')
         return Response({'success': False, 'error': first_error}, status=400)
-
-
-@ratelimit(key=universal_rate_key, rate='5/m', method='PATCH')
-@api_view(['PATCH'])
-@transaction.atomic
-def add_example(request):
-    serializer = WordAddExampleSerializer(data=request.data)
-    
-    if serializer.is_valid():
-        word_id = serializer.validated_data['word_id']
-        new_example = serializer.validated_data['example']
-        word = get_object_or_404(Word.objects.select_for_update(), id=word_id)
-
-        if word.user != request.user:
-            return Response({'success': False, 'error': 'Bu kelimeyi düzenleme yetkiniz yok.'}, status=403)
-
-        if word.example and word.example.strip():
-            return Response({'success': False, 'error': 'Bu kelimenin zaten bir örnek cümlesi var.'}, status=400)
-
-        word.example = new_example
-        word.save(update_fields=['example'])
-        log_activity(request, detail=f'"{word.word}" (#{word.id})')
-        return Response({'success': True, 'message': 'Örnek cümle başarıyla eklendi.'})
-
-    first_error = next(iter(serializer.errors.values()))[0]
-    return Response({'success': False, 'error': first_error}, status=400)

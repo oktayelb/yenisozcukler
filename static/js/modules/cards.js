@@ -1,8 +1,6 @@
-import { state, isUserLoggedIn } from './state.js';
 import { createVoteControls } from './voting.js';
 import { animateAndOpenCommentView } from './comments.js';
 import { openProfileModal } from './profile.js';
-import { openAddExampleModal } from './example.js';
 import { navigateTo } from './router.js';
 import { formatTimestamp } from './utils.js';
 
@@ -16,7 +14,6 @@ export function createCardElement(item, isModalMode) {
         if (e.target.closest('.vote-btn') ||
             e.target.closest('.vote-container-floating') ||
             e.target.closest('.user-badge') ||
-            e.target.closest('.add-example-btn') ||
             e.target.closest('.tag-badge')) return;
 
         const link = e.target.closest('a');
@@ -62,21 +59,6 @@ export function createCardElement(item, isModalMode) {
         exampleDiv.className = 'word-example';
         exampleDiv.textContent = `"${item.example}"`;
         contentDiv.appendChild(exampleDiv);
-    }
-
-    if (isUserLoggedIn &&
-        state.currentUserUsername === item.author &&
-        (!item.example || item.example.trim() === "")) {
-        const addExBtn = document.createElement('button');
-        addExBtn.className = 'add-example-btn';
-        addExBtn.innerText = '+ Örnek Ekle';
-        addExBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            openAddExampleModal(item.id, item.word);
-        });
-        addExBtn.style.cssText = "background:none; border:1px dashed var(--accent); color:var(--accent); cursor:pointer; font-size:0.75rem; padding:4px 8px; border-radius:4px; margin-top:8px; opacity:0.8;";
-
-        contentDiv.appendChild(addExBtn);
     }
 
     card.appendChild(contentDiv);
