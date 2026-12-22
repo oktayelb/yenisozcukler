@@ -1,8 +1,7 @@
-import random
 import time
 
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
-from django.db.models import Count, Q
+from django.db.models import Q
 
 from core.text import turkish_index_letter, turkish_sort_key
 from .models import Word, WordVote
@@ -100,25 +99,6 @@ def build_word_index():
 
     entries.sort(key=sort_key_of_entry)
     return entries
-
-
-def pick_random_word(excluded_slug):
-    slugs = list(
-        Word.objects.filter(status='approved', slug__isnull=False)
-        .values_list('slug', flat=True)
-    )
-    if not slugs:
-        return None
-
-    other_slugs = [slug for slug in slugs if slug != excluded_slug]
-    chosen_slug = random.choice(other_slugs or slugs)
-    return (
-        Word.objects.filter(status='approved', slug=chosen_slug)
-        .annotate(comment_count=Count('comments'))
-        .select_related('user')
-        .prefetch_related('categories')
-        .first()
-    )
 
 
 def use_word_turnstile_pass(request):

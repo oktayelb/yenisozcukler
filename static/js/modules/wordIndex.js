@@ -65,6 +65,14 @@ export function renderWordIndex(query) {
     renderLetterBar(lettersWithWords);
 }
 
+export function pickRandomSlug(excludedSlug) {
+    const otherEntries = allEntries.filter(entry => entry.slug !== excludedSlug);
+    if (otherEntries.length === 0) return null;
+
+    const randomPosition = Math.floor(Math.random() * otherEntries.length);
+    return otherEntries[randomPosition].slug;
+}
+
 export function showPane(pane) {
     const layout = document.getElementById('dictionaryLayout');
     if (!layout) return;

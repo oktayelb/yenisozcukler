@@ -14,7 +14,7 @@ from words.models import Category, Word, WordVote
 from words.serializers import CategorySerializer, WordAddExampleSerializer, WordCreateSerializer
 from words.utils import (
     WORD_TURNSTILE_SESSION_KEY, build_word_index, filter_words,
-    paginate, pick_random_word, serialize_words, sort_words,
+    paginate, serialize_words, sort_words,
     use_word_turnstile_pass,
 )
 
@@ -59,17 +59,6 @@ def get_words(request, word_slug=None):
 @permission_classes([])
 def get_word_index(request):
     return Response({'success': True, 'words': build_word_index()})
-
-
-@ratelimit(key='ip', rate='120/m', method='GET')
-@api_view(['GET'])
-@permission_classes([])
-def get_random_word(request):
-    word = pick_random_word(request.GET.get('exclude', ''))
-    if word is None:
-        return Response({'success': False, 'error': 'Sözcük bulunamadı.'}, status=404)
-
-    return Response({'success': True, 'word': serialize_words(request, [word])[0]})
 
 
 @ratelimit(key='ip', rate='10/m', method='POST')

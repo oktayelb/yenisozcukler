@@ -422,7 +422,6 @@ class ActivityLogCoverageTests(TransactionTestCase):
             ('get', '/api/words'),
             ('get', '/api/word-by-slug/olmayan'),
             ('get', '/api/categories'),
-            ('get', '/api/random-word'),
             ('get', '/api/word-index'),
             ('get', '/api/comments/999999'),
             ('get', '/api/profile'),
@@ -472,7 +471,7 @@ class ActivityLogCoverageTests(TransactionTestCase):
 
         read_only = {
             'get_words', 'get_word_by_slug', 'get_categories',
-            'get_random_word', 'get_word_index', 'get_comments',
+            'get_word_index', 'get_comments',
             'get_user_profile', 'get_notifications', 'get_unread_count',
             'robots_txt', 'sitemap_xml', 'favicon_ico', 'index',
             'word_detail', 'spa_category', 'spa_catchall',
