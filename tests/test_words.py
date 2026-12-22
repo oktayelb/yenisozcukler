@@ -1,6 +1,7 @@
 """Sözcük alanı: modeller, serializer'lar ve `words` uçları."""
 
 import json
+import time
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
@@ -11,8 +12,9 @@ from django.urls import reverse
 from core.text import turkish_index_letter, turkish_sort_key
 from words.models import Category, Comment, Word
 from words.serializers import CommentCreateSerializer, WordCreateSerializer
+from words.views import WORD_TURNSTILE_PASS_SECONDS, WORD_TURNSTILE_SESSION_KEY
 
-from .helpers import _make_approved_word, _make_pending_word, _turnstile_ok
+from .helpers import _make_approved_word, _make_pending_word, _turnstile_fail, _turnstile_ok
 
 
 class DisplayAuthorTests(TestCase):
@@ -318,6 +320,48 @@ class AddWordTests(TestCase):
             content_type='application/json',
         )
         self.assertEqual(resp.status_code, 400)
+
+@override_settings(RATELIMIT_ENABLE=False)
+class WordTurnstileCheckTests(TestCase):
+
+    def _check_turnstile(self):
+        return self.client.post(
+            reverse('check_word_turnstile'),
+            data=json.dumps({'cf_turnstile_response': 'tok'}),
+            content_type='application/json',
+        )
+
+    def _add_word_without_token(self, word='yenikelime'):
+        return self.client.post(
+            reverse('add_word'),
+            data=json.dumps({
+                'word': word,
+                'definition': 'yeni bir kelime',
+                'example': 'bu yeni bir kelimedir.',
+                'etymology': 'Türkçe',
+            }),
+            content_type='application/json',
+        )
+
+    @patch('core.http.http_requests.post', side_effect=_turnstile_ok)
+    def test_pass_allows_exactly_one_word(self, turnstile_request):
+        self.assertEqual(self._check_turnstile().status_code, 200)
+
+        self.assertEqual(self._add_word_without_token('ilksözcük').status_code, 200)
+        self.assertEqual(self._add_word_without_token('ikincisözcük').status_code, 400)
+        self.assertEqual(turnstile_request.call_count, 1)
+
+    @patch('core.http.http_requests.post', side_effect=_turnstile_fail)
+    def test_failed_check_gives_no_pass(self, _mock):
+        self.assertEqual(self._check_turnstile().status_code, 400)
+        self.assertEqual(self._add_word_without_token().status_code, 400)
+
+    def test_expired_pass_rejected(self):
+        session = self.client.session
+        session[WORD_TURNSTILE_SESSION_KEY] = time.time() - WORD_TURNSTILE_PASS_SECONDS - 1
+        session.save()
+        self.assertEqual(self._add_word_without_token().status_code, 400)
+
 
 @override_settings(RATELIMIT_ENABLE=False)
 class AddCommentTests(TestCase):

@@ -9,6 +9,7 @@ bildirim yazarken `notifications.Notification` kullanılır.
 
 import logging
 import random
+import time
 
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
 from rest_framework.response import Response
@@ -34,6 +35,9 @@ from .serializers import (
 )
 
 logger = logging.getLogger(__name__)
+
+WORD_TURNSTILE_SESSION_KEY = 'word_turnstile_passed_at'
+WORD_TURNSTILE_PASS_SECONDS = 10 * 60
 
 
 @ratelimit(key='ip', rate='600/m', method='GET', block=False)
@@ -298,6 +302,28 @@ def get_random_word(request):
     serializer = WordSerializer(word, context={'user_votes': user_votes})
     return Response({'success': True, 'word': serializer.data})
 
+@ratelimit(key='ip', rate='10/m', method='POST', block=False)
+@api_view(['POST'])
+@authentication_classes([SessionAuthentication])
+@permission_classes([])
+def check_word_turnstile(request):
+    if getattr(request, 'limited', False):
+        return Response({'success': False, 'error': 'Çok fazla istek gönderdiniz.'}, status=429)
+
+    if not verify_turnstile(request.data.get('cf_turnstile_response')):
+        return Response({'success': False, 'error': 'Lütfen robot olmadığınızı doğrulayın.'}, status=400)
+
+    request.session[WORD_TURNSTILE_SESSION_KEY] = time.time()
+    return Response({'success': True})
+
+
+def use_word_turnstile_pass(request):
+    passed_at = request.session.pop(WORD_TURNSTILE_SESSION_KEY, None)
+    if passed_at is None:
+        return False
+    return time.time() - passed_at < WORD_TURNSTILE_PASS_SECONDS
+
+
 @ratelimit(key='ip', rate='30/m', method='POST', block=False)
 @ratelimit(key=universal_rate_key, rate='5/m', method='POST', block=False)
 @api_view(['POST'])
@@ -308,7 +334,7 @@ def add_word(request):
     if getattr(request, 'limited', False):
         return Response({'success': False, 'error': 'Çok fazla istek gönderdiniz.'}, status=429)
     
-    if not request.user.is_authenticated:
+    if not request.user.is_authenticated and not use_word_turnstile_pass(request):
         captcha_token = request.data.get('cf_turnstile_response')
         if not verify_turnstile(captcha_token):
             return Response({'success': False, 'error': 'Lütfen robot olmadığınızı doğrulayın.'}, status=400)

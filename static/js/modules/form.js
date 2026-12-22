@@ -99,6 +99,32 @@ export function restoreContributionDraft({ restoreFields = true, expand = true }
     return true;
 }
 
+let checkedTurnstileToken = null;
+let pendingTurnstileCheck = Promise.resolve();
+
+function getWordTurnstileToken() {
+    return document.querySelector('#contributionForm [name="cf-turnstile-response"]')?.value;
+}
+
+function startWordTurnstileCheck() {
+    if (isUserLoggedIn) return;
+
+    const card = document.getElementById('contributionCard');
+    const isFormOpen = card && card.classList.contains('expanded');
+    const token = getWordTurnstileToken();
+    if (!isFormOpen || !token || token === checkedTurnstileToken) return;
+
+    checkedTurnstileToken = token;
+    pendingTurnstileCheck = apiRequest('/api/word/turnstile-check', 'POST', {
+        cf_turnstile_response: token
+    }).catch(() => {});
+}
+
+export function initWordTurnstileCheck() {
+    document.addEventListener('wordTurnstileSolved', startWordTurnstileCheck);
+    startWordTurnstileCheck();
+}
+
 export function initContributionDraft() {
     restoreContributionDraft();
 
@@ -122,6 +148,7 @@ export function toggleContributionForm() {
             card.classList.remove('collapsed');
             card.classList.add('expanded');
             if (title) title.innerHTML = '';
+            startWordTurnstileCheck();
         }
     }
 }
@@ -156,7 +183,7 @@ export async function submitWord() {
     const et = document.getElementById('inputEtymology').value.trim();
 
     const btn = document.querySelector(".form-card button[type='submit']");
-    const turnstileToken = document.querySelector('#contributionForm [name="cf-turnstile-response"]')?.value;
+    const turnstileToken = getWordTurnstileToken();
 
     if (!w || !d || !ex || !et) return showCustomAlert("Lütfen tüm alanları doldurun.", "error");
 
@@ -168,6 +195,7 @@ export async function submitWord() {
 
     btn.disabled = true; btn.innerText = "Kaydediliyor...";
     try {
+        await pendingTurnstileCheck;
         await apiRequest('/api/word', 'POST', {
             word: w,
             definition: d,

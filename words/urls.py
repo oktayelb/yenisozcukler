@@ -13,6 +13,7 @@ urlpatterns = [
 
     # POST / PATCH
     path('api/word', views.add_word, name='add_word'),
+    path('api/word/turnstile-check', views.check_word_turnstile, name='check_word_turnstile'),
     path('api/example', views.add_example, name='add_example'),
 
     # Yorumlar ve oylama
