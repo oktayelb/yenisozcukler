@@ -1,10 +1,8 @@
 # notifications/views.py
 import logging
 
-from rest_framework.decorators import api_view, authentication_classes, permission_classes
+from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.authentication import SessionAuthentication
 
 from django_ratelimit.decorators import ratelimit
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
@@ -19,8 +17,6 @@ logger = logging.getLogger(__name__)
 
 @ratelimit(key=universal_rate_key, rate='60/m', method='GET', block=False)
 @api_view(['GET'])
-@authentication_classes([SessionAuthentication])
-@permission_classes([IsAuthenticated])
 def get_notifications(request):
     if getattr(request, 'limited', False):
         return Response({'error': 'Too many requests'}, status=429)
@@ -49,8 +45,6 @@ def get_notifications(request):
 
 @ratelimit(key=universal_rate_key, rate='120/m', method='GET', block=False)
 @api_view(['GET'])
-@authentication_classes([SessionAuthentication])
-@permission_classes([IsAuthenticated])
 def get_unread_count(request):
     if getattr(request, 'limited', False):
         return Response({'error': 'Too many requests'}, status=429)
@@ -65,8 +59,6 @@ def get_unread_count(request):
 
 @ratelimit(key=universal_rate_key, rate='30/m', method='POST', block=False)
 @api_view(['POST'])
-@authentication_classes([SessionAuthentication])
-@permission_classes([IsAuthenticated])
 def mark_notifications_read(request):
     if getattr(request, 'limited', False):
         return Response({'error': 'Too many requests'}, status=429)

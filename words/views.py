@@ -11,10 +11,8 @@ import logging
 import random
 import time
 
-from rest_framework.decorators import api_view, authentication_classes, permission_classes
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.authentication import SessionAuthentication
 
 from django.shortcuts import get_object_or_404
 from django_ratelimit.decorators import ratelimit
@@ -60,7 +58,6 @@ def get_categories(request):
 
 @ratelimit(key='ip', rate='1000/m', method='GET', block=False)
 @api_view(['GET'])
-@authentication_classes([SessionAuthentication])
 @permission_classes([])
 def get_words(request):
     if getattr(request, 'limited', False):
@@ -304,7 +301,6 @@ def get_random_word(request):
 
 @ratelimit(key='ip', rate='10/m', method='POST', block=False)
 @api_view(['POST'])
-@authentication_classes([SessionAuthentication])
 @permission_classes([])
 def check_word_turnstile(request):
     if getattr(request, 'limited', False):
@@ -327,7 +323,6 @@ def use_word_turnstile_pass(request):
 @ratelimit(key='ip', rate='30/m', method='POST', block=False)
 @ratelimit(key=universal_rate_key, rate='5/m', method='POST', block=False)
 @api_view(['POST'])
-@authentication_classes([SessionAuthentication])
 @permission_classes([])
 @transaction.atomic
 def add_word(request):
@@ -372,8 +367,6 @@ def add_word(request):
 @ratelimit(key='ip', rate='20/m', method='PATCH', block=False)
 @ratelimit(key=universal_rate_key, rate='5/m', method='PATCH', block=False)
 @api_view(['PATCH'])
-@authentication_classes([SessionAuthentication])
-@permission_classes([IsAuthenticated])
 @transaction.atomic
 def add_example(request):
     if getattr(request, 'limited', False):
@@ -402,7 +395,6 @@ def add_example(request):
 
 @ratelimit(key='ip', rate='300/m', method='GET', block=False)
 @api_view(['GET'])
-@authentication_classes([SessionAuthentication])
 @permission_classes([])
 def get_my_words(request):
     if getattr(request, 'limited', False):
@@ -459,7 +451,6 @@ def get_my_words(request):
 
 @ratelimit(key='ip', rate='1000/m', method='GET', block=False)
 @api_view(['GET'])
-@authentication_classes([SessionAuthentication])
 @permission_classes([])
 def get_comments(request, word_id):
     if getattr(request, 'limited', False):
@@ -507,8 +498,6 @@ def get_comments(request, word_id):
 @ratelimit(key='ip', rate='100/m', method='POST', block=False)
 @ratelimit(key=universal_rate_key, rate='15/m', method='POST', block=False)
 @api_view(['POST'])
-@authentication_classes([SessionAuthentication])
-@permission_classes([IsAuthenticated])
 @transaction.atomic 
 def vote(request, entity_type, entity_id):
     if getattr(request, 'limited', False):
@@ -626,8 +615,6 @@ def vote(request, entity_type, entity_id):
 @ratelimit(key='ip', rate='50/m', method='POST', block=False)
 @ratelimit(key=universal_rate_key, rate='10/m', method='POST', block=False)
 @api_view(['POST'])
-@authentication_classes([SessionAuthentication])
-@permission_classes([IsAuthenticated])
 @transaction.atomic
 def add_comment(request):
     if getattr(request, 'limited', False):

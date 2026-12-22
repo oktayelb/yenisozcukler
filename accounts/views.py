@@ -8,10 +8,8 @@ sayaçları için `words.models`'i okur — bağımlılık tek yönlüdür
 
 import logging
 
-from rest_framework.decorators import api_view, authentication_classes, permission_classes
+from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.authentication import SessionAuthentication
 
 from django.shortcuts import get_object_or_404
 from django_ratelimit.decorators import ratelimit
@@ -121,7 +119,6 @@ def register_view(request):
 
 @ratelimit(key='ip', rate='10/m', method='POST', block=False)
 @api_view(['POST'])
-@authentication_classes([SessionAuthentication])
 @permission_classes([])
 def logout_view(request):
     if getattr(request, 'limited', False):
@@ -162,8 +159,6 @@ def get_user_profile(request):
 
 @ratelimit(key=universal_rate_key, rate='3/h', method='PATCH', block=False)
 @api_view(['PATCH'])
-@authentication_classes([SessionAuthentication])
-@permission_classes([IsAuthenticated])
 def change_password(request):
     if getattr(request, 'limited', False):
         return Response({'success': False, 'error': 'İşlem limiti aşıldı.'}, status=429)
@@ -204,8 +199,6 @@ def change_password(request):
 
 @ratelimit(key=universal_rate_key, rate='2/d', method='PATCH', block=False)
 @api_view(['PATCH'])
-@authentication_classes([SessionAuthentication])
-@permission_classes([IsAuthenticated])
 def change_username(request):
     if getattr(request, 'limited', False):
         return Response({'success': False, 'error': 'Kullanıcı adı değiştirme limiti aşıldı.'}, status=429)
