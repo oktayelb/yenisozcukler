@@ -20,14 +20,10 @@ from .serializers import AuthSerializer, ChangeUsernameSerializer
 
 logger = logging.getLogger(__name__)
 
-@ratelimit(key='ip', rate='20/m', method='POST', block=False)
-@ratelimit(key=login_username_key, rate='5/10m', method='POST', block=False)
+@ratelimit(key=login_username_key, rate='5/10m', method='POST')
 @api_view(['POST'])
 @permission_classes([])
 def login_view(request):
-    if getattr(request, 'limited', False):
-         return Response({'success': False, 'error': 'Çok fazla giriş denemesi. Lütfen bekleyin.'}, status=429)
-
     captcha_token = request.data.get('token')
     if not verify_turnstile(captcha_token):
         log_activity(request, 'login_failed', detail='CAPTCHA doğrulanamadı')
@@ -58,14 +54,10 @@ def login_view(request):
 
     return Response({'success': True, 'username': user.username, 'message': 'Giriş başarılı.'})
 
-@ratelimit(key='ip', rate='10/h', method='POST', block=False)
-@ratelimit(key=universal_rate_key, rate='2/h', method='POST', block=False)
+@ratelimit(key=universal_rate_key, rate='2/h', method='POST')
 @api_view(['POST'])
 @permission_classes([])
 def register_view(request):
-    if getattr(request, 'limited', False):
-         return Response({'success': False, 'error': 'Çok fazla kayıt denemesi. Lütfen daha sonra tekrar deneyin.'}, status=429)
-
     captcha_token = request.data.get('token')
     if not verify_turnstile(captcha_token):
         log_activity(request, 'register_failed', detail='CAPTCHA doğrulanamadı')
@@ -104,22 +96,17 @@ def register_view(request):
     log_activity(request, 'register_failed', detail=first_error)
     return Response({'success': False, 'error': first_error}, status=400)
 
-@ratelimit(key='ip', rate='10/m', method='POST', block=False)
+@ratelimit(key='ip', rate='10/m', method='POST')
 @api_view(['POST'])
 @permission_classes([])
 def logout_view(request):
-    if getattr(request, 'limited', False):
-        return Response({'error': 'Too many requests'}, status=429)
     logout(request)
     return Response({'success': True})
 
-@ratelimit(key='ip', rate='300/m', method='GET', block=False)
+@ratelimit(key='ip', rate='300/m', method='GET')
 @api_view(['GET'])
 @permission_classes([])
 def get_user_profile(request):
-    if getattr(request, 'limited', False):
-        return Response({'error': 'Too many requests'}, status=429)
-
     target_username = request.GET.get('username')
 
     if target_username:
@@ -144,12 +131,9 @@ def get_user_profile(request):
         'total_score': word_stats['total_score'] or 0
     })
 
-@ratelimit(key=universal_rate_key, rate='3/h', method='PATCH', block=False)
+@ratelimit(key=universal_rate_key, rate='3/h', method='PATCH')
 @api_view(['PATCH'])
 def change_password(request):
-    if getattr(request, 'limited', False):
-        return Response({'success': False, 'error': 'İşlem limiti aşıldı.'}, status=429)
-
     log_activity(request, 'password_change')
 
     user = request.user
@@ -182,12 +166,9 @@ def change_password(request):
     log_activity(request, detail='Şifre güncellendi')
     return Response({'success': True, 'message': 'Şifreniz başarıyla güncellendi.'})
 
-@ratelimit(key=universal_rate_key, rate='2/d', method='PATCH', block=False)
+@ratelimit(key=universal_rate_key, rate='2/d', method='PATCH')
 @api_view(['PATCH'])
 def change_username(request):
-    if getattr(request, 'limited', False):
-        return Response({'success': False, 'error': 'Kullanıcı adı değiştirme limiti aşıldı.'}, status=429)
-
     serializer = ChangeUsernameSerializer(data=request.data, context={'request': request})
     
     if serializer.is_valid():

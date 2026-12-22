@@ -18,25 +18,19 @@ from words.utils import (
 )
 
 
-@ratelimit(key='ip', rate='600/m', method='GET', block=False)
+@ratelimit(key='ip', rate='600/m', method='GET')
 @api_view(['GET'])
 @permission_classes([])
 def get_categories(request):
-    if getattr(request, 'limited', False):
-        return Response({'error': 'Too many requests'}, status=429)
-
     categories = Category.objects.filter(is_active=True)
     serializer = CategorySerializer(categories, many=True)
     return Response({'success': True, 'categories': serializer.data})
 
 
-@ratelimit(key='ip', rate='1000/m', method='GET', block=False)
+@ratelimit(key='ip', rate='1000/m', method='GET')
 @api_view(['GET'])
 @permission_classes([])
 def get_words(request):
-    if getattr(request, 'limited', False):
-        return Response({'error': 'Too many requests'}, status=429)
-
     words = filter_words(approved_words(), request.GET)
     words = sort_words(words, request.GET)
     page_words, total_count = paginate(words, request.GET)
@@ -48,34 +42,25 @@ def get_words(request):
     })
 
 
-@ratelimit(key='ip', rate='1000/m', method='GET', block=False)
+@ratelimit(key='ip', rate='1000/m', method='GET')
 @api_view(['GET'])
 @permission_classes([])
 def get_word_by_slug(request, word_slug):
-    if getattr(request, 'limited', False):
-        return Response({'error': 'Too many requests'}, status=429)
-
     word = get_object_or_404(approved_words(), slug=word_slug)
     return word_response(request, word)
 
 
-@ratelimit(key='ip', rate='600/m', method='GET', block=False)
+@ratelimit(key='ip', rate='600/m', method='GET')
 @api_view(['GET'])
 @permission_classes([])
 def get_word_index(request):
-    if getattr(request, 'limited', False):
-        return Response({'error': 'Too many requests'}, status=429)
-
     return Response({'success': True, 'words': build_word_index()})
 
 
-@ratelimit(key='ip', rate='120/m', method='GET', block=False)
+@ratelimit(key='ip', rate='120/m', method='GET')
 @api_view(['GET'])
 @permission_classes([])
 def get_random_word(request):
-    if getattr(request, 'limited', False):
-        return Response({'error': 'Too many requests'}, status=429)
-
     word = pick_random_word(request.GET.get('exclude', ''))
     if word is None:
         return Response({'success': False, 'error': 'Sözcük bulunamadı.'}, status=404)
@@ -83,13 +68,10 @@ def get_random_word(request):
     return word_response(request, word)
 
 
-@ratelimit(key='ip', rate='10/m', method='POST', block=False)
+@ratelimit(key='ip', rate='10/m', method='POST')
 @api_view(['POST'])
 @permission_classes([])
 def check_word_turnstile(request):
-    if getattr(request, 'limited', False):
-        return Response({'success': False, 'error': 'Çok fazla istek gönderdiniz.'}, status=429)
-
     if not verify_turnstile(request.data.get('cf_turnstile_response')):
         return Response({'success': False, 'error': 'Lütfen robot olmadığınızı doğrulayın.'}, status=400)
 
@@ -97,15 +79,11 @@ def check_word_turnstile(request):
     return Response({'success': True})
 
 
-@ratelimit(key='ip', rate='30/m', method='POST', block=False)
-@ratelimit(key=universal_rate_key, rate='5/m', method='POST', block=False)
+@ratelimit(key=universal_rate_key, rate='5/m', method='POST')
 @api_view(['POST'])
 @permission_classes([])
 @transaction.atomic
 def add_word(request):
-    if getattr(request, 'limited', False):
-        return Response({'success': False, 'error': 'Çok fazla istek gönderdiniz.'}, status=429)
-    
     if not request.user.is_authenticated and not use_word_turnstile_pass(request):
         captcha_token = request.data.get('cf_turnstile_response')
         if not verify_turnstile(captcha_token):
@@ -140,14 +118,10 @@ def add_word(request):
         return Response({'success': False, 'error': first_error}, status=400)
 
 
-@ratelimit(key='ip', rate='20/m', method='PATCH', block=False)
-@ratelimit(key=universal_rate_key, rate='5/m', method='PATCH', block=False)
+@ratelimit(key=universal_rate_key, rate='5/m', method='PATCH')
 @api_view(['PATCH'])
 @transaction.atomic
 def add_example(request):
-    if getattr(request, 'limited', False):
-        return Response({'success': False, 'error': 'Çok fazla istek gönderdiniz.'}, status=429)
-
     serializer = WordAddExampleSerializer(data=request.data)
     
     if serializer.is_valid():

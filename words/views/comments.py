@@ -14,13 +14,10 @@ from words.models import Comment, CommentVote, Word
 from words.serializers import CommentCreateSerializer, CommentSerializer
 
 
-@ratelimit(key='ip', rate='1000/m', method='GET', block=False)
+@ratelimit(key='ip', rate='1000/m', method='GET')
 @api_view(['GET'])
 @permission_classes([])
 def get_comments(request, word_id):
-    if getattr(request, 'limited', False):
-        return Response({'error': 'Too many requests'}, status=429)
-
     page = request.GET.get('page', 1)
     try:
         limit = int(request.GET.get('limit', 10))
@@ -61,14 +58,10 @@ def get_comments(request, word_id):
     })
 
 
-@ratelimit(key='ip', rate='50/m', method='POST', block=False)
-@ratelimit(key=universal_rate_key, rate='10/m', method='POST', block=False)
+@ratelimit(key=universal_rate_key, rate='10/m', method='POST')
 @api_view(['POST'])
 @transaction.atomic
 def add_comment(request):
-    if getattr(request, 'limited', False):
-        return Response({'success': False, 'error': 'Çok fazla istek gönderdiniz.'}, status=429)
-
     serializer = CommentCreateSerializer(data=request.data)
     
     if serializer.is_valid():

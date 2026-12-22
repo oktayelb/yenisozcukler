@@ -3,6 +3,7 @@ import time
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -223,6 +224,25 @@ class VoteTests(TestCase):
             content_type='application/json',
         )
         self.assertEqual(resp.status_code, 404)
+
+class RateLimitTests(TestCase):
+
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+
+    def test_request_over_limit_gets_json_429(self):
+        url = reverse('add_word')
+        for _ in range(5):
+            resp = self.client.post(url, data='{}', content_type='application/json')
+            self.assertEqual(resp.status_code, 400)
+
+        resp = self.client.post(url, data='{}', content_type='application/json')
+
+        self.assertEqual(resp.status_code, 429)
+        self.assertFalse(resp.json()['success'])
+        self.assertIn('Çok fazla istek', resp.json()['error'])
+
 
 @override_settings(RATELIMIT_ENABLE=False)
 class AddWordTests(TestCase):

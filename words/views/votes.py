@@ -12,14 +12,10 @@ from notifications.models import Notification
 from words.models import Comment, CommentVote, Word, WordVote
 
 
-@ratelimit(key='ip', rate='100/m', method='POST', block=False)
-@ratelimit(key=universal_rate_key, rate='15/m', method='POST', block=False)
+@ratelimit(key=universal_rate_key, rate='15/m', method='POST')
 @api_view(['POST'])
 @transaction.atomic 
 def vote(request, entity_type, entity_id):
-    if getattr(request, 'limited', False):
-        return Response({'success': False, 'error': 'Çok fazla istek gönderdiniz.'}, status=429)
-
     client_ip = get_client_ip(request)
     user = request.user
     

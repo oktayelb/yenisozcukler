@@ -5,6 +5,7 @@ import logging
 import requests as http_requests
 from decouple import config
 from django.conf import settings
+from django.http import JsonResponse
 
 logger = logging.getLogger(__name__)
 
@@ -65,6 +66,13 @@ def get_client_ip(request):
     except AttributeError:      
         pass
     return ip
+
+
+def rate_limited(request, exception):
+    return JsonResponse(
+        {'success': False, 'error': 'Çok fazla istek gönderdiniz. Lütfen daha sonra tekrar deneyin.'},
+        status=429,
+    )
 
 
 def universal_rate_key(group, request):

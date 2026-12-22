@@ -11,5 +11,6 @@ MIDDLEWARE = [
     'logs.middleware.ScannerTrapMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'django_ratelimit.middleware.RatelimitMiddleware',
 
 ]

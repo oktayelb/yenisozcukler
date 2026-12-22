@@ -13,12 +13,9 @@ from core.http import universal_rate_key
 logger = logging.getLogger(__name__)
 
 
-@ratelimit(key=universal_rate_key, rate='60/m', method='GET', block=False)
+@ratelimit(key=universal_rate_key, rate='60/m', method='GET')
 @api_view(['GET'])
 def get_notifications(request):
-    if getattr(request, 'limited', False):
-        return Response({'error': 'Too many requests'}, status=429)
-
     page_number = request.GET.get('page', 1)
     limit = min(int(request.GET.get('limit', 20)), 50)
 
@@ -40,22 +37,16 @@ def get_notifications(request):
     })
 
 
-@ratelimit(key=universal_rate_key, rate='120/m', method='GET', block=False)
+@ratelimit(key=universal_rate_key, rate='120/m', method='GET')
 @api_view(['GET'])
 def get_unread_count(request):
-    if getattr(request, 'limited', False):
-        return Response({'error': 'Too many requests'}, status=429)
-
     count = Notification.objects.filter(recipient=request.user, is_read=False, is_active=True).count()
     return Response({'success': True, 'unread_count': count})
 
 
-@ratelimit(key=universal_rate_key, rate='30/m', method='POST', block=False)
+@ratelimit(key=universal_rate_key, rate='30/m', method='POST')
 @api_view(['POST'])
 def mark_notifications_read(request):
-    if getattr(request, 'limited', False):
-        return Response({'error': 'Too many requests'}, status=429)
-
     ids = request.data.get('ids')
     qs = Notification.objects.filter(recipient=request.user, is_read=False, is_active=True)
     
