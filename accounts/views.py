@@ -20,6 +20,7 @@ from .serializers import AuthSerializer, ChangeUsernameSerializer
 
 logger = logging.getLogger(__name__)
 
+@ratelimit(key='ip', rate='20/m', method='POST')
 @ratelimit(key=login_username_key, rate='5/10m', method='POST')
 @api_view(['POST'])
 @permission_classes([])

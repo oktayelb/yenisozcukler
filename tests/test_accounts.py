@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 from django.contrib.auth.hashers import make_password
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -138,6 +139,32 @@ class LoginViewTests(TestCase):
             content_type='application/json',
         )
         self.assertEqual(resp.status_code, 400)
+
+class LoginRateLimitTests(TestCase):
+
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+
+    def _login(self, username):
+        return self.client.post(
+            reverse('login'),
+            data=json.dumps({'username': username, 'password': 'wrong123'}),
+            content_type='application/json',
+        )
+
+    def test_one_ip_trying_many_usernames_is_blocked(self):
+        with patch('django_ratelimit.core.time.time', return_value=1_800_000_000):
+            for number in range(20):
+                self.assertEqual(self._login(f'user{number}').status_code, 400)
+            self.assertEqual(self._login('user20').status_code, 429)
+
+    def test_one_username_is_blocked_after_five_attempts(self):
+        with patch('django_ratelimit.core.time.time', return_value=1_800_000_000):
+            for _ in range(5):
+                self.assertEqual(self._login('user').status_code, 400)
+            self.assertEqual(self._login('user').status_code, 429)
+
 
 @override_settings(RATELIMIT_ENABLE=False)
 class ChangePasswordTests(TestCase):
