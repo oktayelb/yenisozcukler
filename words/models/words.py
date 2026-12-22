@@ -6,6 +6,17 @@ from core.text import turkish_to_ascii
 
 WORD_INDEX_CACHE_KEY = 'word_index'
 
+ANONYMOUS_AUTHOR = 'Anonim'
+
+REJECTION_REASONS = [
+    ("Bu sözcük zaten Türkçede mevcut.", "Bu sözcük zaten Türkçede mevcut."),
+    ("Tanım yeterince açık değil.", "Tanım yeterince açık değil."),
+    ("Uygunsuz veya hakaret içerikli içerik.", "Uygunsuz veya hakaret içerikli içerik."),
+    ("Sözcük daha önce önerilmiş.", "Sözcük daha önce önerilmiş."),
+    ("Kök yapısı Türkçe dil kurallarına uygun değil.", "Kök yapısı Türkçe dil kurallarına uygun değil."),
+]
+
+
 def generate_unique_slug(word_text, exclude_id=None):
     base = turkish_to_ascii(word_text)
     qs = Word.objects.all()
@@ -19,14 +30,6 @@ def generate_unique_slug(word_text, exclude_id=None):
         counter += 1
     return slug
 
-ANONYMOUS_AUTHOR = 'Anonim'
-REJECTION_REASONS = [
-    ("Bu sözcük zaten Türkçede mevcut.", "Bu sözcük zaten Türkçede mevcut."),
-    ("Tanım yeterince açık değil.", "Tanım yeterince açık değil."),
-    ("Uygunsuz veya hakaret içerikli içerik.", "Uygunsuz veya hakaret içerikli içerik."),
-    ("Sözcük daha önce önerilmiş.", "Sözcük daha önce önerilmiş."),
-    ("Kök yapısı Türkçe dil kurallarına uygun değil.", "Kök yapısı Türkçe dil kurallarına uygun değil."),
-]
 
 class Category(models.Model):
     name = models.CharField(max_length=30)  
@@ -41,6 +44,7 @@ class Category(models.Model):
 
     def __str__(self):
         return self.name
+
 
 class Word(models.Model):
     STATUS_CHOICES = [
@@ -103,80 +107,3 @@ class Word(models.Model):
 
     def __str__(self):
         return self.word
-
-
-class WordVote(models.Model):
-    VALUE_CHOICES = [
-        (1, 'Like'),
-        (-1, 'Dislike')
-    ]
-    
-    user = models.ForeignKey(
-        User, 
-        on_delete=models.CASCADE, 
-        related_name='word_votes',
-        db_index=True
-    )
-
-    ip_address = models.GenericIPAddressField(null=True, blank=True)
-    
-    word = models.ForeignKey(Word, on_delete=models.CASCADE, related_name='votes')
-    value = models.SmallIntegerField(choices=VALUE_CHOICES)
-    timestamp = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        unique_together = ('user', 'word')
-
-
-class Comment(models.Model):
-    user = models.ForeignKey(
-        User, 
-        on_delete=models.SET_NULL, 
-        null=True, 
-        blank=True, 
-        related_name='comments',
-        db_index=True
-    )
-
-    word = models.ForeignKey(Word, on_delete=models.CASCADE, related_name='comments')
-    comment = models.CharField(max_length=200, blank=False)
-    timestamp = models.DateTimeField(auto_now_add=True)
-    
-    score = models.IntegerField(default=0, db_index=True)
-
-    class Meta:
-        indexes = [
-            models.Index(fields=['word', 'timestamp']),
-        ]
-
-    @property
-    def display_author(self):
-        if self.user:
-            return self.user.username
-        return ANONYMOUS_AUTHOR
-
-    def __str__(self):
-        return f"{self.display_author}: {self.comment[:20]}"
-
-
-class CommentVote(models.Model):
-    VALUE_CHOICES = [
-        (1, 'Like'),
-        (-1, 'Dislike')
-    ]
-    
-    user = models.ForeignKey(
-        User, 
-        on_delete=models.CASCADE, 
-        related_name='comment_votes',
-        db_index=True
-    )
-
-    ip_address = models.GenericIPAddressField(null=True, blank=True)
-    
-    comment = models.ForeignKey(Comment, on_delete=models.CASCADE, related_name='votes')
-    value = models.SmallIntegerField(choices=VALUE_CHOICES)
-    timestamp = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        unique_together = ('user', 'comment')
