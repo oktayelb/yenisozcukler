@@ -44,8 +44,7 @@ async function fetchMyWordsFeed() {
     const c = document.getElementById('myWordsFeed');
     c.innerHTML = '<div class="spinner"></div>';
 
-    let url = '/api/my-words';
-    if (state.currentProfileUser) url += `?username=${encodeURIComponent(state.currentProfileUser)}`;
+    const url = `/api/words?username=${encodeURIComponent(state.currentProfileUser)}`;
 
     const title = document.querySelector('#myWordsModal h2');
     if (title) {

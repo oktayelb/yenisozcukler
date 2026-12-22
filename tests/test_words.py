@@ -12,7 +12,7 @@ from django.urls import reverse
 from core.text import turkish_index_letter, turkish_sort_key
 from words.models import Category, Comment, Word
 from words.serializers import CommentCreateSerializer, WordCreateSerializer
-from words.views import WORD_TURNSTILE_PASS_SECONDS, WORD_TURNSTILE_SESSION_KEY
+from words.utils import WORD_TURNSTILE_PASS_SECONDS, WORD_TURNSTILE_SESSION_KEY
 
 from .helpers import _make_approved_word, _make_pending_word, _turnstile_fail, _turnstile_ok
 
@@ -493,6 +493,11 @@ class GetWordsTests(TestCase):
         resp = self.client.get(reverse('get_words'), {'limit': 'abc'})
         self.assertEqual(resp.status_code, 200)
 
+    def test_zero_limit_falls_back_to_default(self):
+        resp = self.client.get(reverse('get_words'), {'limit': '0'})
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(len(resp.json()['words']), 2)
+
     def test_limit_capped_at_50(self):
         resp = self.client.get(reverse('get_words'), {'limit': '999'})
         self.assertEqual(resp.status_code, 200)
@@ -512,27 +517,24 @@ class GetWordsTests(TestCase):
         self.assertEqual(resp.json()['words'], [])
 
 @override_settings(RATELIMIT_ENABLE=False)
-class GetMyWordsTests(TestCase):
+class GetWordsByUsernameTests(TestCase):
 
     def setUp(self):
         self.user = User.objects.create_user(username='myuser', password='pass123')
         _make_approved_word(user=self.user, word='kelime1', definition='tanim')
         _make_pending_word(user=self.user)
+        _make_approved_word(word='baskasinin')
 
-    def test_own_words_excludes_pending(self):
-        self.client.force_login(self.user)
-        resp = self.client.get(reverse('get_my_words'))
+    def test_returns_only_approved_words_of_that_user(self):
+        resp = self.client.get(reverse('get_words'), {'username': 'MyUser'})
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json()['total_count'], 1)
+        self.assertEqual(resp.json()['words'][0]['word'], 'kelime1')
 
-    def test_anonymous_without_username_param_is_401(self):
-        resp = self.client.get(reverse('get_my_words'))
-        self.assertEqual(resp.status_code, 401)
-
-    def test_public_words_by_username_param(self):
-        resp = self.client.get(reverse('get_my_words'), {'username': 'myuser'})
+    def test_unknown_username_returns_empty_list(self):
+        resp = self.client.get(reverse('get_words'), {'username': 'kimse'})
         self.assertEqual(resp.status_code, 200)
-        self.assertEqual(resp.json()['total_count'], 1)
+        self.assertEqual(resp.json()['words'], [])
 
 
 class TurkishSortingTests(TestCase):

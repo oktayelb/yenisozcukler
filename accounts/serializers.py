@@ -8,9 +8,7 @@ from core.text import clean_username
 
 
 class AuthSerializer(serializers.Serializer):
-    # Turnstile verification is handled by the view (verify_turnstile) before the
-    # serializer runs. Verifying here too would consume the single-use token a
-    # second time and fail with `timeout-or-duplicate`.
+
     username = serializers.CharField(max_length=30)
     password = serializers.CharField(min_length=6, max_length=60, write_only=True)
 

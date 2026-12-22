@@ -6,7 +6,6 @@ from core.text import turkish_to_ascii
 
 WORD_INDEX_CACHE_KEY = 'word_index'
 
-
 def generate_unique_slug(word_text, exclude_id=None):
     base = turkish_to_ascii(word_text)
     qs = Word.objects.all()
@@ -20,9 +19,7 @@ def generate_unique_slug(word_text, exclude_id=None):
         counter += 1
     return slug
 
-
 ANONYMOUS_AUTHOR = 'Anonim'
-
 REJECTION_REASONS = [
     ("Bu sözcük zaten Türkçede mevcut.", "Bu sözcük zaten Türkçede mevcut."),
     ("Tanım yeterince açık değil.", "Tanım yeterince açık değil."),
@@ -30,7 +27,6 @@ REJECTION_REASONS = [
     ("Sözcük daha önce önerilmiş.", "Sözcük daha önce önerilmiş."),
     ("Kök yapısı Türkçe dil kurallarına uygun değil.", "Kök yapısı Türkçe dil kurallarına uygun değil."),
 ]
-
 
 class Category(models.Model):
     name = models.CharField(max_length=30)  
@@ -88,20 +84,13 @@ class Word(models.Model):
             
         super().save(*args, **kwargs)
         
-        # Cache Invalidation: Clear this specific word's cache when edited or approved
         if self.slug:
             cache.delete(f'word_slug_{self.slug}')
-        # Also clear the global approved words count so the feed stays accurate
-        cache.delete('total_approved_words_count_all')
-        cache.delete('approved_word_slugs')
         cache.delete(WORD_INDEX_CACHE_KEY)
 
     def delete(self, *args, **kwargs):
-        # Cache Invalidation: Clear cache when a word is deleted (e.g. by an admin)
         if self.slug:
             cache.delete(f'word_slug_{self.slug}')
-        cache.delete('total_approved_words_count_all')
-        cache.delete('approved_word_slugs')
         cache.delete(WORD_INDEX_CACHE_KEY)
         
         super().delete(*args, **kwargs)

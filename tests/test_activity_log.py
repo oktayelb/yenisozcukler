@@ -465,10 +465,8 @@ class ActivityLogCoverageTests(TransactionTestCase):
             ('get', '/kategori/olmayan-kategori/'),
             ('get', '/rastgele-bir-sayfa'),          # SPA catch-all
             ('get', '/api/words'),
-            ('get', '/api/word/999999'),
             ('get', '/api/word-by-slug/olmayan'),
             ('get', '/api/categories'),
-            ('get', '/api/my-words'),
             ('get', '/api/random-word'),
             ('get', '/api/word-index'),
             ('get', '/api/comments/999999'),
@@ -524,8 +522,8 @@ class ActivityLogCoverageTests(TransactionTestCase):
         from django.urls import get_resolver
 
         read_only = {
-            'get_words', 'get_word', 'get_word_by_slug', 'get_categories',
-            'get_my_words', 'get_random_word', 'get_word_index', 'get_comments',
+            'get_words', 'get_word_by_slug', 'get_categories',
+            'get_random_word', 'get_word_index', 'get_comments',
             'get_user_profile', 'get_notifications', 'get_unread_count',
             'robots_txt', 'sitemap_xml', 'favicon_ico', 'index',
             'word_detail', 'spa_category', 'spa_catchall',
