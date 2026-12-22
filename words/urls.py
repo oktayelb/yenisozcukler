@@ -3,7 +3,7 @@ from .views import comments, votes, words
 
 urlpatterns = [
     path('api/words', words.get_words, name='get_words'),
-    path('api/word-by-slug/<slug:word_slug>', words.get_word_by_slug, name='get_word_by_slug'),
+    path('api/word-by-slug/<slug:word_slug>', words.get_words, name='get_word_by_slug'),
     path('api/categories', words.get_categories, name='get_categories'),
     path('api/random-word', words.get_random_word, name='get_random_word'),
     path('api/word-index', words.get_word_index, name='get_word_index'),

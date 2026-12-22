@@ -3,7 +3,6 @@ import time
 
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.db.models import Count, Q
-from rest_framework.response import Response
 
 from core.text import turkish_index_letter, turkish_sort_key
 from .models import Word, WordVote
@@ -23,15 +22,6 @@ SORT_ORDERS = {
 
 WORD_TURNSTILE_SESSION_KEY = 'word_turnstile_passed_at'
 WORD_TURNSTILE_PASS_SECONDS = 10 * 60
-
-
-def approved_words():
-    return (
-        Word.objects.filter(status='approved')
-        .annotate(comment_count=Count('comments'))
-        .select_related('user')
-        .prefetch_related('categories')
-    )
 
 
 def filter_words(words, params):
@@ -93,10 +83,6 @@ def serialize_words(request, words):
     return WordSerializer(words, many=True, context=context).data
 
 
-def word_response(request, word):
-    return Response({'success': True, 'word': serialize_words(request, [word])[0]})
-
-
 def build_word_index():
     rows = Word.objects.filter(status='approved', slug__isnull=False).values('slug', 'word', 'definition')
 
@@ -126,7 +112,13 @@ def pick_random_word(excluded_slug):
 
     other_slugs = [slug for slug in slugs if slug != excluded_slug]
     chosen_slug = random.choice(other_slugs or slugs)
-    return approved_words().filter(slug=chosen_slug).first()
+    return (
+        Word.objects.filter(status='approved', slug=chosen_slug)
+        .annotate(comment_count=Count('comments'))
+        .select_related('user')
+        .prefetch_related('categories')
+        .first()
+    )
 
 
 def use_word_turnstile_pass(request):

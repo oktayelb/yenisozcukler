@@ -6,15 +6,16 @@ from rest_framework.response import Response
 from django.shortcuts import get_object_or_404
 from django_ratelimit.decorators import ratelimit
 from django.db import transaction
+from django.db.models import Count
 
 from core.http import verify_turnstile, get_client_ip, universal_rate_key
 from logs.logger import log_activity
 from words.models import Category, Word, WordVote
 from words.serializers import CategorySerializer, WordAddExampleSerializer, WordCreateSerializer
 from words.utils import (
-    WORD_TURNSTILE_SESSION_KEY, approved_words, build_word_index, filter_words,
+    WORD_TURNSTILE_SESSION_KEY, build_word_index, filter_words,
     paginate, pick_random_word, serialize_words, sort_words,
-    use_word_turnstile_pass, word_response,
+    use_word_turnstile_pass,
 )
 
 
@@ -30,8 +31,19 @@ def get_categories(request):
 @ratelimit(key='ip', rate='1000/m', method='GET')
 @api_view(['GET'])
 @permission_classes([])
-def get_words(request):
-    words = filter_words(approved_words(), request.GET)
+def get_words(request, word_slug=None):
+    words = (
+        Word.objects.filter(status='approved')
+        .annotate(comment_count=Count('comments'))
+        .select_related('user')
+        .prefetch_related('categories')
+    )
+
+    if word_slug is not None:
+        word = get_object_or_404(words, slug=word_slug)
+        return Response({'success': True, 'word': serialize_words(request, [word])[0]})
+
+    words = filter_words(words, request.GET)
     words = sort_words(words, request.GET)
     page_words, total_count = paginate(words, request.GET)
 
@@ -40,14 +52,6 @@ def get_words(request):
         'words': serialize_words(request, page_words),
         'total_count': total_count,
     })
-
-
-@ratelimit(key='ip', rate='1000/m', method='GET')
-@api_view(['GET'])
-@permission_classes([])
-def get_word_by_slug(request, word_slug):
-    word = get_object_or_404(approved_words(), slug=word_slug)
-    return word_response(request, word)
 
 
 @ratelimit(key='ip', rate='600/m', method='GET')
@@ -65,7 +69,7 @@ def get_random_word(request):
     if word is None:
         return Response({'success': False, 'error': 'Sözcük bulunamadı.'}, status=404)
 
-    return word_response(request, word)
+    return Response({'success': True, 'word': serialize_words(request, [word])[0]})
 
 
 @ratelimit(key='ip', rate='10/m', method='POST')
