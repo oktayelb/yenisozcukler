@@ -87,6 +87,39 @@ class ChangeAuthorAdminActionTests(TestCase):
         self.assertEqual(self.word.user, self.original_author)
 
 
+class RejectWordsAdminActionTests(TestCase):
+
+    def setUp(self):
+        self.author = User.objects.create_user(username='alice', password='pass123')
+        self.word = _make_pending_word(user=self.author)
+        self.client.force_login(User.objects.create_superuser(username='yonetici', password='pass123'))
+        self.url = reverse('admin:words_word_changelist') + '?status__exact=pending'
+
+    def _reject(self, **fields):
+        data = {'action': 'reject_words', '_selected_action': [self.word.pk]}
+        data.update(fields)
+        return self.client.post(self.url, data, follow=True)
+
+    def test_first_step_shows_form_and_changes_nothing(self):
+        response = self._reject()
+        self.assertContains(response, 'name="rejection_reason"')
+        self.word.refresh_from_db()
+        self.assertEqual(self.word.status, 'pending')
+
+    def test_custom_reason_rejects_and_notifies_author(self):
+        response = self._reject(apply='yes', rejection_reason='__custom__', custom_reason='Yazım hatası.')
+        self.assertContains(response, '1 word(s) rejected.')
+        self.word.refresh_from_db()
+        self.assertEqual(self.word.status, 'rejected')
+        self.assertEqual(self.word.rejection_reason, 'Yazım hatası.')
+        self.assertEqual(self.author.notifications.get().message, 'Yazım hatası.')
+
+    def test_empty_custom_reason_changes_nothing(self):
+        self._reject(apply='yes', rejection_reason='__custom__', custom_reason=' ')
+        self.word.refresh_from_db()
+        self.assertEqual(self.word.status, 'pending')
+
+
 class WordCreateSerializerTests(TestCase):
 
     def setUp(self):

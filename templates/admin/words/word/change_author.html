@@ -1,0 +1,11 @@
+{% extends "admin/words/word/action_base.html" %}
+
+{% block fields %}
+<div class="form-row">
+  <div class="flex-container">
+    <label for="new_author_name">New author:</label>
+    <input type="text" name="new_author_name" id="new_author_name" required>
+  </div>
+  <div class="help">Must be a registered username. Type {{ anonymous_author }} to remove the author.</div>
+</div>
+{% endblock %}

@@ -12,9 +12,9 @@ from django.utils.html import format_html
 
 from core.http import clean_ip, get_client_ip
 
-from .logger import prune_logs
-from .middleware import invalidate_banned_ips
-from .models import ActivityLog, BannedIP
+from logs.logger import prune_logs
+from logs.middleware import invalidate_banned_ips
+from logs.models import ActivityLog, BannedIP
 
 ACTION_COLORS = {
     'login': '#2e7d32',
