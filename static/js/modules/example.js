@@ -1,4 +1,3 @@
-/* --- ADD EXAMPLE FEATURE --- */
 import { state } from './state.js';
 import { apiRequest, showCustomAlert } from './utils.js';
 import { openModal, closeModal } from './modal.js';

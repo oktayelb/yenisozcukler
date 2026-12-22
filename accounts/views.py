@@ -1,11 +1,3 @@
-# accounts/views.py
-"""Kimlik doğrulama ve profil uçları.
-
-Kendi modeli yoktur; `django.contrib.auth.User` üzerine oturur. Sözcük/yorum
-sayaçları için `words.models`'i okur — bağımlılık tek yönlüdür
-(accounts -> words/core), ikisi de buraya hiç bakmaz.
-"""
-
 import logging
 
 from rest_framework.decorators import api_view, permission_classes
@@ -27,9 +19,6 @@ from logs.logger import log_activity
 from .serializers import AuthSerializer, ChangeUsernameSerializer
 
 logger = logging.getLogger(__name__)
-
-
-## Profil İşlemleri
 
 @ratelimit(key='ip', rate='20/m', method='POST', block=False)
 @ratelimit(key=login_username_key, rate='5/10m', method='POST', block=False)
@@ -62,7 +51,6 @@ def login_view(request):
     user = authenticate(request, username=canonical_username, password=password)
 
     if user is None:
-        # user_login_failed sinyali eylemi zaten 'login_failed' yaptı.
         log_activity(request, detail='Hatalı kullanıcı adı veya şifre', username=canonical_username)
         return Response({'success': False, 'error': 'Bu kullanıcı adı veya şifre hatalı.'}, status=400)
     
@@ -102,7 +90,6 @@ def register_view(request):
             with transaction.atomic():
                 user = User.objects.create_user(username=username, password=password)
                 login(request, user)
-                # login() sinyali eylemi 'login' yaptı; kaydı 'register' olarak işaretle.
                 log_activity(request, 'register', username=user.username)
                 return Response({'success': True, 'username': user.username, 'message': 'Kayıt başarılı.'}, status=201)
         except IntegrityError:
@@ -163,8 +150,6 @@ def change_password(request):
     if getattr(request, 'limited', False):
         return Response({'success': False, 'error': 'İşlem limiti aşıldı.'}, status=429)
 
-    # authenticate() aşağıda user_login_failed sinyalini tetikleyebilir;
-    # eylemi şimdiden işaretleyip kaydın 'login_failed' olmasını engelliyoruz.
     log_activity(request, 'password_change')
 
     user = request.user

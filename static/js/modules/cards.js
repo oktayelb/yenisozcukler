@@ -1,4 +1,3 @@
-/* === CARD GENERATION === */
 import { state, isUserLoggedIn } from './state.js';
 import { createVoteControls } from './voting.js';
 import { animateAndOpenCommentView } from './comments.js';
@@ -20,11 +19,9 @@ export function createCardElement(item, isModalMode) {
             e.target.closest('.add-example-btn') ||
             e.target.closest('.tag-badge')) return;
 
-        // Prevent <a> tags from navigating — we handle it via SPA
         const link = e.target.closest('a');
         if (link) e.preventDefault();
 
-        // Push clean URL to address bar (skip if already there)
         const wordUrl = `/sozcuk/${item.slug}/`;
         if (location.pathname !== wordUrl) {
             history.pushState(null, '', wordUrl);
@@ -70,7 +67,6 @@ export function createCardElement(item, isModalMode) {
     if (isUserLoggedIn &&
         state.currentUserUsername === item.author &&
         (!item.example || item.example.trim() === "")) {
-
         const addExBtn = document.createElement('button');
         addExBtn.className = 'add-example-btn';
         addExBtn.innerText = '+ Örnek Ekle';

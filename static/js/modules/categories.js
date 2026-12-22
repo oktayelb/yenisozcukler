@@ -1,4 +1,3 @@
-/* --- CATEGORIES & HASHTAGS --- */
 import { state } from './state.js';
 import { apiRequest } from './utils.js';
 import { restoreContributionDraft, saveContributionDraft } from './form.js';

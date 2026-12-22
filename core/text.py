@@ -10,13 +10,10 @@ _FOLD = str.maketrans({
 })
 _INVISIBLE = ('Cc', 'Cf', 'Cs', 'Co', 'Cn')
 _WORD_PUNCTUATION = " -'().,"
-# q, w, x Türk alfabesinde yok ama kullanıcı adlarında yaygın ('qzan').
 _USERNAME_CHARS = set('abcçdefgğhıijklmnoöprsştuüvyz' + 'qwx' + '0123456789_.')
 
 
 def turkish_lower(text):
-    """Türkçeye göre küçültür. Python'un .lower() metodu yanlıştır:
-    'I' -> 'i' (olması gereken 'ı'), 'İ' -> 'i' + U+0307 (birleşen nokta)."""
     return text.replace('I', 'ı').replace('İ', 'i').lower() if text else ''
 
 
@@ -61,7 +58,6 @@ def turkish_index_letter(text):
 
 
 def clean_text(value, label, max_length):
-    """Boşluk toparlar, tipografik karakterleri sadeleştirir, görünmezleri eler."""
     value = ' '.join(unicodedata.normalize('NFKC', value or '').translate(_FOLD).split())
     if not value:
         raise serializers.ValidationError(f"{label} boş olamaz.")
@@ -75,8 +71,6 @@ def clean_text(value, label, max_length):
 
 
 def clean_word(value, label, max_length, latin_only=True):
-    """Tek sözcük alanları: noktalama/simgeleri eler. `latin_only` görsel olarak
-    aynı görünen harflerle (Kiril 'о' vs Latin 'o') taklidi engeller."""
     value = clean_text(value, label, max_length)
     bad = {c for c in value if not c.isalnum() and c not in _WORD_PUNCTUATION}
     if latin_only:
@@ -88,7 +82,6 @@ def clean_word(value, label, max_length, latin_only=True):
 
 
 def clean_username(value):
-    """Her zaman Türkçe küçük harfe çevirir; harf, rakam, alt çizgi, nokta."""
     value = turkish_lower(clean_text(value, "Kullanıcı adı", 30))
     bad = {c for c in value if c not in _USERNAME_CHARS}
     if bad:
@@ -99,7 +92,6 @@ def clean_username(value):
 
 
 def validate_example_text(value):
-    """Ortak örnek cümle doğrulama mantığı"""
     return clean_text(value, "Örnek cümle", 200)
 
 

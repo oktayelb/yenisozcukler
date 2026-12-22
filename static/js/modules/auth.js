@@ -1,4 +1,3 @@
-/* --- AUTHENTICATION --- */
 import { state, isUserLoggedIn } from './state.js';
 import { apiRequest } from './utils.js';
 import { openModal, closeModal } from './modal.js';
@@ -45,7 +44,6 @@ export function toggleAuthMode(mode) {
 }
 
 export function setupAuthTriggers() {
-    // Word submission form — Enter on any field submits
     ['inputWord', 'inputDef', 'inputExample', 'inputEtymology'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
@@ -58,7 +56,6 @@ export function setupAuthTriggers() {
         }
     });
 
-    // Auth modal — Enter on any input submits login/register
     ['authUsername', 'authPassword', 'authPasswordConfirm'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {

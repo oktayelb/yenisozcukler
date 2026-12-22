@@ -1,4 +1,3 @@
-/* --- SORTING --- */
 import { state } from './state.js';
 import { fetchWords } from './feed.js';
 

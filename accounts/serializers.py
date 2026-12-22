@@ -1,6 +1,3 @@
-# accounts/serializers.py
-"""Kayıt / giriş ve kullanıcı adı değiştirme doğrulaması."""
-
 from rest_framework import serializers
 from django.contrib.auth.models import User
 

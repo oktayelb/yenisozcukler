@@ -1,4 +1,3 @@
-/* --- FORM TOGGLE & WORD SUBMISSION --- */
 import { state, isUserLoggedIn } from './state.js';
 import { apiRequest, showCustomAlert, updateCount } from './utils.js';
 
@@ -45,7 +44,6 @@ export function saveContributionDraft() {
             localStorage.removeItem(CONTRIBUTION_DRAFT_KEY);
         }
     } catch {
-        // localStorage may be unavailable in private or restricted contexts.
     }
 }
 
@@ -53,7 +51,6 @@ export function clearContributionDraft() {
     try {
         localStorage.removeItem(CONTRIBUTION_DRAFT_KEY);
     } catch {
-        // Ignore storage failures.
     }
 }
 
@@ -219,7 +216,6 @@ export async function submitWord() {
 
         showCustomAlert("Sözcük gönderildi (Onay bekleniyor)!");
         resetWordFormTurnstile();
-
     } catch (e) {
         showCustomAlert(e.message, "error");
         resetWordFormTurnstile();
@@ -231,7 +227,6 @@ export async function submitWord() {
     }
 }
 
-/* --- SUBMIT ENVELOPE ANIMATION --- */
 function playSubmitEnvelopeAnimation(btn) {
     return new Promise(resolve => {
         const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -315,7 +310,6 @@ function playSubmitEnvelopeAnimation(btn) {
 
         requestAnimationFrame(() => {
             requestAnimationFrame(() => {
-
                 envelope.style.transition = 'transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease';
                 envelope.style.transform = 'scale(1) translateY(0)';
                 envelope.style.opacity = '1';
@@ -372,13 +366,9 @@ function playSubmitEnvelopeAnimation(btn) {
                                 restoreFields();
                                 resolve();
                             }, 1100);
-
                         }, 300);
-
                     }, arriveTime);
-
                 }, 350);
-
             });
         });
     });

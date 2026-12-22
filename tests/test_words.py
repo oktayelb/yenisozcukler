@@ -1,5 +1,3 @@
-"""Sözcük alanı: modeller, serializer'lar ve `words` uçları."""
-
 import json
 import time
 from unittest.mock import patch
@@ -87,10 +85,6 @@ class ChangeAuthorAdminActionTests(TestCase):
         self.assertEqual(self.word.user, self.original_author)
 
 
-# ---------------------------------------------------------------------------
-# 2. Serializers
-# ---------------------------------------------------------------------------
-
 class WordCreateSerializerTests(TestCase):
 
     def setUp(self):
@@ -119,8 +113,6 @@ class WordCreateSerializerTests(TestCase):
         self.assertIn('word', s.errors)
 
     def test_punctuation_allowed_in_definition(self):
-        # Tanım `clean_text`ten geçer: noktalama serbesttir, yalnızca
-        # görünmeyen karakterler ve uzunluk sınırı reddedilir.
         s = WordCreateSerializer(data=self._valid_data(definition='tanım (mecazi), bkz. şu.'))
         self.assertTrue(s.is_valid(), s.errors)
 
@@ -190,14 +182,14 @@ class VoteTests(TestCase):
     def test_dislike_decreases_score(self):
         self.client.force_login(self.user)
         self._vote('like')
-        self._vote('dislike')  # toggle from like to dislike: +1 → -1
+        self._vote('dislike')
         self.word.refresh_from_db()
         self.assertEqual(self.word.score, -1)
 
     def test_like_twice_toggles_off(self):
         self.client.force_login(self.user)
         self._vote('like')
-        self._vote('like')  # cancel vote
+        self._vote('like')
         self.word.refresh_from_db()
         self.assertEqual(self.word.score, 0)
 
@@ -242,8 +234,6 @@ class AddWordTests(TestCase):
             'definition': 'yeni bir kelime',
             'example': 'bu yeni bir kelimedir.',
             'etymology': 'Türkçe',
-            # add_word da Turnstile istiyor (alan adı 'token' değil); yoksa
-            # istek doğrulamaya gitmeden 400 döner.
             'cf_turnstile_response': 'tok',
         }
         data.update(overrides)
@@ -485,7 +475,6 @@ class GetWordsTests(TestCase):
         self.assertEqual(len(resp.json()['words']), 1)
 
     def test_search_long_query_does_not_crash(self):
-        # Server caps at 40 chars — must not raise
         resp = self.client.get(reverse('get_words'), {'search': 'a' * 60})
         self.assertEqual(resp.status_code, 200)
 

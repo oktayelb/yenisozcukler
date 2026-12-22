@@ -6,8 +6,6 @@ from core.text import (
 from .models import Word, Category, Comment
 
 
-# --- OKUMA (READ) SERIALIZERS ---
-
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
@@ -34,11 +32,9 @@ class WordSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
-        # Pop removes the original 'definition' key and assigns its value to 'def'
         data['def'] = data.pop('definition', None) 
         return data
 
-# --- YAZMA (WRITE) SERIALIZERS ---
 
 class WordAddExampleSerializer(serializers.Serializer):
     word_id = serializers.IntegerField(required=True)

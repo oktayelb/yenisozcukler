@@ -103,7 +103,6 @@ def get_word_index(request):
 @api_view(['GET'])
 @permission_classes([])
 def get_random_word(request):
-    """Rastgele onaylanmış bir sözcüğü döndürür (zar butonu)."""
     if getattr(request, 'limited', False):
         return Response({'error': 'Too many requests'}, status=429)
 
@@ -202,8 +201,6 @@ def add_example(request):
     first_error = next(iter(serializer.errors.values()))[0]
     return Response({'success': False, 'error': first_error}, status=400)
 
-
-# --- YORUM VE OYLAMA ---
 
 @ratelimit(key='ip', rate='1000/m', method='GET', block=False)
 @api_view(['GET'])
@@ -322,11 +319,9 @@ def vote(request, entity_type, entity_id):
         current_type = like_type if vote_val == 1 else dislike_type
         opposite_type = dislike_type if vote_val == 1 else like_type
 
-        # This dictionary is critical to preventing the lookup_kwargs error.
         lookup_kwargs = {'word': obj} if entity_type == 'word' else {'comment': obj}
 
         if response_action == 'none':
-            # SOFT DELETE: Instead of .delete(), we deactivate it.
             updated = Notification.objects.filter(
                 recipient=owner, actor=user, notification_type=current_type, **lookup_kwargs
             ).update(is_active=False)
@@ -334,25 +329,21 @@ def vote(request, entity_type, entity_id):
             if updated:
                 cache.delete(f'notif_unread_{owner.id}')
         else:
-            # Deactivate the opposite vote type (e.g. they switched from dislike to like)
             Notification.objects.filter(
                 recipient=owner, actor=user, notification_type=opposite_type, **lookup_kwargs
             ).update(is_active=False)
             
-            # This defaults dictionary is also required for get_or_create
             defaults = {'comment': None} if entity_type == 'word' else {'word': obj.word}
             defaults['is_active'] = True
             
-            # Fetch or create the notification. 
             notif, created = Notification.objects.get_or_create(
                 recipient=owner, actor=user, notification_type=current_type, 
                 **lookup_kwargs, defaults=defaults
             )
             
-            # REVIVE: If it existed but was deactivated, turn it back on.
             if not created and not notif.is_active:
                 notif.is_active = True
-                notif.is_read = False  # Mark unread so they see it again
+                notif.is_read = False
                 notif.save(update_fields=['is_active', 'is_read'])
                 cache.delete(f'notif_unread_{owner.id}')
             elif created:

@@ -1,10 +1,3 @@
-# logs/management/commands/prune_activity_logs.py
-"""Belirtilen günden eski aktivite loglarını siler.
-
-Loglar kendiliğinden silinmez. Aynı işi admin'deki "Logları temizle"
-sayfası da yapar; bu komut elle ya da cron'dan çalıştırmak içindir.
-"""
-
 from datetime import timedelta
 
 from django.core.management.base import BaseCommand, CommandError

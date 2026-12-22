@@ -1,10 +1,3 @@
-/* === RANDOM WORD MODE (DICE) ===
- *
- * Zar butonu feed'i tek bir rastgele sözcük kartına indirger.
- * Tekrar basıldığında yeni bir sözcük gelir; karta tıklanınca
- * normal detay/yorum görünümü açılır.
- * Çıkış: logo kartına tıklamak.
- */
 import { state } from './state.js';
 import { apiRequest, showCustomAlert, updatePageMeta } from './utils.js';
 import { appendCards, fetchWords } from './feed.js';
@@ -12,8 +5,6 @@ import { closeCommentView } from './comments.js';
 import { renderWordIndex } from './wordIndex.js';
 
 const DICE_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"></rect><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"></circle><circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" stroke="none"></circle><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"></circle><circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"></circle><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" stroke="none"></circle></svg>';
-
-/* --- Zar at --- */
 
 async function rollDice() {
     const btn = document.getElementById('randomWordBtn');
@@ -26,7 +17,6 @@ async function rollDice() {
         const data = await apiRequest(
             `/api/random-word?exclude=${encodeURIComponent(state.randomSlug || '')}`
         );
-        // Detay görünümü açıksa kapat: zar her zaman feed'i tazeler
         if (state.activeCardClone) closeCommentView();
         enterRandomMode();
         renderRandomWord(data.word);
@@ -50,14 +40,11 @@ function renderRandomWord(word) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-/* --- Moda giriş / çıkış --- */
-
 function enterRandomMode() {
     if (state.randomMode) return;
     state.randomMode = true;
     document.body.classList.add('random-mode');
 
-    // Aktif kategori / arama filtrelerini temizle (tek kart gösteriliyor)
     state.activeCategorySlug = null;
     state.currentSearchQuery = '';
     state.currentPage = 1;
@@ -74,11 +61,6 @@ function enterRandomMode() {
     if (location.pathname !== '/') history.pushState(null, '', '/');
 }
 
-/**
- * Rastgele mod arayüzünü kapatır (feed'i tazelemeden).
- * Router, başka bir görünüme geçerken bunu kullanır.
- * @returns {boolean} mod açık mıydı
- */
 export function clearRandomMode() {
     if (!state.randomMode) return false;
     state.randomMode = false;
@@ -98,8 +80,6 @@ export function exitRandomMode() {
     fetchWords(state.currentPage);
 }
 
-/* --- Kurulum --- */
-
 export function setupRandomWord() {
     const btn = document.getElementById('randomWordBtn');
     if (btn) {
@@ -107,7 +87,6 @@ export function setupRandomWord() {
         btn.addEventListener('click', rollDice);
     }
 
-    // Logo kartı: rastgele moddan (ve diğer görünümlerden) ana sayfaya dönüş
     const logo = document.querySelector('.logo-card');
     logo?.addEventListener('click', () => {
         if (state.randomMode) {

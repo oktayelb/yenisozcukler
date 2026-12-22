@@ -9,7 +9,6 @@ from logs.logger import log_activity
 from notifications.models import Notification
 from .models import Word, WordVote, Category, Comment, CommentVote, ANONYMOUS_AUTHOR, REJECTION_REASONS
 
-# --- Define Actions ---
 
 @admin.action(description='Mark selected words as Approved')
 def make_approved(modeladmin, request, queryset):
@@ -186,7 +185,6 @@ def change_author(modeladmin, request, queryset):
 
     return HttpResponse(intermediate_template.render(context))
 
-# --- Define Admin Classes ---
 
 class CategoryAdmin(admin.ModelAdmin):
     list_display = ('name', 'slug', 'is_active', 'order')
@@ -218,7 +216,6 @@ class CommentVoteAdmin(admin.ModelAdmin):
     list_filter = ('value', 'timestamp')
     search_fields = ('comment__comment', 'user__username')
 
-# --- Register Models ---
 admin.site.register(Category, CategoryAdmin)
 admin.site.register(Word, WordAdmin)
 admin.site.register(WordVote, WordVoteAdmin)

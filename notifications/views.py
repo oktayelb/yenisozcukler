@@ -1,4 +1,3 @@
-# notifications/views.py
 import logging
 
 from rest_framework.decorators import api_view
@@ -24,7 +23,6 @@ def get_notifications(request):
     page_number = request.GET.get('page', 1)
     limit = min(int(request.GET.get('limit', 20)), 50)
 
-    # Filtering strictly for active notifications to prevent spam
     qs = Notification.objects.filter(recipient=request.user, is_active=True).select_related(
         'actor', 'word', 'comment'
     )

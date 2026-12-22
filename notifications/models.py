@@ -32,7 +32,7 @@ class Notification(models.Model):
 
     message = models.CharField(max_length=300, blank=True, default='')
     is_read = models.BooleanField(default=False, db_index=True)
-    is_active = models.BooleanField(default=True, db_index=True)  # <-- NEW FIELD
+    is_active = models.BooleanField(default=True, db_index=True)
     timestamp = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:

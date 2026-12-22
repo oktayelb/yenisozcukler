@@ -1,4 +1,3 @@
-/* === DETAIL VIEW & COMMENTS === */
 import { state, isUserLoggedIn, COMMENTS_PER_PAGE } from './state.js';
 import { escapeHTML, apiRequest, showCustomAlert, updatePageMeta } from './utils.js';
 import { createVoteControls } from './voting.js';
@@ -84,7 +83,6 @@ export function closeCommentView() {
     backdrop.classList.remove('show');
     state.activeCardClone.classList.remove('expanded');
 
-    // Restore URL to the feed page (skip when router is navigating to another word)
     if (!isRouterDispatching && location.pathname.startsWith('/sozcuk/')) {
         const baseUrl = state.activeCategorySlug
             ? `/kategori/${state.activeCategorySlug}/`

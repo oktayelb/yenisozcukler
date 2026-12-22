@@ -1,4 +1,3 @@
-/* --- PROFILE --- */
 import { state, isUserLoggedIn } from './state.js';
 import { apiRequest, showCustomAlert } from './utils.js';
 import { openModal, closeModal } from './modal.js';
@@ -115,7 +114,6 @@ export function handleChangeUsername() {
                 }
                 closeModal('editProfileModal', true);
                 openModal('profileModal');
-
             })
             .catch(e => showCustomAlert(e.message, "error"));
     }

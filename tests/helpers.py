@@ -1,12 +1,9 @@
-"""Testler arası paylaşılan yardımcılar."""
-
 from unittest.mock import MagicMock
 
 from words.models import Word
 
 
 def _turnstile_ok(*args, **kwargs):
-    """`core.http.http_requests.post` yerine geçer: CAPTCHA geçti."""
     mock = MagicMock()
     mock.json.return_value = {'success': True}
     return mock

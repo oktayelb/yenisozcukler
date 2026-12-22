@@ -1,8 +1,3 @@
-/* ========================================
-   3. components.css - UI Elements
-   ======================================= */
-
-/* SPINNER - Refined */
 .spinner {
     border: 3px solid var(--border-light);
     width: 32px;
@@ -14,9 +9,6 @@
 }
 @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
 
-/* ========================================
-   WORD CARDS
-   ======================================== */
 .word-card {
     background: var(--card-bg);
     padding: 28px 32px;
@@ -35,7 +27,6 @@
     contain: layout style;
 }
 
-/* Staggered entrance animation */
 .word-card.fade-in {
     opacity: 0;
     transform: translateY(24px) scale(0.98);
@@ -84,7 +75,6 @@
     line-height: 1.6;
 }
 
-/* CARD FOOTER & AUTHOR */
 .word-footer {
     display: flex;
     justify-content: space-between;
@@ -163,7 +153,6 @@
     color: var(--text-muted);
     transition: transform var(--duration-normal) var(--ease-spring);
 }
-/* Henüz yorum yok: daha sakin bir görünüm */
 .click-hint.is-empty {
     color: var(--text-muted);
     background: transparent;
@@ -182,9 +171,6 @@
         transform: translateX(4px);
     }
 }
-/* ========================================
-   TAGS & CATEGORIES
-   ======================================== */
 .tag-list {
     display: flex;
     flex-wrap: wrap;
@@ -290,9 +276,6 @@
     transform: scale(1.03);
 }
 
-/* ========================================
-   SORT BAR
-   ======================================== */
 .sort-bar {
     background: var(--input-bg);
     border-radius: var(--radius);
@@ -419,7 +402,6 @@
     box-shadow: 0 2px 8px rgba(var(--accent-rgb), 0.3);
 }
 
-/* Mobile Dropdown Logic for Sort Bar */
 @media (max-width: 768px) {
     .top-app-inner {
         display: flex !important;
@@ -478,7 +460,6 @@
         text-align: center;
     }
 
-    /* App Bar Sort Toggle */
     .top-app-center .sort-bar {
         position: relative;
         display: inline-flex !important;
@@ -542,9 +523,6 @@
     }
 }
 
-/* ========================================
-   FORMS (CONTRIBUTION CARD)
-   ======================================== */
 .form-card {
     background: var(--card-bg);
     box-shadow: var(--shadow-sm);
@@ -569,7 +547,6 @@
     to   { transform: scaleY(1);    opacity: 1;   }
 }
 
-/* Collapsed CTA pill - with shimmer */
 .form-card.collapsed {
     max-width: 300px;
     margin: 0 auto;
@@ -657,7 +634,6 @@
 .form-collapsible-wrapper > * { overflow: hidden; }
 .form-card.expanded .form-collapsible-wrapper { grid-template-rows: 1fr; opacity: 1; }
 
-/* Close button */
 .form-card .form-collapse-btn {
     position: absolute;
     top: 14px;
@@ -704,7 +680,6 @@
 .span-half { grid-column: span 1; }
 .span-full { grid-column: span 2; }
 
-/* Word + Etymology stacked in left column */
 .word-etymology-group {
     display: flex;
     flex-direction: column;
@@ -720,7 +695,6 @@
     flex-grow: 1;
 }
 
-/* Categories (optional) + Example sentence side by side */
 .category-example-row {
     display: flex;
     gap: var(--spacing-md);
@@ -742,9 +716,6 @@
     flex-grow: 1;
 }
 
-/* ========================================
-   INPUTS & CONTROLS
-   ======================================== */
 .form-group label {
     display: block;
     margin-bottom: var(--spacing-xs);
@@ -852,7 +823,6 @@ input:focus, textarea:focus {
     padding: 2px 4px;
 }
 
-/* Form submit button */
 .form-card button[type="submit"],
 .form-card .form-submit-wrapper > button:last-child {
     width: auto;
@@ -880,7 +850,6 @@ input:focus, textarea:focus {
     transition-duration: var(--duration-fast);
 }
 
-/* SUBMIT ENVELOPE ANIMATION */
 .submit-flying-text {
     position: absolute;
     pointer-events: none;
@@ -913,9 +882,6 @@ input:focus, textarea:focus {
     transform-origin: 30px 16px;
 }
 
-/* ========================================
-   VOTE BUTTONS
-   ======================================== */
 .vote-container-floating {
     position: absolute;
     top: 24px;
@@ -978,7 +944,6 @@ input:focus, textarea:focus {
 .vote-btn.like.active { color: #81C784; opacity: 1; }
 .vote-btn.dislike.active { color: #E57373; opacity: 1; }
 
-/* Vote click animations - springy */
 @keyframes votePop {
     0% { transform: scale(1); }
     25% { transform: scale(1.5); }
@@ -994,9 +959,6 @@ input:focus, textarea:focus {
 .vote-btn.vote-pop svg { animation: votePop 0.4s var(--ease-spring); }
 .vote-score.score-flash { animation: scoreFlash 0.35s var(--ease-out-expo); }
 
-/* ========================================
-   SEARCH CONTAINER - Enhanced
-   ======================================== */
 .search-container {
     display: flex;
     justify-content: center;
@@ -1031,9 +993,6 @@ input:focus, textarea:focus {
     transform: none !important;
 }
 
-/* ========================================
-   NOTIFICATIONS & ALERTS
-   ======================================== */
 .notification-container {
     position: fixed;
     top: var(--spacing-md);
@@ -1064,9 +1023,6 @@ input:focus, textarea:focus {
     transform: translateX(0) scale(1);
 }
 
-/* ========================================
-   LOAD MORE
-   ======================================== */
 .load-more-btn {
     background: transparent;
     border: 2px solid var(--accent);
@@ -1105,9 +1061,6 @@ input:focus, textarea:focus {
 }
 .load-more-comments-btn:hover { opacity: 0.7; }
 
-/* ========================================
-   USER BADGE
-   ======================================== */
 .user-badge {
     display: inline-flex;
     align-items: center;
@@ -1142,9 +1095,6 @@ input:focus, textarea:focus {
     padding: 2px 10px;
 }
 
-/* ========================================
-   CHALLENGE BOX
-   ======================================== */
 .challenge-box {
     background: var(--card-bg);
     border: 1px solid var(--border-light);
@@ -1191,7 +1141,6 @@ input:focus, textarea:focus {
     display: inline-block;
 }
 
-/* Top 3 Preview Chips */
 .challenge-preview {
     display: flex;
     gap: 8px;
@@ -1245,7 +1194,6 @@ input:focus, textarea:focus {
     flex-shrink: 0;
 }
 
-/* Expanded Full List */
 .challenge-body-wrapper {
     display: grid;
     grid-template-rows: 0fr;
@@ -1315,7 +1263,6 @@ input:focus, textarea:focus {
     opacity: 0.7;
 }
 
-/* Challenge Submit Section */
 .challenge-submit-section {
     margin-top: var(--spacing-sm);
     padding-top: var(--spacing-sm);
@@ -1396,7 +1343,6 @@ input:focus, textarea:focus {
     cursor: not-allowed;
 }
 
-/* Challenge icons */
 .challenge-icon {
     width: 14px;
     height: 14px;
@@ -1404,7 +1350,6 @@ input:focus, textarea:focus {
     display: inline-block;
 }
 
-/* Challenge timer & closed state */
 .challenge-chip-timer {
     display: inline-flex;
     align-items: center;
@@ -1463,7 +1408,6 @@ input:focus, textarea:focus {
     gap: 6px;
 }
 
-/* Winner suggestion highlight */
 .suggestion-winner {
     border: 1.5px solid var(--accent);
     background: rgba(var(--accent-rgb), 0.05);
@@ -1485,7 +1429,6 @@ input:focus, textarea:focus {
     height: 13px;
 }
 
-/* Suggestion card details */
 .suggestion-etymology,
 .suggestion-example {
     font-size: 0.82rem;
@@ -1499,7 +1442,6 @@ input:focus, textarea:focus {
     font-size: 0.8rem;
 }
 
-/* Challenge mobile responsive */
 @media (max-width: 480px) {
     .challenge-preview {
         gap: 6px;

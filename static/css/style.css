@@ -1,15 +1,10 @@
-/* 1. Core Variables (MUST BE FIRST) */
 @import 'variables.css';
 
-/* 2. Main Layout Structure */
 @import 'layout.css';
 
-/* 3. UI Components (Cards, Buttons, Forms) */
 @import 'components.css';
 
-/* 4. Modals & Overlays */
 @import 'modals.css';
 @import 'word-index.css';
 
-/* 5. Mobile Responsiveness (MUST BE LAST) */
 @import 'responsive.css';

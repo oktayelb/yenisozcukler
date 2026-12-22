@@ -1,8 +1,3 @@
-/* ========================================
-   app.js - Entry Point (ES Module)
-   Imports all modules and wires up event listeners.
-   ======================================== */
-
 import { state, isUserLoggedIn } from './modules/state.js';
 import { updateCount } from './modules/utils.js';
 import { setupTheme } from './modules/theme.js';
@@ -21,7 +16,6 @@ import { initNotifications, openNotificationsModal, closeNotificationsModal, not
 import { initRouter } from './modules/router.js';
 import { setupWordIndex } from './modules/wordIndex.js';
 
-/* --- INIT --- */
 document.addEventListener('DOMContentLoaded', () => {
     ['mainTitle', 'subtitleText'].forEach(id => {
         const el = document.getElementById(id);
@@ -42,45 +36,34 @@ document.addEventListener('DOMContentLoaded', () => {
     fetchCategories();
     setupWordIndex();
 
-    // Always fetch the home feed. It's the background content
-    // that shows when overlays close or user navigates back to /
     fetchWords(state.currentPage);
 
-    // Init router. Handles non-home routes (e.g. /sozcuk/5/)
-    // by opening the correct overlay after the feed loads
     initRouter();
 });
 
-/* --- ALL EXTRACTED EVENT BINDINGS --- */
 function setupAllEventListeners() {
-    // Backdrop / Overlays
     document.getElementById('modalBackdrop')?.addEventListener('click', () => {
         closeCommentView();
     });
 
-    // About Modal
     document.getElementById('aboutModal')?.addEventListener('click', closeAboutInfo);
     document.getElementById('aboutCloseBtn')?.addEventListener('click', (e) => closeAboutInfo(e, true));
     document.getElementById('headerAboutBtn')?.addEventListener('click', showAboutInfo);
 
-    // Contact Modal
     document.getElementById('contactModal')?.addEventListener('click', closeContactInfo);
     document.getElementById('contactCloseBtn')?.addEventListener('click', (e) => closeContactInfo(e, true));
     document.getElementById('headerContactBtn')?.addEventListener('click', showContactInfo);
 
-    // KVKK Modal
     document.getElementById('kvkkModal')?.addEventListener('click', closeKvkkInfo);
     document.getElementById('kvkkCloseBtn')?.addEventListener('click', (e) => closeKvkkInfo(e, true));
     document.getElementById('headerKvkkBtn')?.addEventListener('click', showKvkkInfo);
 
-    // Auth Modal
     document.getElementById('authModal')?.addEventListener('click', closeAuthModal);
     document.getElementById('authCloseBtn')?.addEventListener('click', (e) => closeAuthModal(e, true));
     document.getElementById('tabLogin')?.addEventListener('click', () => toggleAuthMode('login'));
     document.getElementById('tabRegister')?.addEventListener('click', () => toggleAuthMode('register'));
     document.getElementById('authSubmitBtn')?.addEventListener('click', handleAuthSubmit);
 
-    // Shared Triggers
     document.querySelectorAll('.auth-login-trigger').forEach(btn => {
         btn.addEventListener('click', () => openModal('authModal'));
     });
@@ -88,7 +71,6 @@ function setupAllEventListeners() {
         btn.addEventListener('click', () => openProfileModal(state.currentUserUsername));
     });
 
-    // Header / Form actions
     document.getElementById('topAddWordBtn')?.addEventListener('click', focusContributionForm);
     document.getElementById('formCollapseBtn')?.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -100,7 +82,6 @@ function setupAllEventListeners() {
         if (this.classList.contains('collapsed')) toggleContributionForm();
     });
 
-    // Form Interactions / Validations
     const inputWord = document.getElementById('inputWord');
     if (inputWord) {
         inputWord.addEventListener('input', function() { this.value = this.value.replace(/^\s+/g, ''); });
@@ -111,7 +92,6 @@ function setupAllEventListeners() {
         inputDef.addEventListener('input', function() { updateCount(this); });
     }
 
-    // Filter, Feed and Search logic
     document.getElementById('clearFilterBtn')?.addEventListener('click', clearCategoryFilter);
     document.getElementById('loadMoreBtn')?.addEventListener('click', loadMoreWords);
 
@@ -151,19 +131,16 @@ function setupAllEventListeners() {
         });
     }
 
-    // Add Example Modal
     document.getElementById('addExampleModal')?.addEventListener('click', (e) => closeModal('addExampleModal', false, e));
     document.getElementById('addExampleCloseBtn')?.addEventListener('click', () => closeModal('addExampleModal', true));
     document.getElementById('submitExampleBtn')?.addEventListener('click', submitExample);
 
-    // Profile Modal
     document.getElementById('profileModal')?.addEventListener('click', closeProfileModal);
     document.getElementById('profileCloseBtn')?.addEventListener('click', (e) => closeProfileModal(e, true));
     document.getElementById('myWordsStatBtn')?.addEventListener('click', openMyWordsModal);
     document.getElementById('editProfileBtn')?.addEventListener('click', openEditProfileModal);
     document.getElementById('logoutBtn')?.addEventListener('click', handleLogout);
 
-    // My Words Modal
     document.getElementById('myWordsModal')?.addEventListener('click', closeMyWordsModal);
     document.getElementById('myWordsCloseBtn')?.addEventListener('click', (e) => closeMyWordsModal(e, true));
     document.getElementById('myWordsProfileBtn')?.addEventListener('click', () => {
@@ -171,14 +148,12 @@ function setupAllEventListeners() {
         document.getElementById('myWordsModal').classList.remove('show');
     });
 
-    // Edit Profile Modal
     document.getElementById('editProfileModal')?.addEventListener('click', closeEditProfileModal);
     document.getElementById('editProfileCloseBtn')?.addEventListener('click', (e) => closeEditProfileModal(e, true));
     document.getElementById('saveUsernameBtn')?.addEventListener('click', handleChangeUsername);
     document.getElementById('savePasswordBtn')?.addEventListener('click', handleChangePassword);
     document.getElementById('backToProfileBtn')?.addEventListener('click', backToProfile);
 
-    // Notifications Modal
     document.getElementById('openNotificationsBtn')?.addEventListener('click', openNotificationsModal);
     document.getElementById('notificationsModal')?.addEventListener('click', (e) => closeNotificationsModal(e));
     document.getElementById('notifCloseBtn')?.addEventListener('click', (e) => closeNotificationsModal(e, true));

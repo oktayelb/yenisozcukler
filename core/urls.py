@@ -3,7 +3,6 @@ from django.views.generic import RedirectView
 from . import seo
 
 urlpatterns = [
-    # robots.txt
     path('robots.txt', seo.robots_txt, name='robots_txt'),
     path('sitemap.xml', seo.sitemap_xml, name='sitemap_xml'),
     path('favicon.ico', RedirectView.as_view(url='/static/favicon.ico', permanent=True), name='favicon_ico'),

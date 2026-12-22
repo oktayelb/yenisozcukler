@@ -1,4 +1,3 @@
-/* --- MODAL MANAGEMENT --- */
 import { state } from './state.js';
 
 export function openModal(id) {

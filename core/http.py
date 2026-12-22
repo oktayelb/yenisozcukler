@@ -1,4 +1,3 @@
-
 import ipaddress
 import json
 import logging
@@ -30,22 +29,11 @@ def verify_turnstile(token):
         return False
 
 
-# GenericIPAddressField 39 karaktere kadar saklar.
 IP_MAX_LENGTH = 39
 
 
 def clean_ip(value):
-    """Gerçek bir IP ise normalleştirilmiş hâlini, değilse None döndürür.
 
-    `CF-Connecting-IP` ve `X-Forwarded-For` istemci kontrolündedir. Ham hâlde
-    kullanılırsa:
-
-    * django-ratelimit `ipaddress.ip_network(f'{ip}/{mask}')` çağırır ve
-      ValueError fırlatır — tek bir bozuk başlık, oran sınırı olan her uçtan
-      (yani neredeyse hepsinden) 500 döndürür;
-    * `ip_address` alanları GenericIPAddressField'dır, Postgres'te `inet`
-      sütununa çöp yazmak DataError verir.
-    """
     if not value:
         return None
     try:
@@ -56,11 +44,7 @@ def clean_ip(value):
 
 
 def get_client_ip(request):
-    """İstemcinin doğrulanmış IP'si; hiçbiri geçerli değilse None.
 
-    Sonuç istek nesnesinde saklanır: aynı istekte hem oran sınırı anahtarı,
-    hem view, hem de aktivite logu bunu çağırıyor.
-    """
     req = getattr(request, '_request', request)
     cached = getattr(req, '_client_ip_cache', False)
     if cached is not False:
@@ -78,7 +62,7 @@ def get_client_ip(request):
 
     try:
         req._client_ip_cache = ip
-    except AttributeError:      # pragma: no cover - alışılmadık request nesnesi
+    except AttributeError:      
         pass
     return ip
 
@@ -90,7 +74,6 @@ def universal_rate_key(group, request):
 
 
 def login_username_key(group, request):
-    """Rate-limit key that reads username from JSON body (not request.POST)."""
     username = ''
     try:
         body = json.loads(request.body)
@@ -99,8 +82,6 @@ def login_username_key(group, request):
         username = request.POST.get('username', '').strip().lower()
     return username or get_client_ip(request)
 
-
-# --- BOT TESPİTİ ---
 
 BOT_SPECIFIC = [
     'googlebot', 'googlebot-image', 'google-inspectiontool',
@@ -113,12 +94,7 @@ BOT_GENERIC = ['bot', 'crawler', 'spider', 'scraper', 'preview']
 
 
 def is_bot(ua):
-    """User-Agent'a bakarak tarayıcı mı bot mu ayırır.
 
-    `seo` (dinamik render) ve `logger` (aktivite logu) aynı kararı verdiği için
-    burada duruyor: `http.py` hiçbir model import etmez, ikisi de çekinmeden
-    import edebilir.
-    """
     ua = (ua or '').lower()
     return any(p in ua for p in BOT_SPECIFIC) or any(p in ua for p in BOT_GENERIC)
 

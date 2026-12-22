@@ -1,5 +1,3 @@
-"""Kayıt, giriş, şifre ve profil uçları."""
-
 import json
 from unittest.mock import patch
 
@@ -14,10 +12,6 @@ from .helpers import _make_approved_word, _turnstile_fail, _turnstile_ok
 
 
 class AuthSerializerTests(TestCase):
-    """Turnstile burada doğrulanmaz (bkz. accounts/serializers.py):
-    tek kullanımlık token view'da harcanır. CAPTCHA reddi
-    RegisterViewTests.test_register_captcha_failure ile kapsanıyor."""
-
     def test_valid_data(self):
         s = AuthSerializer(data={'username': 'alice', 'password': 'pass123', 'token': 'tok'})
         self.assertTrue(s.is_valid(), s.errors)
@@ -50,10 +44,6 @@ class AuthSerializerTests(TestCase):
         self.assertFalse(s.is_valid())
         self.assertIn('username', s.errors)
 
-
-# ---------------------------------------------------------------------------
-# 3. Auth views — register & login
-# ---------------------------------------------------------------------------
 
 @override_settings(RATELIMIT_ENABLE=False)
 class RegisterViewTests(TestCase):
@@ -186,7 +176,6 @@ class ChangePasswordTests(TestCase):
 
     def test_session_preserved_after_change(self):
         self._patch('correct123', 'newpass456')
-        # update_session_auth_hash keeps the user logged in
         resp = self.client.get(reverse('get_user_profile'))
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json()['username'], 'pwuser')

@@ -1,4 +1,3 @@
-/* --- FEED & WORDS --- */
 import { state, ITEMS_PER_PAGE } from './state.js';
 import { apiRequest, updatePageMeta } from './utils.js';
 import { createCardElement } from './cards.js';
@@ -74,7 +73,6 @@ export function clearCategoryFilter() {
     state.currentPage = 1;
     updateFilterBanner(false);
     updatePageMeta();
-    // Update URL when user explicitly clears filter (not during router dispatch)
     if (location.pathname !== '/') {
         history.pushState(null, '', '/');
     }
@@ -117,7 +115,6 @@ export function appendCards(words, container, isModalMode) {
         frag.appendChild(card);
     });
     container.appendChild(frag);
-    // Trigger show class on next frame so the animationDelay CSS takes effect
     requestAnimationFrame(() => {
         Array.from(container.children).slice(-words.length).forEach(c => {
             c.classList.remove('fade-in');

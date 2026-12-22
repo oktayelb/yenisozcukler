@@ -1,7 +1,3 @@
-/* ========================================
-   5. responsive.css - Mobile Overrides
-   ======================================= */
-
 @media (max-width: 900px) {
     .form-fields {
         display: flex;
@@ -40,7 +36,6 @@
     .logo-card h1 { font-size: 2.8rem; }
     .logo-card .subtitle { font-size: 1.1rem; }
 
-    /* MODAL MOBILE OVERRIDES */
     .auth-box {
         width: 92%;
         padding: 30px var(--spacing-md);
@@ -67,7 +62,6 @@
         padding: 10px 5px;
     }
 
-    /* Profile Modal Mobile */
     .profile-modal-box {
         padding: 30px var(--spacing-md);
     }
@@ -81,7 +75,6 @@
         font-size: 0.68rem;
     }
 
-    /* My Words Modal Mobile */
     #myWordsModal .auth-box {
         max-height: 85vh;
         width: 95% !important;
@@ -97,7 +90,6 @@
         max-height: none;
     }
 
-    /* Container spacing */
     .container {
         gap: var(--spacing-lg);
     }
@@ -106,7 +98,6 @@
     }
 }
 
-/* Small phones */
 @media (max-width: 480px) {
     .word-card {
         padding: var(--spacing-md) var(--spacing-md);

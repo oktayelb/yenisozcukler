@@ -1,5 +1,3 @@
-/* --- HEADER DROPDOWN MENU --- */
-
 export function setupHeaderMenu() {
     const menu = document.getElementById('aboutMenu');
     const btn = document.getElementById('aboutMenuBtn');
@@ -15,7 +13,6 @@ export function setupHeaderMenu() {
         setOpen(!menu.classList.contains('open'));
     });
 
-    // Each item opens its own modal (wired in app.js); we only collapse the menu.
     menu.querySelectorAll('.header-menu-item').forEach(item => {
         item.addEventListener('click', () => setOpen(false));
     });
