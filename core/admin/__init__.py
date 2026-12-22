@@ -1,1 +1,1 @@
-from . import logs, users, votes, words  # noqa: F401
+from . import comments, logs, users, votes, words  # noqa: F401

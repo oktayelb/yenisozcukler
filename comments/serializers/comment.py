@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
+from comments.models import Comment
 from core.text import clean_text
-from words.models import Comment
 
 
 class CommentSerializer(serializers.ModelSerializer):

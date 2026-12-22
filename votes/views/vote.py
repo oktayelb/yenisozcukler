@@ -6,11 +6,12 @@ from django_ratelimit.decorators import ratelimit
 from django.db.models import F
 from django.db import transaction, IntegrityError
 
+from comments.models import Comment
 from core.http import universal_rate_key
 from logs.logger import log_activity
 from notifications.models import Notification
 from votes.models import Vote
-from words.models import Comment, Word
+from words.models import Word
 
 
 @ratelimit(key=universal_rate_key, rate='15/m', method='POST')

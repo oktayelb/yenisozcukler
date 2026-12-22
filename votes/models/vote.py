@@ -11,7 +11,7 @@ class Vote(models.Model):
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='votes')
     word = models.ForeignKey('words.Word', on_delete=models.CASCADE, null=True, blank=True, related_name='votes')
-    comment = models.ForeignKey('words.Comment', on_delete=models.CASCADE, null=True, blank=True, related_name='votes')
+    comment = models.ForeignKey('comments.Comment', on_delete=models.CASCADE, null=True, blank=True, related_name='votes')
     value = models.SmallIntegerField(choices=VALUE_CHOICES)
     timestamp = models.DateTimeField(auto_now_add=True)
 

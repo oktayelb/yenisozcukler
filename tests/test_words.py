@@ -9,10 +9,12 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from category.models import Category
+from comments.models import Comment
+from comments.serializers import CommentCreateSerializer
 from core.text import turkish_index_letter, turkish_sort_key
 from votes.models import Vote
-from words.models import Comment, Word
-from words.serializers import CommentCreateSerializer, WordCreateSerializer
+from words.models import Word
+from words.serializers import WordCreateSerializer
 from words.utils import WORD_TURNSTILE_PASS_SECONDS, WORD_TURNSTILE_SESSION_KEY
 
 from .helpers import _make_approved_word, _make_pending_word, _turnstile_fail, _turnstile_ok

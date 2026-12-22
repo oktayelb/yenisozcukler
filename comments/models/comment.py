@@ -1,7 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import User
 
-from .words import Word
+from words.models import Word
 
 
 class Comment(models.Model):

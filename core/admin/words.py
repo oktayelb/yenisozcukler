@@ -7,7 +7,7 @@ from django.shortcuts import render
 from category.models import Category
 from logs.logger import log_activity
 from notifications.models import Notification
-from words.models import Comment, REJECTION_REASONS, Word
+from words.models import REJECTION_REASONS, Word
 
 ANONYMOUS_AUTHOR = 'Anonim'
 CUSTOM_REASON_VALUE = '__custom__'
@@ -127,10 +127,3 @@ class WordAdmin(admin.ModelAdmin):
     list_filter = ('status', 'categories', 'timestamp')
     search_fields = ('word', 'definition', 'user__username')
     filter_horizontal = ('categories',)
-
-
-@admin.register(Comment)
-class CommentAdmin(admin.ModelAdmin):
-    list_display = ('user', 'word', 'score', 'timestamp')
-    search_fields = ('comment', 'user__username')
-    list_filter = ('timestamp',)

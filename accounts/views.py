@@ -12,7 +12,8 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db.models import Count, Sum
 from django.db import transaction, IntegrityError
 
-from words.models import Word, Comment
+from comments.models import Comment
+from words.models import Word
 from core.text import turkish_lower
 from core.http import verify_turnstile, universal_rate_key, login_username_key
 from logs.logger import log_activity

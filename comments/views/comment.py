@@ -7,12 +7,13 @@ from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.db.models import F
 from django.db import transaction, DatabaseError, OperationalError
 
+from comments.models import Comment
+from comments.serializers import CommentCreateSerializer, CommentSerializer
 from core.http import universal_rate_key
 from logs.logger import log_activity
 from notifications.models import Notification
 from votes.models import Vote
-from words.models import Comment, Word
-from words.serializers import CommentCreateSerializer, CommentSerializer
+from words.models import Word
 
 
 @ratelimit(key='ip', rate='1000/m', method='GET')

@@ -9,6 +9,7 @@ INSTALLED_APPS = [
     'accounts',
     'category',
     'words',
+    'comments',
     'votes',
     'notifications',
     'core',
