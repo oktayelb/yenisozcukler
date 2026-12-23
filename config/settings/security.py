@@ -11,6 +11,11 @@ SECURE_CONTENT_TYPE_NOSNIFF = True
 SESSION_COOKIE_HTTPONLY = True   
 SESSION_COOKIE_SAMESITE = 'Strict'  
 
+PASSWORD_HASHERS = [
+    'accounts.hashers.OwaspArgon2PasswordHasher',
+    'django.contrib.auth.hashers.PBKDF2PasswordHasher',
+]
+
 
 if DEBUG:
     SECURE_SSL_REDIRECT = False

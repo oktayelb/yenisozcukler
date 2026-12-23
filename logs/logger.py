@@ -160,6 +160,7 @@ URL_ACTION_MAP = {
     'register': 'register',
     'logout': 'logout',
     'add_word': 'word_add',
+    'check_word_turnstile': 'word_turnstile',
     'add_comment': 'comment_add',
     'vote': 'vote',
     'add_example': 'example_add',

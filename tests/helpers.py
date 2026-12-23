@@ -26,7 +26,6 @@ def _make_approved_word(user=None, word='test', definition='tanim', score=0):
         etymology='test',
         status='approved',
         user=user,
-        author=user.username if user else 'Anonim',
         score=score,
     )
 
@@ -39,5 +38,4 @@ def _make_pending_word(user=None):
         etymology='test',
         status='pending',
         user=user,
-        author=user.username if user else 'Anonim',
     )

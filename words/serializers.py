@@ -1,5 +1,4 @@
 from rest_framework import serializers
-from django.contrib.auth.models import User
 
 from core.text import (
     turkish_lower, clean_text, clean_word, validate_example_text,
@@ -49,7 +48,6 @@ class WordAddExampleSerializer(serializers.Serializer):
         return validate_example_text(value)
 
 class WordCreateSerializer(serializers.ModelSerializer):
-    nickname = serializers.CharField(source='author', required=False, allow_blank=True, max_length=50)
     category_ids = serializers.PrimaryKeyRelatedField(
         many=True, 
         queryset=Category.objects.filter(is_active=True), 
@@ -59,7 +57,7 @@ class WordCreateSerializer(serializers.ModelSerializer):
     
     class Meta:
         model = Word
-        fields = ['word', 'definition', 'example', 'etymology', 'nickname', 'category_ids']
+        fields = ['word', 'definition', 'example', 'etymology', 'category_ids']
 
     def create(self, validated_data):
         categories = validated_data.pop('category_ids', [])
@@ -81,17 +79,6 @@ class WordCreateSerializer(serializers.ModelSerializer):
         
     def validate_etymology(self, value):
         return clean_text(value, "Köken bilgisi", 200)
-
-    def validate_nickname(self, value):
-        if not value or not value.strip():
-            return "Anonim"
-        value = clean_word(value, "Takma ad", 50)
-
-        request = self.context.get('request')
-        if not (request and request.user.is_authenticated) and User.objects.filter(username__iexact=value).exists():
-            raise serializers.ValidationError("Bu takma ad bir kullanıcı adı olarak alınmış, başka bir takma ad seçin.")
-
-        return value
 
 
 class CommentSerializer(serializers.ModelSerializer):

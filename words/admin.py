@@ -7,7 +7,7 @@ from django.contrib.auth.models import User
 
 from logs.logger import log_activity
 from notifications.models import Notification
-from .models import Word, WordVote, Category, Comment, CommentVote, REJECTION_REASONS
+from .models import Word, WordVote, Category, Comment, CommentVote, ANONYMOUS_AUTHOR, REJECTION_REASONS
 
 # --- Define Actions ---
 
@@ -106,48 +106,44 @@ def reject_words(modeladmin, request, queryset):
     return HttpResponse(intermediate_template.render(context))
 
 
-@admin.action(description='Change Author (Text Input)')
+@admin.action(description='Change Author')
 def change_author(modeladmin, request, queryset):
-    # 1. If the user clicked "Update Author" in the intermediate form
     if 'apply' in request.POST:
         new_author_name = request.POST.get('new_author_name', '').strip()
-        
-        if new_author_name:
-            # Smart Linking Logic:
-            # Check if a real user exists with this username (case-insensitive)
-            # If yes, link them. If no, set user=None (pure string author).
-            user_match = User.objects.filter(username__iexact=new_author_name).first()
-            
-            # Update the selected words
-            updated_count = queryset.update(
-                author=new_author_name, 
-                user=user_match # This will be the User object OR None
-            )
-            
-            msg = f"Successfully changed author to '{new_author_name}' for {updated_count} words."
-            if user_match:
-                msg += f" (Linked to registered user: {user_match.username})"
-            else:
-                msg += " (No registered user found; set as string only)."
-                
-            log_activity(request, 'admin_word_action', detail=f'Yazar değişti ({updated_count}): {new_author_name}')
-            modeladmin.message_user(request, msg)
-            return HttpResponseRedirect(request.get_full_path())
-        else:
+
+        if not new_author_name:
             modeladmin.message_user(request, "Author name cannot be empty.", level=messages.WARNING)
             return HttpResponseRedirect(request.get_full_path())
 
-    # 2. If this is the first click, show the selection form (Template)
+        if new_author_name.lower() == ANONYMOUS_AUTHOR.lower():
+            new_author = None
+            author_label = ANONYMOUS_AUTHOR
+        else:
+            new_author = User.objects.filter(username__iexact=new_author_name).first()
+            if new_author is None:
+                modeladmin.message_user(
+                    request,
+                    f"No registered user named '{new_author_name}'. Nothing was changed.",
+                    level=messages.WARNING,
+                )
+                return HttpResponseRedirect(request.get_full_path())
+            author_label = new_author.username
+
+        updated_count = queryset.update(user=new_author)
+        log_activity(request, 'admin_word_action', detail=f'Yazar değişti ({updated_count}): {author_label}')
+        modeladmin.message_user(request, f"Changed author to '{author_label}' for {updated_count} words.")
+        return HttpResponseRedirect(request.get_full_path())
+
     intermediate_template = Template("""
     {% extends "admin/base_site.html" %}
     {% block content %}
     <div style="max-width: 600px; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
-        <h2 style="margin-top:0;">Change Author (String Update)</h2>
-        <p>You are about to change the author text for the following <strong>{{ words|length }}</strong> word(s):</p>
+        <h2 style="margin-top:0;">Change Author</h2>
+        <p>You are about to change the author of the following <strong>{{ words|length }}</strong> word(s):</p>
         
         <ul style="background: #f8f8f8; padding: 10px 20px; border-radius: 5px; margin-bottom: 20px;">
             {% for word in words|slice:":5" %}
-                <li>{{ word.word }} (Current: <strong>{{ word.author }}</strong>)</li>
+                <li>{{ word.word }} (Current: <strong>{{ word.display_author }}</strong>)</li>
             {% endfor %}
             {% if words|length > 5 %}
                 <li>... and {{ words|length|add:"-5" }} more.</li>
@@ -157,13 +153,13 @@ def change_author(modeladmin, request, queryset):
         <form action="" method="post">
             {% csrf_token %}
             
-            <label for="new_author_name" style="font-weight:bold; display:block; margin-bottom:5px;">Enter New Author Name:</label>
+            <label for="new_author_name" style="font-weight:bold; display:block; margin-bottom:5px;">Username of the New Author:</label>
             
-            <input type="text" name="new_author_name" id="new_author_name" placeholder="Type author name here..." required
+            <input type="text" name="new_author_name" id="new_author_name" placeholder="Type a username..." required
                    style="padding: 10px; width: 100%; margin-bottom: 20px; border: 1px solid #ccc; border-radius: 4px; font-size: 1rem;">
             
             <p style="font-size: 0.9rem; color: #666; margin-top: -15px; margin-bottom: 20px;">
-                * If this matches a registered username, the account will be linked automatically.
+                * Must be a registered username. Type Anonim to remove the author.
             </p>
 
             {% for obj in words %}
@@ -201,9 +197,9 @@ class CategoryAdmin(admin.ModelAdmin):
 class WordAdmin(admin.ModelAdmin):
     actions = [make_approved, make_pending, reject_words, change_author]
 
-    list_display = ('word', 'status', 'score', 'author', 'user', 'timestamp')
+    list_display = ('word', 'status', 'score', 'user', 'timestamp')
     list_filter = ('status', 'categories', 'timestamp')
-    search_fields = ('word', 'definition', 'author')
+    search_fields = ('word', 'definition', 'user__username')
     filter_horizontal = ('categories',)
 
 class WordVoteAdmin(admin.ModelAdmin):
@@ -213,8 +209,8 @@ class WordVoteAdmin(admin.ModelAdmin):
 
 
 class CommentAdmin(admin.ModelAdmin):
-    list_display = ('author', 'word', 'score', 'timestamp')
-    search_fields = ('comment', 'author')
+    list_display = ('user', 'word', 'score', 'timestamp')
+    search_fields = ('comment', 'user__username')
     list_filter = ('timestamp',)
 
 class CommentVoteAdmin(admin.ModelAdmin):

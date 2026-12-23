@@ -21,6 +21,8 @@ def generate_unique_slug(word_text, exclude_id=None):
     return slug
 
 
+ANONYMOUS_AUTHOR = 'Anonim'
+
 REJECTION_REASONS = [
     ("Bu sözcük zaten Türkçede mevcut.", "Bu sözcük zaten Türkçede mevcut."),
     ("Tanım yeterince açık değil.", "Tanım yeterince açık değil."),
@@ -73,7 +75,6 @@ class Word(models.Model):
     etymology = models.CharField(max_length=200, default="")
 
     ip_address = models.GenericIPAddressField(null=True, blank=True)
-    author = models.CharField(max_length=50, default='Anonim')
 
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending', db_index=True)
     rejection_reason = models.CharField(max_length=300, blank=True, default='')
@@ -109,7 +110,7 @@ class Word(models.Model):
     def display_author(self):
         if self.user:
             return self.user.username
-        return self.author
+        return ANONYMOUS_AUTHOR
 
     def __str__(self):
         return self.word
@@ -149,7 +150,6 @@ class Comment(models.Model):
     )
 
     word = models.ForeignKey(Word, on_delete=models.CASCADE, related_name='comments')
-    author = models.CharField(max_length=50, default='Anonim')
     comment = models.CharField(max_length=200, blank=False)
     timestamp = models.DateTimeField(auto_now_add=True)
     
@@ -164,7 +164,7 @@ class Comment(models.Model):
     def display_author(self):
         if self.user:
             return self.user.username
-        return self.author
+        return ANONYMOUS_AUTHOR
 
     def __str__(self):
         return f"{self.display_author}: {self.comment[:20]}"

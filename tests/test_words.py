@@ -1,6 +1,7 @@
 """Sözcük alanı: modeller, serializer'lar ve `words` uçları."""
 
 import json
+import time
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
@@ -11,8 +12,9 @@ from django.urls import reverse
 from core.text import turkish_index_letter, turkish_sort_key
 from words.models import Category, Comment, Word
 from words.serializers import CommentCreateSerializer, WordCreateSerializer
+from words.views import WORD_TURNSTILE_PASS_SECONDS, WORD_TURNSTILE_SESSION_KEY
 
-from .helpers import _make_approved_word, _make_pending_word, _turnstile_ok
+from .helpers import _make_approved_word, _make_pending_word, _turnstile_fail, _turnstile_ok
 
 
 class DisplayAuthorTests(TestCase):
@@ -25,9 +27,9 @@ class DisplayAuthorTests(TestCase):
     def test_word_display_author_without_user(self):
         word = Word.objects.create(
             word='anonim', definition='tanim', example='örnek.', etymology='test',
-            status='approved', author='GuestName',
+            status='approved',
         )
-        self.assertEqual(word.display_author, 'GuestName')
+        self.assertEqual(word.display_author, 'Anonim')
 
     def test_comment_display_author_with_user(self):
         user = User.objects.create_user(username='bob', password='pass123')
@@ -37,8 +39,52 @@ class DisplayAuthorTests(TestCase):
 
     def test_comment_display_author_without_user(self):
         word = _make_approved_word()
-        comment = Comment.objects.create(word=word, comment='iyi', author='GuestX')
-        self.assertEqual(comment.display_author, 'GuestX')
+        comment = Comment.objects.create(word=word, comment='iyi')
+        self.assertEqual(comment.display_author, 'Anonim')
+
+    def test_deleted_users_content_becomes_anonymous(self):
+        user = User.objects.create_user(username='carol', password='pass123')
+        word = _make_approved_word(user=user)
+        comment = Comment.objects.create(word=word, user=user, comment='iyi')
+
+        user.delete()
+
+        word.refresh_from_db()
+        comment.refresh_from_db()
+        self.assertEqual(word.display_author, 'Anonim')
+        self.assertEqual(comment.display_author, 'Anonim')
+
+
+class ChangeAuthorAdminActionTests(TestCase):
+
+    def setUp(self):
+        self.admin_user = User.objects.create_superuser(username='yonetici', password='pass123')
+        self.original_author = User.objects.create_user(username='alice', password='pass123')
+        self.word = _make_approved_word(user=self.original_author)
+        self.client.force_login(self.admin_user)
+
+    def _change_author(self, new_author_name):
+        response = self.client.post(reverse('admin:words_word_changelist'), {
+            'action': 'change_author',
+            'apply': 'yes',
+            'new_author_name': new_author_name,
+            '_selected_action': [self.word.pk],
+        })
+        self.assertEqual(response.status_code, 302)
+        self.word.refresh_from_db()
+
+    def test_links_registered_user(self):
+        new_author = User.objects.create_user(username='bob', password='pass123')
+        self._change_author('Bob')
+        self.assertEqual(self.word.user, new_author)
+
+    def test_anonim_removes_author(self):
+        self._change_author('Anonim')
+        self.assertIsNone(self.word.user)
+
+    def test_unknown_username_changes_nothing(self):
+        self._change_author('kimse')
+        self.assertEqual(self.word.user, self.original_author)
 
 
 # ---------------------------------------------------------------------------
@@ -59,7 +105,6 @@ class WordCreateSerializerTests(TestCase):
             'definition': 'kodlama sanatı',
             'example': 'yazılım geliştirme zordur.',
             'etymology': 'Türkçe köken',
-            'nickname': 'TestKullanici',
         }
         data.update(overrides)
         return data
@@ -88,22 +133,6 @@ class WordCreateSerializerTests(TestCase):
         s = WordCreateSerializer(data=self._valid_data(etymology=''))
         self.assertFalse(s.is_valid())
         self.assertIn('etymology', s.errors)
-
-    def test_nickname_impersonates_real_user(self):
-        User.objects.create_user(username='realuser', password='pass123')
-        s = WordCreateSerializer(data=self._valid_data(nickname='realuser'))
-        self.assertFalse(s.is_valid())
-        self.assertIn('nickname', s.errors)
-
-    def test_nickname_impersonation_case_insensitive(self):
-        User.objects.create_user(username='RealUser', password='pass123')
-        s = WordCreateSerializer(data=self._valid_data(nickname='realuser'))
-        self.assertFalse(s.is_valid())
-
-    def test_blank_nickname_becomes_anonim(self):
-        s = WordCreateSerializer(data=self._valid_data(nickname=''))
-        self.assertTrue(s.is_valid(), s.errors)
-        self.assertEqual(s.validated_data.get('author'), 'Anonim')
 
     def test_category_ids_accepted(self):
         s = WordCreateSerializer(data=self._valid_data(category_ids=[self.category.id]))
@@ -254,6 +283,36 @@ class AddWordTests(TestCase):
         self.assertEqual(word.user, user)
 
     @patch('core.http.http_requests.post', side_effect=_turnstile_ok)
+    def test_logged_in_user_skips_turnstile(self, turnstile_request):
+        user = User.objects.create_user(username='writer', password='pass123')
+        self.client.force_login(user)
+        payload = self._valid_payload()
+        del payload['cf_turnstile_response']
+
+        resp = self.client.post(
+            reverse('add_word'),
+            data=json.dumps(payload),
+            content_type='application/json',
+        )
+
+        self.assertEqual(resp.status_code, 200)
+        self.assertEqual(Word.objects.get(word='yenikelime').user, user)
+        turnstile_request.assert_not_called()
+
+    def test_guest_without_turnstile_token_rejected(self):
+        payload = self._valid_payload()
+        del payload['cf_turnstile_response']
+
+        resp = self.client.post(
+            reverse('add_word'),
+            data=json.dumps(payload),
+            content_type='application/json',
+        )
+
+        self.assertEqual(resp.status_code, 400)
+        self.assertFalse(Word.objects.filter(word='yenikelime').exists())
+
+    @patch('core.http.http_requests.post', side_effect=_turnstile_ok)
     def test_invalid_word_rejected(self, _mock):
         resp = self.client.post(
             reverse('add_word'),
@@ -261,6 +320,48 @@ class AddWordTests(TestCase):
             content_type='application/json',
         )
         self.assertEqual(resp.status_code, 400)
+
+@override_settings(RATELIMIT_ENABLE=False)
+class WordTurnstileCheckTests(TestCase):
+
+    def _check_turnstile(self):
+        return self.client.post(
+            reverse('check_word_turnstile'),
+            data=json.dumps({'cf_turnstile_response': 'tok'}),
+            content_type='application/json',
+        )
+
+    def _add_word_without_token(self, word='yenikelime'):
+        return self.client.post(
+            reverse('add_word'),
+            data=json.dumps({
+                'word': word,
+                'definition': 'yeni bir kelime',
+                'example': 'bu yeni bir kelimedir.',
+                'etymology': 'Türkçe',
+            }),
+            content_type='application/json',
+        )
+
+    @patch('core.http.http_requests.post', side_effect=_turnstile_ok)
+    def test_pass_allows_exactly_one_word(self, turnstile_request):
+        self.assertEqual(self._check_turnstile().status_code, 200)
+
+        self.assertEqual(self._add_word_without_token('ilksözcük').status_code, 200)
+        self.assertEqual(self._add_word_without_token('ikincisözcük').status_code, 400)
+        self.assertEqual(turnstile_request.call_count, 1)
+
+    @patch('core.http.http_requests.post', side_effect=_turnstile_fail)
+    def test_failed_check_gives_no_pass(self, _mock):
+        self.assertEqual(self._check_turnstile().status_code, 400)
+        self.assertEqual(self._add_word_without_token().status_code, 400)
+
+    def test_expired_pass_rejected(self):
+        session = self.client.session
+        session[WORD_TURNSTILE_SESSION_KEY] = time.time() - WORD_TURNSTILE_PASS_SECONDS - 1
+        session.save()
+        self.assertEqual(self._add_word_without_token().status_code, 400)
+
 
 @override_settings(RATELIMIT_ENABLE=False)
 class AddCommentTests(TestCase):
