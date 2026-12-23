@@ -1,8 +1,3 @@
-/* ========================================
-   4. modals.css - Popups & Overlays
-   ======================================= */
-
-/* BACKDROP - Frosted glass */
 .modal-backdrop {
     position: fixed;
     top: 0;
@@ -19,7 +14,6 @@
 }
 .modal-backdrop.show { display: block; opacity: 1; }
 
-/* OVERLAY CONTAINERS */
 .auth-overlay, .about-overlay {
     position: fixed;
     top: 0;
@@ -39,7 +33,6 @@
     pointer-events: auto;
 }
 
-/* SHARED BOX STYLES - Glassmorphic */
 .auth-box, .about-box {
     background: var(--card-bg-glass);
     backdrop-filter: var(--glass-blur-heavy);
@@ -99,7 +92,6 @@
 }
 .auth-overlay { z-index: var(--z-auth-overlay); }
 
-/* INTERACTIVE CLOSE BUTTON - Spring rotation */
 .close-btn, .auth-close {
     position: absolute;
     top: 18px;
@@ -128,7 +120,6 @@
     transition-duration: var(--duration-fast);
 }
 
-/* AUTH HEADER */
 .auth-header {
     text-align: center;
     margin-bottom: var(--spacing-lg);
@@ -147,7 +138,6 @@
     line-height: 1.6;
 }
 
-/* AUTH FORM INPUTS */
 .auth-form .form-group { margin-bottom: var(--spacing-md); width: 100%; }
 .auth-box input[type="text"],
 .auth-box input[type="password"],
@@ -170,7 +160,6 @@
     transform: translateY(-1px);
 }
 
-/* SUBMIT BUTTON - Refined press effect */
 .auth-submit-btn {
     width: 100%;
     padding: 16px;
@@ -196,7 +185,6 @@
     transition-duration: var(--duration-fast);
 }
 
-/* AUTH TABS (Segmented Control) */
 .auth-tabs {
     display: flex;
     background: var(--input-bg);
@@ -226,7 +214,6 @@
     transform: scale(1.02);
 }
 
-/* ABOUT TITLES */
 .about-text .about-section-title {
     font-family: var(--font-heading);
     font-size: 1.5rem;
@@ -241,9 +228,6 @@
 }
 .about-text .about-section-title:first-child { margin-top: 0; }
 
-/* ========================================
-   PROFILE MODAL
-   ======================================== */
 #profileModal { z-index: calc(var(--z-drawer) + 100); }
 .profile-modal-box {
     max-width: 400px;
@@ -253,7 +237,6 @@
     align-items: center;
 }
 
-/* Header Section */
 .profile-header-simple {
     text-align: center;
     margin-bottom: var(--spacing-lg);
@@ -273,7 +256,6 @@
 }
 .profile-date-text strong { color: var(--text-main); font-weight: 600; }
 
-/* Unified Stats Pill - Glassmorphic */
 .profile-stats-container {
     display: flex;
     align-items: center;
@@ -314,7 +296,6 @@
 .text-accent { color: var(--accent); }
 .text-success { color: var(--success-color); }
 
-/* Clickable Stat */
 .clickable-stat {
     cursor: pointer;
     transition: transform var(--duration-normal) var(--ease-spring);
@@ -339,7 +320,6 @@
     transform: translateX(0);
 }
 
-/* Action Buttons */
 .profile-actions-wrapper {
     display: flex;
     flex-direction: column;
@@ -385,16 +365,6 @@
     border-color: rgba(234, 67, 53, 0.15);
     transform: translateY(-2px);
 }
-
-/* My Words Feed */
-#userWordsList { padding-right: 10px; margin-top: var(--spacing-sm); }
-#userWordsList .word-card {
-    border: 1px solid var(--border-light);
-    background-color: var(--card-bg);
-    transition: all var(--duration-normal) var(--ease-out-expo);
-    padding: var(--spacing-sm);
-    border-radius: var(--radius);
-}
 #editProfileModal, #myWordsModal { z-index: var(--z-modal-base); }
 #myWordsModal .auth-box { max-width: 650px; display: flex; flex-direction: column; }
 #myWordsFeed {
@@ -406,9 +376,6 @@
     gap: var(--spacing-sm);
 }
 
-/* ========================================
-   FULL COMMENT VIEW
-   ======================================== */
 .full-comment-view {
     position: fixed;
     top: 50%;
@@ -471,7 +438,6 @@
     transform: rotate(90deg);
 }
 
-/* CUSTOM COMMENT BOX */
 .custom-comment-wrapper {
     background: var(--comment-box-bg);
     border: 1px solid var(--comment-box-border);
@@ -483,20 +449,6 @@
     border-color: var(--accent);
     box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.06);
 }
-.custom-comment-header {
-    padding: 14px 0 12px;
-    border-bottom: 1px dashed var(--comment-box-border);
-}
-.custom-input-minimal {
-    width: 100%;
-    border: none;
-    background: transparent;
-    font-weight: bold;
-    color: var(--comment-box-text);
-    outline: none;
-    padding: 0 18px;
-    font-size: 1.02rem;
-}
 .custom-textarea-minimal {
     width: 100%;
     border: none;
@@ -507,7 +459,6 @@
     outline: none;
     min-height: 70px;
 }
-.custom-input-minimal::placeholder,
 .custom-textarea-minimal::placeholder {
     color: var(--comment-placeholder);
     opacity: 1;
@@ -555,75 +506,6 @@
     border-color: rgba(var(--accent-rgb), 0.2);
 }
 
-/* SUGGESTION CARDS */
-.suggestion-card {
-    background: var(--input-bg);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius);
-    padding: var(--spacing-md) 18px;
-    margin-bottom: var(--spacing-sm);
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    transition: all var(--duration-normal) var(--ease-out-expo);
-}
-.suggestion-card:hover {
-    border-color: rgba(var(--accent-rgb), 0.3);
-    box-shadow: var(--shadow-xs);
-}
-.suggestion-word {
-    font-family: var(--font-body);
-    font-size: 1.45rem;
-    font-weight: 700;
-    color: var(--accent);
-    line-height: 1.2;
-    letter-spacing: -0.3px;
-    word-break: break-word;
-}
-.suggestion-explanation {
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    line-height: 1.6;
-}
-.suggestion-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 6px;
-    flex-wrap: wrap;
-    gap: 8px;
-}
-.suggestion-meta {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-.suggestion-anon {
-    font-size: 0.8rem;
-    color: var(--text-muted);
-    font-weight: 600;
-}
-.suggestion-date {
-    font-size: 0.76rem;
-    color: var(--text-muted);
-    opacity: 0.7;
-}
-
-/* Duplicate highlight pulse */
-@keyframes suggestionHighlight {
-    0%   { border-left-color: var(--accent); background: var(--input-bg); }
-    25%  { border-left-color: #f0c040; background: rgba(240, 192, 64, 0.1); }
-    60%  { border-left-color: #f0c040; background: rgba(240, 192, 64, 0.06); }
-    100% { border-left-color: var(--accent); background: var(--input-bg); }
-}
-.suggestion-card.suggestion-highlight {
-    animation: suggestionHighlight 1.6s var(--ease-out-expo);
-}
-
-/* ========================================
-   NOTIFICATION BADGE
-   ======================================== */
 .notif-badge {
     position: absolute;
     top: -6px;
@@ -665,9 +547,6 @@
     100% { transform: scale(1); }
 }
 
-/* ========================================
-   NOTIFICATION ITEMS
-   ======================================== */
 #notificationsModal { z-index: var(--z-modal-base); }
 #notifFeed {
     padding: 5px;
@@ -709,7 +588,6 @@
     margin-top: 4px;
 }
 
-/* Notifications button in profile */
 .profile-notif-section { display: flex; width: 100%; }
 .btn-notif {
     background: transparent;

@@ -1,5 +1,3 @@
-/* --- UTILS --- */
-
 export function escapeHTML(str) {
     if (str === null || str === undefined) return '';
     return String(str)
@@ -68,10 +66,8 @@ export function updatePageMeta(title, description) {
     const finalDesc = description || DEFAULT_DESCRIPTION;
     const currentUrl = BASE_URL + window.location.pathname;
 
-    // Update Title
     document.title = finalTitle;
     
-    // Update Meta Tags
     const updateMetaTag = (selector, attr, content) => {
         let tag = document.querySelector(selector);
         if (tag) {
@@ -81,7 +77,6 @@ export function updatePageMeta(title, description) {
 
     updateMetaTag('meta[name="description"]', 'content', finalDesc);
     
-    // Update Open Graph and Twitter tags to prevent duplicate content issues in SPA
     updateMetaTag('meta[property="og:title"]', 'content', finalTitle);
     updateMetaTag('meta[property="og:description"]', 'content', finalDesc);
     updateMetaTag('meta[property="og:url"]', 'content', currentUrl);
@@ -89,7 +84,6 @@ export function updatePageMeta(title, description) {
     updateMetaTag('meta[name="twitter:title"]', 'content', finalTitle);
     updateMetaTag('meta[name="twitter:description"]', 'content', finalDesc);
 
-    // Update Canonical URL
     updateMetaTag('link[rel="canonical"]', 'href', currentUrl);
 }
 export function formatTimestamp(value) {

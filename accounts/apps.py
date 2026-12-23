@@ -6,5 +6,4 @@ class AccountsConfig(AppConfig):
     name = 'accounts'
 
     def ready(self):
-        # Sinyalleri import ediyoruz ki Django başlarken kaydetsin
         import accounts.signals  # noqa: F401

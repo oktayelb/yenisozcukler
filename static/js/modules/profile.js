@@ -1,4 +1,3 @@
-/* --- PROFILE --- */
 import { state, isUserLoggedIn } from './state.js';
 import { apiRequest, showCustomAlert } from './utils.js';
 import { openModal, closeModal } from './modal.js';
@@ -44,8 +43,7 @@ async function fetchMyWordsFeed() {
     const c = document.getElementById('myWordsFeed');
     c.innerHTML = '<div class="spinner"></div>';
 
-    let url = '/api/my-words';
-    if (state.currentProfileUser) url += `?username=${encodeURIComponent(state.currentProfileUser)}`;
+    const url = `/api/words?username=${encodeURIComponent(state.currentProfileUser)}`;
 
     const title = document.querySelector('#myWordsModal h2');
     if (title) {
@@ -116,7 +114,6 @@ export function handleChangeUsername() {
                 }
                 closeModal('editProfileModal', true);
                 openModal('profileModal');
-
             })
             .catch(e => showCustomAlert(e.message, "error"));
     }

@@ -1,4 +1,3 @@
-/* --- FEED & WORDS --- */
 import { state, ITEMS_PER_PAGE } from './state.js';
 import { apiRequest, updatePageMeta } from './utils.js';
 import { createCardElement } from './cards.js';
@@ -54,54 +53,16 @@ export async function fetchWords(page) {
     }
 }
 
-export function handleTagClick(slug, name, description) {
-    state.activeCategorySlug = slug;
-    state.currentPage = 1;
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-
-    updateFilterBanner(true, name, description);
-    updatePageMeta(
-        `${name} - Yeni Sözcükler`,
-        description || `${name} kategorisindeki yeni Türkçe sözcükler.`
-    );
-
-    fetchWords(state.currentPage);
-}
-
 export function clearCategoryFilter() {
     state.activeCategorySlug = null;
     state.currentPage = 1;
-    updateFilterBanner(false);
+    const banner = document.getElementById('activeFilterBanner');
+    if (banner) banner.style.display = 'none';
     updatePageMeta();
-    // Update URL when user explicitly clears filter (not during router dispatch)
     if (location.pathname !== '/') {
         history.pushState(null, '', '/');
     }
     fetchWords(state.currentPage);
-}
-
-function updateFilterBanner(show, name = '', description = '') {
-    const banner = document.getElementById('activeFilterBanner');
-    const nameDisplay = document.getElementById('filterNameDisplay');
-    const descDisplay = document.getElementById('filterDescDisplay');
-
-    if (banner) {
-        banner.style.display = show ? 'flex' : 'none';
-
-        if (show) {
-            if (nameDisplay) nameDisplay.innerText = name;
-
-            if (descDisplay) {
-                if (description) {
-                    descDisplay.innerText = description;
-                    descDisplay.style.display = 'block';
-                } else {
-                    descDisplay.style.display = 'none';
-                }
-            }
-        }
-    }
 }
 
 export function loadMoreWords() {
@@ -117,7 +78,6 @@ export function appendCards(words, container, isModalMode) {
         frag.appendChild(card);
     });
     container.appendChild(frag);
-    // Trigger show class on next frame so the animationDelay CSS takes effect
     requestAnimationFrame(() => {
         Array.from(container.children).slice(-words.length).forEach(c => {
             c.classList.remove('fade-in');

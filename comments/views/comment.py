@@ -1,0 +1,102 @@
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+
+from django.shortcuts import get_object_or_404
+from django_ratelimit.decorators import ratelimit
+from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
+from django.db.models import F
+from django.db import transaction, DatabaseError, OperationalError
+
+from comments.models import Comment
+from comments.serializers import CommentCreateSerializer, CommentSerializer
+from core.http import universal_rate_key
+from logs.logger import log_activity
+from notifications.models import Notification
+from votes.models import Vote
+from words.models import Word
+
+
+@ratelimit(key='ip', rate='1000/m', method='GET')
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def get(request, word_id):
+    page = request.GET.get('page', 1)
+    try:
+        limit = int(request.GET.get('limit', 10))
+    except (ValueError, TypeError):
+        limit = 10
+    limit = min(limit, 20)
+
+    word = get_object_or_404(Word, id=word_id, status='approved')
+    comments_qs = Comment.objects.filter(word=word).select_related('user').order_by('timestamp')
+    paginator = Paginator(comments_qs, limit)
+
+    try:
+        comments_page = paginator.page(page)
+    except (EmptyPage, PageNotAnInteger):
+        comments_page = []
+
+    user_votes = {} 
+
+    try:
+        if comments_page and request.user.is_authenticated:
+            page_comment_ids = [c.id for c in comments_page]
+            votes = Vote.objects.filter(
+                user=request.user,
+                comment_id__in=page_comment_ids
+            ).values('comment', 'value')
+
+            for v in votes:
+                user_votes[v['comment']] = v['value']
+    except (DatabaseError, OperationalError):
+        pass
+
+    serializer = CommentSerializer(comments_page, many=True, context={'user_votes': user_votes})
+    
+    return Response({
+        'success': True, 
+        'comments': serializer.data,
+        'has_next': comments_page.has_next() if hasattr(comments_page, 'has_next') else False
+    })
+
+
+@ratelimit(key=universal_rate_key, rate='10/m', method='POST')
+@api_view(['POST'])
+@transaction.atomic
+def add(request):
+    serializer = CommentCreateSerializer(data=request.data)
+    
+    if serializer.is_valid():
+        word = get_object_or_404(Word, id=serializer.validated_data['word_id'], status='approved')
+
+        new_comment = Comment.objects.create(
+            word=word,
+            user=request.user,
+            comment=serializer.validated_data['comment'],
+            score=0
+        )
+
+        Vote.objects.create(
+            comment=new_comment,
+            user=request.user,
+            value=1
+        )
+        Comment.objects.filter(pk=new_comment.pk).update(score=F('score') + 1)
+        new_comment.score = 1
+
+        if word.user and word.user != request.user:
+            Notification.objects.create(
+                recipient=word.user,
+                actor=request.user,
+                notification_type='new_comment',
+                word=word,
+                comment=new_comment,
+            )
+
+        log_activity(request, detail=f'"{word.word}" (#{word.id}): {new_comment.comment[:80]}')
+        return Response({'success': True, 'comment': CommentSerializer(new_comment).data}, status=201)
+    else:
+        first_error = next(iter(serializer.errors.values()))[0]
+        log_activity(request, detail=f'Reddedildi: {first_error}')
+        return Response({'success': False, 'error': first_error}, status=400)

@@ -1,9 +1,3 @@
-"""Yük altında kayıt kaybı olmadığını doğrular.
-
-Ayrı modül: `tests.test_activity_log` hızlı kalsın diye ayrıldı.
-`manage.py test tests.test_activity_log_stress` ile çalıştırılır.
-"""
-
 import threading
 import time
 
@@ -38,7 +32,6 @@ class ActivityLogStressTests(TransactionTestCase):
         ActivityLog.objects.all().delete()
 
     def test_no_row_is_lost_under_concurrent_load(self):
-        """Kuyruk taşmadığı sürece yazılan satır sayısı üretilenle birebir."""
         total = self.THREADS * self.PER_THREAD
 
         def worker(n):
@@ -64,14 +57,12 @@ class ActivityLogStressTests(TransactionTestCase):
         )
 
     def test_full_queue_drops_rows_instead_of_blocking(self):
-        """Kuyruk dolduğunda istek beklememeli: kayıt düşürülür, hata atılmaz."""
         with override_settings(ACTIVITY_LOG_QUEUE_SIZE=10):
             logger.flush_now()
-            logger._queue = None       # yeni boyutla kurulsun
+            logger._queue = None
             logger._worker = None
             logger._dropped = 0
 
-            # Writer'ı meşgul etmeden kuyruğu doldurmak için thread'i durduruyoruz.
             q = logger._ensure_worker()
             logger.flush_now()
 
@@ -80,7 +71,6 @@ class ActivityLogStressTests(TransactionTestCase):
                 logger.enqueue(_payload(f'/tasma{i}'))
             elapsed = time.perf_counter() - started
 
-        # 500 kayıt 10'luk kuyruğa sığmaz; fazlası düşer ama hiç beklemez.
         self.assertLess(elapsed, 1.0)
         self.assertGreater(logger._dropped, 0)
 

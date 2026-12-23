@@ -28,17 +28,16 @@ class Notification(models.Model):
     notification_type = models.CharField(max_length=20, choices=TYPE_CHOICES)
 
     word = models.ForeignKey('words.Word', on_delete=models.CASCADE, null=True, blank=True)
-    comment = models.ForeignKey('words.Comment', on_delete=models.CASCADE, null=True, blank=True)
+    comment = models.ForeignKey('comments.Comment', on_delete=models.CASCADE, null=True, blank=True)
 
     message = models.CharField(max_length=300, blank=True, default='')
     is_read = models.BooleanField(default=False, db_index=True)
-    is_active = models.BooleanField(default=True, db_index=True)  # <-- NEW FIELD
     timestamp = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:
         ordering = ['-timestamp']
         indexes = [
-            models.Index(fields=['recipient','is_active', 'is_read', '-timestamp']),
+            models.Index(fields=['recipient', 'is_read', '-timestamp']),
         ]
 
     def __str__(self):

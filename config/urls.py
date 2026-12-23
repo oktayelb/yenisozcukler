@@ -5,16 +5,14 @@ from decouple import config
 urlpatterns = [
     path(config('ADMIN_PATH'), admin.site.urls),
     path('', include('accounts.urls')),
+    path('', include('category.urls')),
     path('', include('words.urls')),
+    path('', include('comments.urls')),
+    path('', include('votes.urls')),
     path('', include('notifications.urls')),
     path('', include('logs.urls')),
-    path('', include('core.urls')), # en sonda: SPA catch-all'u içeriyor
+    path('', include('core.urls')),
 ]
-
-
-
-
-
 
 
  

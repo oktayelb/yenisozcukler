@@ -1,0 +1,32 @@
+{% extends "admin/words/word/action_base.html" %}
+
+{% block fields %}
+<div class="form-row">
+  <div class="flex-container">
+    <label for="rejection_reason">Reason:</label>
+    <select name="rejection_reason" id="rejection_reason">
+      {% for value, label in rejection_reasons %}
+        <option value="{{ value }}">{{ label }}</option>
+      {% endfor %}
+      <option value="{{ custom_reason_value }}">Özel sebep yaz...</option>
+    </select>
+  </div>
+</div>
+<div class="form-row" id="custom_reason_row" hidden>
+  <div class="flex-container">
+    <label for="custom_reason">Custom reason:</label>
+    <textarea name="custom_reason" id="custom_reason" rows="3" cols="60" maxlength="300"></textarea>
+  </div>
+</div>
+<script>
+  const reasonSelect = document.getElementById('rejection_reason');
+  const customReasonRow = document.getElementById('custom_reason_row');
+
+  function toggleCustomReason() {
+    customReasonRow.hidden = reasonSelect.value !== '{{ custom_reason_value }}';
+  }
+
+  reasonSelect.addEventListener('change', toggleCustomReason);
+  toggleCustomReason();
+</script>
+{% endblock %}

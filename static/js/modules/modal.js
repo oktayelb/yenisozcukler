@@ -1,6 +1,3 @@
-/* --- MODAL MANAGEMENT --- */
-import { state } from './state.js';
-
 export function openModal(id) {
     const m = document.getElementById(id);
     if (m) m.classList.add('show');
@@ -13,10 +10,6 @@ export function closeModal(id, force = false, e = null) {
         m.classList.remove('show');
         if (id === 'aboutModal' || id === 'kvkkModal' || id === 'contactModal') document.body.style.overflow = '';
         if (id === 'authModal') document.getElementById('authErrorMsg').style.display = 'none';
-
-        if (id === 'addExampleModal') {
-            state.wordIdForExample = null;
-        }
     }
 }
 

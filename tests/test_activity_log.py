@@ -1,11 +1,3 @@
-"""Aktivite loglama testleri.
-
-`manage.py test tests.test_activity_log` ile tek başına çalıştırılabilir.
-
-TransactionTestCase kullanılıyor: kayıtları arka plandaki writer thread
-kendi bağlantısından yazdığı için satırların gerçekten commit edilmesi gerekir.
-"""
-
 from unittest import mock
 
 from django.contrib.auth.models import User
@@ -31,7 +23,6 @@ class ActivityLogTests(TransactionTestCase):
         ActivityLog.objects.all().delete()
 
     def drain(self):
-        """Writer thread'i sentinel ile boşalt; kayıtlar commit edilsin."""
         logger.flush_now()
 
     def test_page_view_is_logged(self):
@@ -56,7 +47,6 @@ class ActivityLogTests(TransactionTestCase):
 
     def test_excluded_prefixes_are_not_logged(self):
         with override_settings(ACTIVITY_LOG_EXCLUDE_PREFIXES=('/api/',)):
-            # Middleware ön ekleri __init__'te okur; yeni bir örnek kur.
             from logs.middleware import ActivityLogMiddleware
             mw = ActivityLogMiddleware(lambda r: None)
             self.assertEqual(mw.exclude, ('/api/',))
@@ -146,7 +136,7 @@ class ActivityLogTests(TransactionTestCase):
         self.assertEqual(ActivityLog.objects.count(), 0)
 
     def test_admin_changelist_renders(self):
-        self.client.get('/')  # listede gösterilecek en az bir kayıt (misafir)
+        self.client.get('/')
         self.drain()
 
         admin_user = User.objects.create_superuser(
@@ -182,8 +172,6 @@ class ActivityLogTests(TransactionTestCase):
 
 @override_settings(ACTIVITY_LOG_ENABLED=True, ACTIVITY_LOG_FLUSH_SECONDS=0.05)
 class ActivityLogRobustnessTests(TransactionTestCase):
-    """Yazma hatalarına ve bozuk girdiye dayanıklılık."""
-
     def setUp(self):
         logger._paused_until = 0.0
         logger._pause_seconds = logger._PAUSE_MIN_SECONDS
@@ -209,13 +197,6 @@ class ActivityLogRobustnessTests(TransactionTestCase):
         return payload
 
     def test_forged_ip_header_does_not_crash_rate_limited_views(self):
-        """Bozuk CF-Connecting-IP her uçtan 500 döndürüyordu.
-
-        django-ratelimit anahtarı kurarken `ipaddress.ip_network(f'{ip}/{mask}')`
-        çağırır; `get_client_ip` başlığı ham döndürdüğü için ValueError
-        fırlatıyordu. Oran sınırı olmayan uç neredeyse yok, yani tek bir
-        başlıkla bütün site 500'e düşüyordu.
-        """
         for forged in ('not-an-ip', '<script>alert(1)</script>', '999.999.999.999',
                        'a' * 300, '1.2.3.4, 5.6.7.8'):
             with self.subTest(forged=forged):
@@ -243,11 +224,6 @@ class ActivityLogRobustnessTests(TransactionTestCase):
         self.assertEqual(get_client_ip(request), '198.51.100.4')
 
     def test_forged_ip_header_is_rejected(self):
-        """CF-Connecting-IP istemci kontrolünde; IP olmayan değer yazılmamalı.
-
-        Uydurma değerin yerine gerçek TCP karşı tarafı (REMOTE_ADDR) yazılır —
-        NULL yazmaktan daha kullanışlı.
-        """
         forged = 'NOT-AN-IP-' + 'x' * 200
         self.client.get('/', headers={'cf-connecting-ip': forged})
         logger.flush_now()
@@ -280,7 +256,6 @@ class ActivityLogRobustnessTests(TransactionTestCase):
         )
 
     def test_one_bad_row_does_not_lose_the_batch(self):
-        """Bozuk tek satır (var olmayan kullanıcıya FK) partiyi düşürmemeli."""
         for i in range(10):
             logger.enqueue(self._payload(path=f'/saglam{i}'))
         logger.enqueue(self._payload(path='/bozuk', user_id=999999))
@@ -296,11 +271,9 @@ class ActivityLogRobustnessTests(TransactionTestCase):
             logger.enqueue(self._payload(path='/bozuk', user_id=999999))
             logger.flush_now()
 
-        # Ara verildi ama kalıcı değil.
         self.assertFalse(logger.is_enabled())
         self.assertGreater(logger._paused_until, 0.0)
 
-        # Bekleme dolduğunda kendiliğinden devam eder.
         logger._paused_until = 0.0
         self.assertTrue(logger.is_enabled())
         self.client.get('/')
@@ -327,8 +300,6 @@ class ActivityLogRobustnessTests(TransactionTestCase):
 
 @override_settings(ACTIVITY_LOG_ENABLED=True, ACTIVITY_LOG_FLUSH_SECONDS=0.05)
 class ActivityLogAttributionTests(TransactionTestCase):
-    """Kaydın kime ait olduğu: misafir, kayıtlı kullanıcı, giriş/çıkış anı."""
-
     PASSWORD = 'Cok-Gizli-1234'
 
     def setUp(self):
@@ -356,14 +327,9 @@ class ActivityLogAttributionTests(TransactionTestCase):
         self.assertEqual(row.username, '')
 
     def test_login_row_is_attributed_to_the_user(self):
-        """Giriş anında oturum çerezi daha isteğe gelmemiştir.
-
-        Sadece `request.COOKIES`'e bakan sürüm bu satırı sahipsiz yazıyordu.
-        """
         user = User.objects.create_user(username='girisci', password=self.PASSWORD)
 
-        # DEBUG testlerde kapalı olduğu için Turnstile gerçekten çağrılırdı.
-        with mock.patch('accounts.views.verify_turnstile', return_value=True):
+        with mock.patch('accounts.views.passed_turnstile', return_value=True):
             response = self.client.post(
                 '/api/login',
                 data={'username': 'girisci', 'password': self.PASSWORD},
@@ -377,7 +343,7 @@ class ActivityLogAttributionTests(TransactionTestCase):
         self.assertEqual(row.username, 'girisci')
 
     def test_register_row_is_attributed_to_the_new_user(self):
-        with mock.patch('accounts.views.verify_turnstile', return_value=True):
+        with mock.patch('accounts.views.passed_turnstile', return_value=True):
             response = self.client.post(
                 '/api/register',
                 data={'username': 'yenikullanici', 'password': self.PASSWORD},
@@ -391,7 +357,6 @@ class ActivityLogAttributionTests(TransactionTestCase):
         self.assertEqual(row.user_id, User.objects.get(username='yenikullanici').pk)
 
     def test_logout_row_keeps_the_user_id(self):
-        """`logout()` request.user'ı AnonymousUser yapar; FK sinyalden gelir."""
         user = User.objects.create_user(username='cikisci', password=self.PASSWORD)
         self.client.force_login(user)
         self.client.post('/api/logout')
@@ -402,7 +367,6 @@ class ActivityLogAttributionTests(TransactionTestCase):
         self.assertEqual(row.username, 'cikisci')
 
     def test_password_change_is_not_mislabelled_as_failed_login(self):
-        """Yanlış mevcut şifre `user_login_failed` sinyalini tetikler."""
         user = User.objects.create_user(username='sifreci', password=self.PASSWORD)
         self.client.force_login(user)
 
@@ -430,7 +394,6 @@ class ActivityLogAttributionTests(TransactionTestCase):
         self.assertIsNone(row.user_id)
 
     def test_admin_page_view_is_labelled_admin(self):
-        # Misafir: personel istekleri hiç loglanmıyor.
         self.client.get('/admin/')
 
         row = self._row('/admin/')
@@ -440,8 +403,6 @@ class ActivityLogAttributionTests(TransactionTestCase):
 
 @override_settings(ACTIVITY_LOG_ENABLED=True, ACTIVITY_LOG_FLUSH_SECONDS=0.05)
 class ActivityLogCoverageTests(TransactionTestCase):
-    """Hiçbir view loglanmadan geçmemeli."""
-
     def setUp(self):
         ActivityLog.objects.all().delete()
 
@@ -451,31 +412,22 @@ class ActivityLogCoverageTests(TransactionTestCase):
 
     @staticmethod
     def _routed_paths():
-        """URLconf'taki her uca gidecek somut bir yol üretir.
-
-        Catch-all ve admin'in yüzlerce alt yolu dışarıda: onlar ayrı
-        testlerde. Amaç, elle tutulan bir liste tutmadan yeni bir uç
-        eklendiğinde bu testin onu kendiliğinden kapsaması.
-        """
         return [
             ('get', '/'),
             ('get', '/robots.txt'),
             ('get', '/sitemap.xml'),
             ('get', '/sozcuk/olmayan-sozcuk/'),
             ('get', '/kategori/olmayan-kategori/'),
-            ('get', '/rastgele-bir-sayfa'),          # SPA catch-all
+            ('get', '/rastgele-bir-sayfa'),
             ('get', '/api/words'),
-            ('get', '/api/word/999999'),
             ('get', '/api/word-by-slug/olmayan'),
             ('get', '/api/categories'),
-            ('get', '/api/my-words'),
-            ('get', '/api/random-word'),
             ('get', '/api/word-index'),
             ('get', '/api/comments/999999'),
             ('get', '/api/profile'),
             ('get', '/api/notifications'),
             ('get', '/api/notifications/unread-count'),
-            ('get', '/api/olmayan-uc'),              # 404
+            ('get', '/api/olmayan-uc'),
             ('post', '/api/word'),
             ('post', '/api/comment'),
             ('post', '/api/vote/word/999999'),
@@ -485,7 +437,6 @@ class ActivityLogCoverageTests(TransactionTestCase):
             ('post', '/api/notifications/mark-read'),
             ('patch', '/api/password'),
             ('patch', '/api/username'),
-            ('patch', '/api/example'),
         ]
 
     def _hit_all(self):
@@ -510,22 +461,16 @@ class ActivityLogCoverageTests(TransactionTestCase):
         for _, path in self._routed_paths():
             self.assertIn(path, logged, f'{path} loglanmadı')
 
-        # Çıkış öncesi istekler kullanıcıya bağlanmış olmalı.
         profile = ActivityLog.objects.filter(path='/api/profile').first()
         self.assertEqual(profile.user_id, user.pk)
         self.assertEqual(profile.username, 'uye')
 
     def test_urlconf_has_no_unmapped_write_endpoint(self):
-        """Yeni bir POST/PATCH ucu eklenirse eylem eşlemesi de eklensin.
-
-        Aksi hâlde satır genel 'api' kovasına düşer ve admin'deki eylem
-        filtresinde görünmez.
-        """
         from django.urls import get_resolver
 
         read_only = {
-            'get_words', 'get_word', 'get_word_by_slug', 'get_categories',
-            'get_my_words', 'get_random_word', 'get_word_index', 'get_comments',
+            'get_words', 'get_word_by_slug', 'get_categories',
+            'get_word_index', 'get_comments',
             'get_user_profile', 'get_notifications', 'get_unread_count',
             'robots_txt', 'sitemap_xml', 'favicon_ico', 'index',
             'word_detail', 'spa_category', 'spa_catchall',
@@ -542,7 +487,6 @@ class ActivityLogCoverageTests(TransactionTestCase):
         )
 
     def test_every_producible_action_is_a_declared_choice(self):
-        """Admin'de ham slug görünmesin: her eylem ACTION_CHOICES'ta olmalı."""
         declared = {value for value, _ in ActivityLog.ACTION_CHOICES}
         produced = set(logger.URL_ACTION_MAP.values()) | {
             'page_view', 'api', 'admin', 'blocked',
@@ -554,8 +498,6 @@ class ActivityLogCoverageTests(TransactionTestCase):
 
 @override_settings(ACTIVITY_LOG_ENABLED=True, ACTIVITY_LOG_FLUSH_SECONDS=0.05)
 class ActivityLogWriterTests(TransactionTestCase):
-    """Writer thread'i öldürebilecek durumlar."""
-
     def setUp(self):
         logger._paused_until = 0.0
         logger._consecutive_failures = 0
@@ -586,7 +528,6 @@ class ActivityLogWriterTests(TransactionTestCase):
         self.assertTrue(ActivityLog.objects.filter(path='/saglam').exists())
 
     def test_rows_queued_behind_the_sentinel_are_still_written(self):
-        """flush_now sentinel'i koyar; arkasında kalanlar kaybolmamalı."""
         q = logger._ensure_worker()
         for i in range(20):
             q.put_nowait(self._payload(path=f'/kuyruk{i}'))
@@ -595,7 +536,7 @@ class ActivityLogWriterTests(TransactionTestCase):
         self.assertEqual(ActivityLog.objects.filter(path__startswith='/kuyruk').count(), 20)
 
     def test_flush_now_restarts_a_dead_writer_to_drain_the_queue(self):
-        logger.flush_now()  # thread sentinel'i görüp duruyor
+        logger.flush_now()
         q = logger._queue
         q.put_nowait(self._payload(path='/oksuz'))
         logger.flush_now()
@@ -603,11 +544,6 @@ class ActivityLogWriterTests(TransactionTestCase):
         self.assertTrue(ActivityLog.objects.filter(path='/oksuz').exists())
 
     def test_transient_db_error_retries_the_whole_batch(self):
-        """Kilit hatası partiye değil veritabanına aittir: bölünmemeli.
-
-        Eski sürüm her hatada partiyi ikiye bölüyordu; SQLite'ta yazma kilidi
-        yüzünden gelen bir hatada bu 32 kata kadar boşuna deneme demekti.
-        """
         from django.db import OperationalError
 
         real_bulk_create = ActivityLog.objects.bulk_create
@@ -628,11 +564,9 @@ class ActivityLogWriterTests(TransactionTestCase):
             logger.flush_now()
 
         self.assertEqual(ActivityLog.objects.filter(path__startswith='/kilit').count(), 8)
-        # İki deneme, ikisi de tam parti: hiç bölünmemiş.
         self.assertEqual(batch_sizes, [8, 8])
 
     def test_row_level_error_still_splits_the_batch(self):
-        """Satıra özgü hatada bölme davranışı korunmalı."""
         for i in range(4):
             logger.enqueue(self._payload(path=f'/iyi{i}'))
         logger.enqueue(self._payload(path='/kotu', user_id=999999))
@@ -671,22 +605,19 @@ class ActivityLogWriterTests(TransactionTestCase):
         return RequestFactory().get(path)
 
     def test_middleware_survives_a_write_failure_pause(self):
-        """Mola geçici; middleware kurulumu buna bakmamalı."""
         from logs.middleware import ActivityLogMiddleware
 
         logger._paused_until = logger.time.monotonic() + 3600
         try:
             self.assertFalse(logger.is_enabled())
             self.assertTrue(logger.is_configured())
-            ActivityLogMiddleware(lambda r: None)   # MiddlewareNotUsed atmamalı
+            ActivityLogMiddleware(lambda r: None)
         finally:
             logger._paused_until = 0.0
 
 
 @override_settings(ACTIVITY_LOG_ENABLED=True, ACTIVITY_LOG_FLUSH_SECONDS=0.05)
 class ActivityLogStaffTests(TransactionTestCase):
-    """Personelin (staff/superuser) eylemleri loglanmaz."""
-
     PASSWORD = 'Cok-Gizli-1234'
 
     def setUp(self):
@@ -716,20 +647,19 @@ class ActivityLogStaffTests(TransactionTestCase):
 
     def test_staff_login_and_logout_are_not_logged(self):
         User.objects.create_user(username='personel', password=self.PASSWORD, is_staff=True)
-        with mock.patch('accounts.views.verify_turnstile', return_value=True):
+        with mock.patch('accounts.views.passed_turnstile', return_value=True):
             response = self.client.post(
                 '/api/login',
                 data={'username': 'personel', 'password': self.PASSWORD},
                 content_type='application/json',
             )
         self.assertEqual(response.status_code, 200)
-        # Çıkışta request.user AnonymousUser olur; personel bilgisi sinyalden gelir.
         self.client.post('/api/logout')
         self.assertEqual(self._paths(), set())
 
     def test_failed_login_to_a_staff_account_is_logged(self):
         User.objects.create_user(username='personel', password=self.PASSWORD, is_staff=True)
-        with mock.patch('accounts.views.verify_turnstile', return_value=True):
+        with mock.patch('accounts.views.passed_turnstile', return_value=True):
             self.client.post(
                 '/api/login',
                 data={'username': 'personel', 'password': 'yanlis'},
@@ -748,8 +678,6 @@ class ActivityLogStaffTests(TransactionTestCase):
 
 @override_settings(ACTIVITY_LOG_ENABLED=True, ACTIVITY_LOG_FLUSH_SECONDS=0.05)
 class BannedIPTests(TransactionTestCase):
-    """Yasaklı IP'ler siteye giremez; yasak aktivite logu admin'inden verilir."""
-
     PASSWORD = 'Cok-Gizli-1234'
 
     def setUp(self):
@@ -760,8 +688,6 @@ class BannedIPTests(TransactionTestCase):
     def tearDown(self):
         logger.flush_now()
         ActivityLog.objects.all().delete()
-        # TransactionTestCase tabloyu sinyal göndermeden boşaltır; bellekteki
-        # liste sonraki testlere taşınmasın.
         invalidate_banned_ips()
 
     def _get_from(self, ip, path='/'):
@@ -794,7 +720,7 @@ class BannedIPTests(TransactionTestCase):
         self.assertEqual(row.ip, '5.6.7.8')
 
     def test_ban_and_unban_take_effect_immediately(self):
-        self.assertEqual(self._get_from('5.6.7.8').status_code, 200)  # liste yüklendi (boş)
+        self.assertEqual(self._get_from('5.6.7.8').status_code, 200)
 
         ban = BannedIP.objects.create(ip='5.6.7.8')
         self.assertEqual(self._get_from('5.6.7.8').status_code, 403)
@@ -806,7 +732,6 @@ class BannedIPTests(TransactionTestCase):
         from logs import middleware
 
         self.assertEqual(self._get_from('5.6.7.8').status_code, 200)
-        # bulk_create sinyal göndermez: başka bir worker'da yapılmış gibi.
         BannedIP.objects.bulk_create([BannedIP(ip='5.6.7.8')])
         self.assertEqual(self._get_from('5.6.7.8').status_code, 200)
 
@@ -895,7 +820,7 @@ class BannedIPTests(TransactionTestCase):
         self.assertIsNone(BannedIP.objects.get(ip='5.6.7.8').expires_at)
 
     def _pass_challenge(self, ip, next_url='/sozcuk/deneme/', verifier=_turnstile_ok):
-        with mock.patch('core.http.http_requests.post', side_effect=verifier):
+        with mock.patch('core.turnstile.http_requests.post', side_effect=verifier):
             return self.client.post(
                 '/api/ban-pass',
                 {'cf-turnstile-response': 'token', 'next': next_url},
@@ -1004,7 +929,7 @@ class BannedIPTests(TransactionTestCase):
         self.assertEqual(self._get_from('9.9.9.9').status_code, 200)
 
     def test_admin_action_does_not_ban_your_own_ip(self):
-        self.client.get('/')  # başlıksız istek: IP = REMOTE_ADDR (127.0.0.1)
+        self.client.get('/')
         logger.flush_now()
         row = ActivityLog.objects.get()
 
@@ -1031,8 +956,6 @@ class BannedIPTests(TransactionTestCase):
 
 @override_settings(ACTIVITY_LOG_ENABLED=True, ACTIVITY_LOG_FLUSH_SECONDS=0.05)
 class ActivityLogPruneTests(TransactionTestCase):
-    """Loglar yalnızca elle silinir: admin sayfası ya da komut."""
-
     def setUp(self):
         from datetime import timedelta
         from django.utils import timezone

@@ -1,5 +1,3 @@
-"""CloudflareSecurityMiddleware ve Cloudflare IP listesi."""
-
 from django.test import RequestFactory, TestCase, override_settings
 
 from core.middleware import CloudflareSecurityMiddleware, _cf_cache
@@ -8,18 +6,15 @@ from core.middleware import CloudflareSecurityMiddleware, _cf_cache
 class CloudflareIPTests(TestCase):
 
     def test_known_cloudflare_ipv4_accepted(self):
-        # 104.16.0.1 is inside 104.16.0.0/13
         self.assertTrue(_cf_cache.contains('104.16.0.1'))
 
     def test_known_cloudflare_ipv4_another_range(self):
-        # 173.245.48.1 is inside 173.245.48.0/20
         self.assertTrue(_cf_cache.contains('173.245.48.1'))
 
     def test_non_cloudflare_ipv4_rejected(self):
         self.assertFalse(_cf_cache.contains('1.2.3.4'))
 
     def test_known_cloudflare_ipv6_accepted(self):
-        # 2606:4700::1 is inside 2606:4700::/32
         self.assertTrue(_cf_cache.contains('2606:4700::1'))
 
     def test_non_cloudflare_ipv6_rejected(self):

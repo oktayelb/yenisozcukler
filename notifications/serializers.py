@@ -3,8 +3,6 @@ from rest_framework import serializers
 from .models import Notification
 
 
-# --- OKUMA (READ) SERIALIZERS ---
-
 class NotificationSerializer(serializers.ModelSerializer):
     actor_username = serializers.CharField(source='actor.username', read_only=True, allow_null=True, default=None)
     word_text = serializers.CharField(source='word.word', read_only=True, allow_null=True, default=None)

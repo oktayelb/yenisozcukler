@@ -7,5 +7,4 @@ class LogsConfig(AppConfig):
     verbose_name = 'Aktivite logu'
 
     def ready(self):
-        # Sinyalleri import ediyoruz ki Django başlarken kaydetsin
         import logs.signals  # noqa: F401

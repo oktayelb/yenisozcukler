@@ -1,4 +1,3 @@
-/* --- VOTING SYSTEM --- */
 import { isUserLoggedIn, pendingVotes } from './state.js';
 import { apiRequest, showCustomAlert } from './utils.js';
 import { openAuthModal } from './auth.js';

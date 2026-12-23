@@ -1,4 +1,3 @@
-/* --- NOTIFICATIONS --- */
 import { isUserLoggedIn } from './state.js';
 import { apiRequest, escapeHTML } from './utils.js';
 import { openModal, closeModal } from './modal.js';
@@ -10,7 +9,7 @@ let hasMoreNotifs = false;
 export function initNotifications() {
     if (!isUserLoggedIn) return;
     fetchUnreadCount();
-    setInterval(fetchUnreadCount, 30000); // poll every 30s
+    setInterval(fetchUnreadCount, 30000);
 }
 
 export async function fetchUnreadCount() {
@@ -19,7 +18,6 @@ export async function fetchUnreadCount() {
         const d = await apiRequest('/api/notifications/unread-count');
         updateBadges(d.unread_count);
     } catch (e) {
-        // silent fail
     }
 }
 
@@ -65,7 +63,6 @@ async function loadNotifications(page) {
             });
             feed.appendChild(frag);
 
-            // Mark visible notifications as read
             if (unreadIds.length > 0) {
                 markRead(unreadIds);
             }
@@ -86,7 +83,6 @@ async function markRead(ids) {
         await apiRequest('/api/notifications/mark-read', 'POST', { ids });
         fetchUnreadCount();
     } catch (e) {
-        // silent fail
     }
 }
 
@@ -103,7 +99,7 @@ function createNotifItem(n) {
         div.style.cursor = 'pointer';
         div.addEventListener('click', () => {
             closeModal('notificationsModal', true);
-            animateAndOpenCommentView(null, n.word_id, n.word_text, n.word_def || '', n.word_example || '', n.word_etymology || '', true);
+            animateAndOpenCommentView(n.word_id, n.word_text, n.word_def || '', n.word_example || '', n.word_etymology || '', true);
         });
     }
 

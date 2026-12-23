@@ -1,9 +1,3 @@
-# logs/admin.py
-"""Aktivite logu admin'i.
-
-Sözcük/yorum admin'leri `words.admin`, kullanıcı admin'i `accounts.admin`.
-"""
-
 from datetime import timedelta
 
 from django import forms
@@ -18,9 +12,9 @@ from django.utils.html import format_html
 
 from core.http import clean_ip, get_client_ip
 
-from .logger import prune_logs
-from .middleware import invalidate_banned_ips
-from .models import ActivityLog, BannedIP
+from logs.logger import prune_logs
+from logs.middleware import invalidate_banned_ips
+from logs.models import ActivityLog, BannedIP
 
 ACTION_COLORS = {
     'login': '#2e7d32',
@@ -32,7 +26,7 @@ ACTION_COLORS = {
     'ban_pass': '#558b2f',
     'ban_pass_failed': '#c62828',
     'word_add': '#6a1b9a',
-    'word_turnstile': '#8e24aa',
+    'turnstile_check': '#8e24aa',
     'comment_add': '#00838f',
     'vote': '#ef6c00',
     'example_add': '#00695c',
@@ -46,7 +40,6 @@ ACTION_COLORS = {
 
 
 class StatusGroupFilter(admin.SimpleListFilter):
-    """HTTP durum kodunu 2xx/3xx/4xx/5xx olarak grupla."""
     title = 'HTTP durumu'
     parameter_name = 'status_group'
 
@@ -120,11 +113,9 @@ class ActivityLogAdmin(admin.ModelAdmin):
     date_hierarchy = 'timestamp'
     list_select_related = ('user',)
     list_per_page = 50
-    # Milyonlarca satırda COUNT(*) pahalı; toplam sayıyı hesaplama.
     show_full_result_count = False
     ordering = ('-id',)
     actions = ['ban_selected_ips']
-    # Temizleme isteği gunicorn'un 30 saniyelik timeout'una takılmasın.
     PRUNE_MAX_SECONDS = 20
 
     @admin.display(description='Zaman', ordering='-id')
@@ -175,7 +166,6 @@ class ActivityLogAdmin(admin.ModelAdmin):
         color = '#c62828' if obj.duration_ms >= 1000 else '#555'
         return format_html('<span style="color:{};">{} ms</span>', color, obj.duration_ms)
 
-    # Loglar salt okunurdur: elle eklenip düzenlenemez, sadece silinebilir.
     def has_add_permission(self, request):
         return False
 
@@ -194,7 +184,6 @@ class ActivityLogAdmin(admin.ModelAdmin):
         ips = set(queryset.exclude(ip__isnull=True).values_list('ip', flat=True))
         own_ip = get_client_ip(request)
         if own_ip in ips:
-            # Kendini yasaklayan admin panele de giremezdi.
             ips.discard(own_ip)
             self.message_user(
                 request, f'Kendi IP adresiniz ({own_ip}) yasaklanmadı.', messages.WARNING,
@@ -209,7 +198,6 @@ class ActivityLogAdmin(admin.ModelAdmin):
             [BannedIP(ip=ip, reason='Aktivite logundan yasaklandı') for ip in new_ips],
             ignore_conflicts=True,
         )
-        # bulk_create post_save göndermez; listeyi elle tazele.
         invalidate_banned_ips()
         message = f'{len(new_ips)} IP siteden yasaklandı.'
         if existing:
@@ -217,18 +205,12 @@ class ActivityLogAdmin(admin.ModelAdmin):
         self.message_user(request, message)
 
     def get_urls(self):
-        # Varsayılan URL'lerdeki `<path:object_id>/` her şeyi yakalar; önce gelmeli.
         return [
             path('prune/', self.admin_site.admin_view(self.prune_view),
                  name='logs_activitylog_prune'),
         ] + super().get_urls()
 
     def prune_view(self, request):
-        """Logları temizle: gün sayısı seç, kaç kaydın gideceğini gör, onayla.
-
-        Önizleme GET, silme POST: adres çubuğundan ya da önbellekten açılan
-        bir sayfa yanlışlıkla silme yapamaz.
-        """
         if not self.has_delete_permission(request):
             raise PermissionDenied
 
@@ -236,8 +218,6 @@ class ActivityLogAdmin(admin.ModelAdmin):
             form = PruneLogsForm(request.POST)
             if form.is_valid():
                 days = form.cleaned_data['days']
-                # Silme parça parça yapılır — tek bir dev DELETE SQLite'ın
-                # yazma kilidini dakikalarca tutabilirdi.
                 deleted, finished = prune_logs(days, max_seconds=self.PRUNE_MAX_SECONDS)
                 if finished:
                     self.message_user(request, f'{days} günden eski {deleted} log silindi.')
@@ -310,7 +290,6 @@ class ActivityLogAdmin(admin.ModelAdmin):
 
 
 class BannedIPForm(forms.ModelForm):
-    # `BannedIPAdmin.get_form` isteği yapanın IP'sini buraya koyar.
     own_ip = None
 
     def clean_ip(self):

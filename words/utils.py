@@ -1,0 +1,76 @@
+from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
+from django.db.models import Q
+
+from votes.models import Vote
+from .serializers import WordSerializer
+
+DEFAULT_PAGE_SIZE = 20
+MAX_PAGE_SIZE = 50
+MAX_SEARCH_LENGTH = 40
+
+DEFAULT_SORT = 'date_desc'
+SORT_ORDERS = {
+    'date_desc': ['-timestamp'],
+    'date_asc': ['timestamp'],
+    'score_desc': ['-score', '-timestamp'],
+    'score_asc': ['score', '-timestamp'],
+}
+
+
+def filter_words(words, params):
+    username = params.get('username')
+    if username:
+        words = words.filter(user__username__iexact=username)
+
+    category_slug = params.get('tag')
+    if category_slug:
+        words = words.filter(categories__slug=category_slug)
+
+    search_query = params.get('search', '').strip()[:MAX_SEARCH_LENGTH]
+    if search_query:
+        words = words.filter(
+            Q(word__icontains=search_query) |
+            Q(definition__icontains=search_query)
+        )
+
+    return words
+
+
+def sort_words(words, params):
+    sort = params.get('sort')
+    if sort not in SORT_ORDERS:
+        sort = DEFAULT_SORT
+    return words.order_by(*SORT_ORDERS[sort])
+
+
+def get_page_size(params):
+    try:
+        page_size = int(params.get('limit', DEFAULT_PAGE_SIZE))
+    except ValueError:
+        return DEFAULT_PAGE_SIZE
+    if page_size < 1:
+        return DEFAULT_PAGE_SIZE
+    return min(page_size, MAX_PAGE_SIZE)
+
+
+def paginate(queryset, params):
+    paginator = Paginator(queryset, get_page_size(params))
+    try:
+        page = paginator.page(params.get('page', 1))
+    except (PageNotAnInteger, EmptyPage):
+        return [], paginator.count
+    return list(page), paginator.count
+
+
+def get_user_votes(user, words):
+    if not user.is_authenticated:
+        return {}
+
+    word_ids = [word.id for word in words]
+    votes = Vote.objects.filter(user=user, word_id__in=word_ids)
+    return dict(votes.values_list('word_id', 'value'))
+
+
+def serialize_words(request, words):
+    context = {'user_votes': get_user_votes(request.user, words)}
+    return WordSerializer(words, many=True, context=context).data

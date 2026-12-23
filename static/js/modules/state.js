@@ -1,5 +1,3 @@
-/* --- GLOBAL VARIABLES & SETTINGS --- */
-
 export const THEME_KEY = 'userTheme';
 export const ITEMS_PER_PAGE = 20;
 export const COMMENTS_PER_PAGE = 10;
@@ -13,7 +11,6 @@ export const state = {
     currentCommentPage: 1,
     isLoading: false,
     currentProfileUser: null,
-    wordIdForExample: null,
     currentSearchQuery: '',
     activeCategorySlug: null,
     randomMode: false,
