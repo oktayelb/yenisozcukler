@@ -6,6 +6,7 @@ from decouple import config
 from django.conf import settings
 from django_ratelimit.decorators import ratelimit
 from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 logger = logging.getLogger(__name__)
@@ -49,7 +50,7 @@ def passed_turnstile(request):
 
 @ratelimit(key='ip', rate='10/m', method='POST')
 @api_view(['POST'])
-@permission_classes([])
+@permission_classes([AllowAny])
 def check(request):
     if not verify_turnstile(request.data.get('cf_turnstile_response')):
         return Response({'success': False, 'error': 'Lütfen robot olmadığınızı doğrulayın.'}, status=400)

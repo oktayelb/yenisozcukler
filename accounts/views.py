@@ -1,6 +1,7 @@
 import logging
 
 from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from django.shortcuts import get_object_or_404
@@ -25,7 +26,7 @@ logger = logging.getLogger(__name__)
 @ratelimit(key='ip', rate='20/m', method='POST')
 @ratelimit(key=login_username_key, rate='5/10m', method='POST')
 @api_view(['POST'])
-@permission_classes([])
+@permission_classes([AllowAny])
 def login(request):
     if not passed_turnstile(request):
         log_activity(request, 'login_failed', detail='CAPTCHA doğrulanamadı')
@@ -58,7 +59,7 @@ def login(request):
 
 @ratelimit(key=universal_rate_key, rate='2/h', method='POST')
 @api_view(['POST'])
-@permission_classes([])
+@permission_classes([AllowAny])
 def register(request):
     if not passed_turnstile(request):
         log_activity(request, 'register_failed', detail='CAPTCHA doğrulanamadı')
@@ -99,14 +100,14 @@ def register(request):
 
 @ratelimit(key='ip', rate='10/m', method='POST')
 @api_view(['POST'])
-@permission_classes([])
+@permission_classes([AllowAny])
 def logout(request):
     auth.logout(request)
     return Response({'success': True})
 
 @ratelimit(key='ip', rate='300/m', method='GET')
 @api_view(['GET'])
-@permission_classes([])
+@permission_classes([AllowAny])
 def get_profile(request):
     target_username = request.GET.get('username')
 

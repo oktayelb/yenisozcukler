@@ -2,6 +2,7 @@ from rest_framework import serializers
 
 from comments.models import Comment
 from core.text import clean_text
+from votes.utils import VALUE_TO_ACTION
 
 
 class CommentSerializer(serializers.ModelSerializer):
@@ -15,11 +16,7 @@ class CommentSerializer(serializers.ModelSerializer):
 
     def get_user_vote(self, obj):
         votes = self.context.get('user_votes', {})
-        vote_value = votes.get(obj.id)
-        
-        if vote_value == 1: return 'like'
-        if vote_value == -1: return 'dislike'
-        return None
+        return VALUE_TO_ACTION.get(votes.get(obj.id))
 
 
 class CommentCreateSerializer(serializers.ModelSerializer):

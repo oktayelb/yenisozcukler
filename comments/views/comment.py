@@ -1,4 +1,5 @@
 from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from django.shortcuts import get_object_or_404
@@ -18,7 +19,7 @@ from words.models import Word
 
 @ratelimit(key='ip', rate='1000/m', method='GET')
 @api_view(['GET'])
-@permission_classes([])
+@permission_classes([AllowAny])
 def get(request, word_id):
     page = request.GET.get('page', 1)
     try:

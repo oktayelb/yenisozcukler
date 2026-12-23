@@ -1,4 +1,5 @@
 from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from django.shortcuts import get_object_or_404
@@ -18,7 +19,7 @@ from words.utils import filter_words, paginate, serialize_words, sort_words
 
 @ratelimit(key='ip', rate='1000/m', method='GET')
 @api_view(['GET'])
-@permission_classes([])
+@permission_classes([AllowAny])
 def get(request, word_slug=None):
     words = (
         Word.objects.filter(status='approved')
@@ -44,7 +45,7 @@ def get(request, word_slug=None):
 
 @ratelimit(key='ip', rate='600/m', method='GET')
 @api_view(['GET'])
-@permission_classes([])
+@permission_classes([AllowAny])
 def get_index(request):
     words = Word.objects.filter(status='approved', slug__isnull=False)
 
@@ -63,7 +64,7 @@ def get_index(request):
 
 @ratelimit(key=universal_rate_key, rate='5/m', method='POST')
 @api_view(['POST'])
-@permission_classes([])
+@permission_classes([AllowAny])
 def add(request):
     if not request.user.is_authenticated and not passed_turnstile(request):
         return Response({'success': False, 'error': 'Lütfen robot olmadığınızı doğrulayın.'}, status=400)

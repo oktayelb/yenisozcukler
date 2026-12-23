@@ -11,9 +11,8 @@ from core.http import universal_rate_key
 from logs.logger import log_activity
 from notifications.models import Notification
 from votes.models import Vote
+from votes.utils import ACTION_TO_VALUE
 from words.models import Word
-
-VOTE_VALUES = {label.lower(): value for value, label in Vote.VALUE_CHOICES}
 
 
 @ratelimit(key=universal_rate_key, rate='15/m', method='POST')
@@ -23,10 +22,10 @@ def vote(request, entity_type, entity_id):
     user = request.user
     
     action = str(request.data.get('action'))
-    if action not in VOTE_VALUES:
+    if action not in ACTION_TO_VALUE:
         return Response({'error': 'Geçersiz işlem.'}, status=400)
 
-    vote_val = VOTE_VALUES[action]
+    vote_val = ACTION_TO_VALUE[action]
 
     if entity_type == 'word':
         ModelClass = Word

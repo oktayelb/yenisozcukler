@@ -1,5 +1,3 @@
-from rest_framework.decorators import permission_classes
-
 from django.shortcuts import get_object_or_404, render
 from django.http import HttpResponse, HttpResponseNotFound
 
@@ -87,7 +85,6 @@ def get_sitemap(request):
 
 
 
-@permission_classes([])
 def show_index(request):
     if is_bot(request.META.get('HTTP_USER_AGENT')):
         words = Word.objects.filter(status='approved').select_related('user').order_by('-timestamp')[:50]
@@ -98,7 +95,6 @@ def show_index(request):
     response['Vary'] = 'User-Agent'
     return response
 
-@permission_classes([])
 def show_category(request, slug):
     if is_bot(request.META.get('HTTP_USER_AGENT')):
         category = get_object_or_404(Category, slug=slug)
@@ -110,7 +106,6 @@ def show_category(request, slug):
     response['Vary'] = 'User-Agent'
     return response
 
-@permission_classes([])
 def show_word(request, word_slug):
     if is_bot(request.META.get('HTTP_USER_AGENT')):
         word = get_object_or_404(
@@ -125,7 +120,6 @@ def show_word(request, word_slug):
     response['Vary'] = 'User-Agent'
     return response
 
-@permission_classes([])
 def show_app(request, *args, **kwargs):
     if is_bot(request.META.get('HTTP_USER_AGENT')):
         return HttpResponseNotFound()

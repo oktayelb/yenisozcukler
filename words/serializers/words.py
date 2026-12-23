@@ -5,6 +5,7 @@ from category.serializers import CategorySerializer
 from core.text import (
     turkish_lower, turkish_to_ascii, clean_text, clean_word, validate_example_text,
 )
+from votes.utils import VALUE_TO_ACTION
 from words.models import Word
 
 
@@ -32,11 +33,7 @@ class WordSerializer(serializers.ModelSerializer):
 
     def get_user_vote(self, obj):
         votes = self.context.get('user_votes', {})
-        vote_value = votes.get(obj.id)
-        
-        if vote_value == 1: return 'like'
-        if vote_value == -1: return 'dislike'
-        return None
+        return VALUE_TO_ACTION.get(votes.get(obj.id))
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
