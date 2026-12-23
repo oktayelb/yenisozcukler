@@ -5,7 +5,7 @@ import { openAuthModal } from './auth.js';
 import { openProfileModal } from './profile.js';
 import { isRouterDispatching } from './router.js';
 
-export function animateAndOpenCommentView(originalCard, wordId, wordText, wordDef, wordExample, wordEtymology, isModalMode = false) {
+export function animateAndOpenCommentView(wordId, wordText, wordDef, wordExample, wordEtymology, isModalMode = false) {
     if (state.activeCardClone) return;
 
     state.currentWordId = wordId;

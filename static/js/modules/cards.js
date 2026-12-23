@@ -24,7 +24,7 @@ export function createCardElement(item, isModalMode) {
             history.pushState(null, '', wordUrl);
         }
 
-        animateAndOpenCommentView(card, item.id, item.word, item.def || item.definition, item.example, item.etymology, isModalMode);
+        animateAndOpenCommentView(item.id, item.word, item.def || item.definition, item.example, item.etymology, isModalMode);
     });
 
     const votePill = createVoteControls('word', item);

@@ -53,53 +53,16 @@ export async function fetchWords(page) {
     }
 }
 
-export function handleTagClick(slug, name, description) {
-    state.activeCategorySlug = slug;
-    state.currentPage = 1;
-
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-
-    updateFilterBanner(true, name, description);
-    updatePageMeta(
-        `${name} - Yeni Sözcükler`,
-        description || `${name} kategorisindeki yeni Türkçe sözcükler.`
-    );
-
-    fetchWords(state.currentPage);
-}
-
 export function clearCategoryFilter() {
     state.activeCategorySlug = null;
     state.currentPage = 1;
-    updateFilterBanner(false);
+    const banner = document.getElementById('activeFilterBanner');
+    if (banner) banner.style.display = 'none';
     updatePageMeta();
     if (location.pathname !== '/') {
         history.pushState(null, '', '/');
     }
     fetchWords(state.currentPage);
-}
-
-function updateFilterBanner(show, name = '', description = '') {
-    const banner = document.getElementById('activeFilterBanner');
-    const nameDisplay = document.getElementById('filterNameDisplay');
-    const descDisplay = document.getElementById('filterDescDisplay');
-
-    if (banner) {
-        banner.style.display = show ? 'flex' : 'none';
-
-        if (show) {
-            if (nameDisplay) nameDisplay.innerText = name;
-
-            if (descDisplay) {
-                if (description) {
-                    descDisplay.innerText = description;
-                    descDisplay.style.display = 'block';
-                } else {
-                    descDisplay.style.display = 'none';
-                }
-            }
-        }
-    }
 }
 
 export function loadMoreWords() {

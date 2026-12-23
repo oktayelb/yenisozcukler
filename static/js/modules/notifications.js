@@ -99,7 +99,7 @@ function createNotifItem(n) {
         div.style.cursor = 'pointer';
         div.addEventListener('click', () => {
             closeModal('notificationsModal', true);
-            animateAndOpenCommentView(null, n.word_id, n.word_text, n.word_def || '', n.word_example || '', n.word_etymology || '', true);
+            animateAndOpenCommentView(n.word_id, n.word_text, n.word_def || '', n.word_example || '', n.word_etymology || '', true);
         });
     }
 

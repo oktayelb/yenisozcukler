@@ -123,7 +123,7 @@ async function handleWordRoute(wordSlug) {
             w.def || w.definition
         );
         animateAndOpenCommentView(
-            null, w.id, w.word,
+            w.id, w.word,
             w.def || w.definition,
             w.example || '',
             w.etymology || '',

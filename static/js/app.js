@@ -1,10 +1,10 @@
-import { state, isUserLoggedIn } from './modules/state.js';
+import { state } from './modules/state.js';
 import { updateCount } from './modules/utils.js';
 import { setupTheme } from './modules/theme.js';
 import { setupSortBar } from './modules/sort.js';
 import { setupHeaderMenu } from './modules/headerMenu.js';
 import { setupRandomWord } from './modules/randomWord.js';
-import { openModal, closeModal, closeAuthModal, showAboutInfo, closeAboutInfo, showKvkkInfo, closeKvkkInfo, showContactInfo, closeContactInfo, closeProfileModal, closeEditProfileModal, closeMyWordsModal } from './modules/modal.js';
+import { closeAuthModal, showAboutInfo, closeAboutInfo, showKvkkInfo, closeKvkkInfo, showContactInfo, closeContactInfo, closeProfileModal, closeEditProfileModal, closeMyWordsModal } from './modules/modal.js';
 import { toggleAuthMode, setupAuthTriggers, handleAuthSubmit, handleLogout, openAuthModal } from './modules/auth.js';
 import { fetchCategories } from './modules/categories.js';
 import { fetchWords, clearCategoryFilter, loadMoreWords, executeSearch, focusContributionForm } from './modules/feed.js';

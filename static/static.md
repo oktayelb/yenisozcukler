@@ -64,7 +64,7 @@ app.js
  ├── auth ───────────> state, utils, modal, profile, form, turnstile
  ├── categories ─────> state, utils
  ├── voting ─────────> state, utils, auth
- ├── cards ──────────> state, voting, comments, profile, example, feed
+ ├── cards ──────────> utils, voting, comments, profile, router
  ├── feed ───────────> state, utils, cards, form
  ├── form ───────────> state, utils, turnstile
  ├── turnstile ──────> state, utils
@@ -77,7 +77,6 @@ app.js
 
 These cycles exist but are safe because all cross-references are accessed only inside functions at runtime (never during module evaluation), and ES module imports are live bindings:
 
-- **feed <-> cards**: feed imports `createCardElement`, cards imports `handleTagClick`
 - **feed <-> cards -> profile -> feed**: profile imports `appendCards` from feed
 - **feed <-> cards -> comments -> profile -> feed**: comments imports `openProfileModal`
 
