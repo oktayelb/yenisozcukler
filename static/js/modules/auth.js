@@ -3,6 +3,7 @@ import { apiRequest } from './utils.js';
 import { openModal, closeModal } from './modal.js';
 import { openProfileModal } from './profile.js';
 import { submitWord } from './form.js';
+import { getTurnstileToken, resetTurnstile, startTurnstileCheck, waitForTurnstileCheck } from './turnstile.js';
 
 const RESERVED_USERNAMES = [
     'admin', 'administrator', 'moderator', 'mod', 'sistem', 'system', 
@@ -12,6 +13,12 @@ const RESERVED_USERNAMES = [
 export function openAuthModal() {
     toggleAuthMode('login');
     openModal('authModal');
+    startAuthTurnstileCheck();
+}
+
+function startAuthTurnstileCheck() {
+    const isAuthModalOpen = document.getElementById('authModal')?.classList.contains('show');
+    if (isAuthModalOpen) startTurnstileCheck('authForm');
 }
 
 export function toggleAuthMode(mode) {
@@ -44,6 +51,8 @@ export function toggleAuthMode(mode) {
 }
 
 export function setupAuthTriggers() {
+    document.addEventListener('turnstileSolved', startAuthTurnstileCheck);
+
     ['inputWord', 'inputDef', 'inputExample', 'inputEtymology'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
@@ -85,7 +94,7 @@ export function handleAuthSubmit() {
     const u = document.getElementById('authUsername').value.trim();
     const p = document.getElementById('authPassword').value.trim();
     const pConfirm = document.getElementById('authPasswordConfirm').value.trim();
-    const t = document.querySelector('#authForm [name="cf-turnstile-response"]')?.value;
+    const t = getTurnstileToken('authForm');
     const err = document.getElementById('authErrorMsg');
     const btn = document.getElementById('authSubmitBtn');
 
@@ -131,18 +140,19 @@ export function handleAuthSubmit() {
 
     const endpoint = state.currentAuthMode === 'login' ? '/api/login' : '/api/register';
 
-    apiRequest(endpoint, 'POST', {
+    waitForTurnstileCheck()
+    .then(() => apiRequest(endpoint, 'POST', {
         username: u,
         password: p,
         cf_turnstile_response: t
-    })
+    }))
     .then(data => {
         closeModal('authModal', true);
         window.location.reload();
     })
     .catch(e => {
         if (err) { err.innerText = e.message; err.style.display = 'block'; }
-        if (window.turnstile) window.turnstile.reset(document.getElementById('authFormTurnstile'));
+        resetTurnstile('authFormTurnstile');
     })
     .finally(() => {
         btn.disabled = false;

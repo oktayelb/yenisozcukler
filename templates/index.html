@@ -125,12 +125,7 @@
 
                         {% if not request.user.is_authenticated %}
                         <div class="span-full">
-                            <script>
-                                function wordTurnstileSolved() {
-                                    document.dispatchEvent(new Event('wordTurnstileSolved'));
-                                }
-                            </script>
-                            <div class="cf-turnstile" id="wordFormTurnstile" data-sitekey="0x4AAAAAACKXoAcWo8k1VLPm" data-theme="auto" data-callback="wordTurnstileSolved"></div>
+                            <div class="cf-turnstile" id="wordFormTurnstile" data-sitekey="0x4AAAAAACKXoAcWo8k1VLPm" data-theme="auto" data-callback="turnstileSolved"></div>
                         </div>
                         {% endif %}
 

@@ -1,5 +1,6 @@
 import { state, isUserLoggedIn } from './state.js';
 import { apiRequest, showCustomAlert, updateCount } from './utils.js';
+import { getTurnstileToken, resetTurnstile, startTurnstileCheck, waitForTurnstileCheck } from './turnstile.js';
 
 const CONTRIBUTION_DRAFT_KEY = 'contributionFormDraft';
 const CONTRIBUTION_DRAFT_FIELDS = {
@@ -96,29 +97,13 @@ export function restoreContributionDraft({ restoreFields = true, expand = true }
     return true;
 }
 
-let checkedTurnstileToken = null;
-let pendingTurnstileCheck = Promise.resolve();
-
-function getWordTurnstileToken() {
-    return document.querySelector('#contributionForm [name="cf-turnstile-response"]')?.value;
-}
-
 function startWordTurnstileCheck() {
-    if (isUserLoggedIn) return;
-
-    const card = document.getElementById('contributionCard');
-    const isFormOpen = card && card.classList.contains('expanded');
-    const token = getWordTurnstileToken();
-    if (!isFormOpen || !token || token === checkedTurnstileToken) return;
-
-    checkedTurnstileToken = token;
-    pendingTurnstileCheck = apiRequest('/api/turnstile-check', 'POST', {
-        cf_turnstile_response: token
-    }).catch(() => {});
+    const isFormOpen = document.getElementById('contributionCard')?.classList.contains('expanded');
+    if (isFormOpen) startTurnstileCheck('contributionForm');
 }
 
 export function initWordTurnstileCheck() {
-    document.addEventListener('wordTurnstileSolved', startWordTurnstileCheck);
+    document.addEventListener('turnstileSolved', startWordTurnstileCheck);
     startWordTurnstileCheck();
 }
 
@@ -166,11 +151,6 @@ export function initTopAppBar() {
     onScroll();
 }
 
-function resetWordFormTurnstile() {
-    const widget = document.getElementById('wordFormTurnstile');
-    if (widget && window.turnstile) window.turnstile.reset(widget);
-}
-
 export function handleWordSubmit(e) { e.preventDefault(); submitWord(); }
 
 export async function submitWord() {
@@ -180,7 +160,7 @@ export async function submitWord() {
     const et = document.getElementById('inputEtymology').value.trim();
 
     const btn = document.querySelector(".form-card button[type='submit']");
-    const turnstileToken = getWordTurnstileToken();
+    const turnstileToken = getTurnstileToken('contributionForm');
 
     if (!w || !d || !ex || !et) return showCustomAlert("Lütfen tüm alanları doldurun.", "error");
 
@@ -192,7 +172,7 @@ export async function submitWord() {
 
     btn.disabled = true; btn.innerText = "Kaydediliyor...";
     try {
-        await pendingTurnstileCheck;
+        await waitForTurnstileCheck();
         await apiRequest('/api/word', 'POST', {
             word: w,
             definition: d,
@@ -215,10 +195,10 @@ export async function submitWord() {
         clearContributionDraft();
 
         showCustomAlert("Sözcük gönderildi (Onay bekleniyor)!");
-        resetWordFormTurnstile();
+        resetTurnstile('wordFormTurnstile');
     } catch (e) {
         showCustomAlert(e.message, "error");
-        resetWordFormTurnstile();
+        resetTurnstile('wordFormTurnstile');
     }
     finally {
         btn.disabled = false;

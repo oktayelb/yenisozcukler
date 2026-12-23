@@ -39,6 +39,7 @@ All stylesheets are imported through `style.css` in cascade order.
 | **sort.js** | Sets up sort bar click handlers, tracks active sort in `state.currentSort`, and triggers a feed refetch on change. |
 | **modal.js** | Generic `openModal(id)` / `closeModal(id)` that add/remove `.show` class. Also exports shorthand close helpers for each specific modal (auth, about, profile, edit-profile, my-words). |
 | **auth.js** | Login/register/logout flow: form validation, Turnstile CAPTCHA check, API calls to `/api/login`, `/api/register`, `/api/logout`. Also sets up the author trigger (click username -> open profile or auth modal). |
+| **turnstile.js** | Early Turnstile check shared by the login and contribution forms: sends the token to `/api/turnstile-check` when a form opens. |
 | **categories.js** | Fetches categories from `/api/categories`, renders selectable pills in the contribution form, and manages the `selectedFormCategories` set in state. |
 | **voting.js** | Creates vote button UI (thumbs up/down + score) for word and comment cards. Implements optimistic UI updates with 500ms debounce before sending the actual API request. Rolls back on failure. |
 | **cards.js** | Builds a complete word card DOM element: title, etymology, definition, example, category tags, author badge, comment count hint, and floating vote controls. Binds click handlers that open comment view, profile, or tag filter. |
@@ -60,12 +61,13 @@ app.js
  ├── theme ──────────> state
  ├── sort ───────────> state, feed
  ├── modal ──────────> state
- ├── auth ───────────> state, utils, modal, profile, form
+ ├── auth ───────────> state, utils, modal, profile, form, turnstile
  ├── categories ─────> state, utils
  ├── voting ─────────> state, utils, auth
  ├── cards ──────────> state, voting, comments, profile, example, feed
  ├── feed ───────────> state, utils, cards, form
- ├── form ───────────> state, utils
+ ├── form ───────────> state, utils, turnstile
+ ├── turnstile ──────> state, utils
  ├── example ────────> state, utils, modal
  ├── comments ───────> state, utils, voting, auth, profile
  └── profile ────────> state, utils, modal, feed

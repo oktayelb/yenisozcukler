@@ -64,7 +64,7 @@ function setupAllEventListeners() {
     document.getElementById('authSubmitBtn')?.addEventListener('click', handleAuthSubmit);
 
     document.querySelectorAll('.auth-login-trigger').forEach(btn => {
-        btn.addEventListener('click', () => openModal('authModal'));
+        btn.addEventListener('click', openAuthModal);
     });
     document.querySelectorAll('.auth-profile-trigger').forEach(btn => {
         btn.addEventListener('click', () => openProfileModal(state.currentUserUsername));
