@@ -20,6 +20,46 @@ def turkish_lower(text):
     return text.replace('I', 'ı').replace('İ', 'i').lower() if text else ''
 
 
+TURKISH_ALPHABET = 'abcçdefgğhıijklmnoöprsştuüvyz'
+_CIRCUMFLEX_FOLD = str.maketrans({'â': 'a', 'î': 'i', 'û': 'u'})
+_SORT_IGNORED_CHARS = " -'()."
+
+
+def turkish_upper(char):
+    if char == 'i':
+        return 'İ'
+    if char == 'ı':
+        return 'I'
+    return char.upper()
+
+
+def _letters_for_sorting(text):
+    folded = turkish_lower(text).translate(_CIRCUMFLEX_FOLD)
+    letters = []
+    for char in folded:
+        if char not in _SORT_IGNORED_CHARS:
+            letters.append(char)
+    return letters
+
+
+def turkish_sort_key(text):
+    key = []
+    for char in _letters_for_sorting(text):
+        position = TURKISH_ALPHABET.find(char)
+        if position == -1:
+            key.append(len(TURKISH_ALPHABET) + ord(char))
+        else:
+            key.append(position)
+    return key
+
+
+def turkish_index_letter(text):
+    letters = _letters_for_sorting(text)
+    if letters and letters[0] in TURKISH_ALPHABET:
+        return turkish_upper(letters[0])
+    return '#'
+
+
 def clean_text(value, label, max_length):
     """Boşluk toparlar, tipografik karakterleri sadeleştirir, görünmezleri eler."""
     value = ' '.join(unicodedata.normalize('NFKC', value or '').translate(_FOLD).split())

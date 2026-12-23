@@ -4,6 +4,8 @@ from django.core.cache import cache
 
 from core.text import turkish_to_ascii
 
+WORD_INDEX_CACHE_KEY = 'word_index'
+
 
 def generate_unique_slug(word_text, exclude_id=None):
     base = turkish_to_ascii(word_text)
@@ -91,6 +93,7 @@ class Word(models.Model):
         # Also clear the global approved words count so the feed stays accurate
         cache.delete('total_approved_words_count_all')
         cache.delete('approved_word_slugs')
+        cache.delete(WORD_INDEX_CACHE_KEY)
 
     def delete(self, *args, **kwargs):
         # Cache Invalidation: Clear cache when a word is deleted (e.g. by an admin)
@@ -98,6 +101,7 @@ class Word(models.Model):
             cache.delete(f'word_slug_{self.slug}')
         cache.delete('total_approved_words_count_all')
         cache.delete('approved_word_slugs')
+        cache.delete(WORD_INDEX_CACHE_KEY)
         
         super().delete(*args, **kwargs)
 

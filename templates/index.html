@@ -156,26 +156,48 @@
                 </div>
             </div>
 
-            <div class="sort-bar collapsed" id="sortBar">
-                <button type="button" class="sort-toggle-btn">
-                    Sırala: <span class="sort-current-label">En Yeni</span>
-                    <span class="sort-toggle-icon" style="margin-left: 5px;">▼</span>
-                </button>
-                <div class="sort-options">
-                    <span class="sort-label">Sırala:</span>
-                    <button class="sort-btn active" data-sort="date_desc">En Yeni</button>
-                    <button class="sort-btn" data-sort="date_asc">En eski</button>
-                    <button class="sort-btn" data-sort="score_desc">En çok beğenilen</button>
-                    <button class="sort-btn" data-sort="score_asc">En az beğenilen</button>
+            <div class="dictionary-layout show-feed" id="dictionaryLayout">
+                <div class="pane-tabs" id="paneTabs" role="tablist" aria-label="Görünüm">
+                    <button type="button" class="pane-tab active" data-pane="feed" role="tab" aria-selected="true">Akış</button>
+                    <button type="button" class="pane-tab" data-pane="index" role="tab" aria-selected="false">
+                        Tüm Sözcükler <span class="pane-tab-count" id="wordIndexTabCount"></span>
+                    </button>
                 </div>
-            </div>
 
-            <div class="feed-container" id="feedList">
-                <div class="spinner"></div>
-            </div>
+                <aside class="word-index-pane" id="wordIndexPane" aria-label="Tüm sözcükler">
+                    <div class="word-index-header">
+                        <span class="word-index-title">Tüm Sözcükler</span>
+                        <span class="word-index-count" id="wordIndexCount"></span>
+                    </div>
+                    <nav class="word-index-letters" id="wordIndexLetters" aria-label="Harfe atla"></nav>
+                    <div class="word-index-list" id="wordIndexList">
+                        <div class="spinner"></div>
+                    </div>
+                </aside>
 
-            <div class="load-more-container" id="loadMoreContainer" style="display:none;">
-                <button class="load-more-btn" id="loadMoreBtn">Daha Fazla Göster</button>
+                <div class="feed-pane">
+                    <div class="sort-bar collapsed" id="sortBar">
+                        <button type="button" class="sort-toggle-btn">
+                            Sırala: <span class="sort-current-label">En Yeni</span>
+                            <span class="sort-toggle-icon" style="margin-left: 5px;">▼</span>
+                        </button>
+                        <div class="sort-options">
+                            <span class="sort-label">Sırala:</span>
+                            <button class="sort-btn active" data-sort="date_desc">En Yeni</button>
+                            <button class="sort-btn" data-sort="date_asc">En eski</button>
+                            <button class="sort-btn" data-sort="score_desc">En çok beğenilen</button>
+                            <button class="sort-btn" data-sort="score_asc">En az beğenilen</button>
+                        </div>
+                    </div>
+
+                    <div class="feed-container" id="feedList">
+                        <div class="spinner"></div>
+                    </div>
+
+                    <div class="load-more-container" id="loadMoreContainer" style="display:none;">
+                        <button class="load-more-btn" id="loadMoreBtn">Daha Fazla Göster</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

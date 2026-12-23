@@ -4,9 +4,11 @@ import json
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from core.text import turkish_index_letter, turkish_sort_key
 from words.models import Category, Comment, Word
 from words.serializers import CommentCreateSerializer, WordCreateSerializer
 
@@ -430,3 +432,53 @@ class GetMyWordsTests(TestCase):
         resp = self.client.get(reverse('get_my_words'), {'username': 'myuser'})
         self.assertEqual(resp.status_code, 200)
         self.assertEqual(resp.json()['total_count'], 1)
+
+
+class TurkishSortingTests(TestCase):
+
+    def test_sort_follows_turkish_alphabet(self):
+        words = ['zeytin', 'çiçek', 'ılık', 'ince', 'cam', 'öğle', 'ok', 'şeker', 'sabah', 'ünlü', 'uzak']
+        words.sort(key=turkish_sort_key)
+        self.assertEqual(words, ['cam', 'çiçek', 'ılık', 'ince', 'ok', 'öğle', 'sabah', 'şeker', 'uzak', 'ünlü', 'zeytin'])
+
+    def test_sort_ignores_hyphen_and_case(self):
+        words = ['ikizlemek', 'İkizle-', 'Ilgın']
+        words.sort(key=turkish_sort_key)
+        self.assertEqual(words, ['Ilgın', 'İkizle-', 'ikizlemek'])
+
+    def test_index_letter_uses_turkish_uppercase(self):
+        self.assertEqual(turkish_index_letter('ince'), 'İ')
+        self.assertEqual(turkish_index_letter('ılık'), 'I')
+        self.assertEqual(turkish_index_letter('âdet'), 'A')
+        self.assertEqual(turkish_index_letter('-ce'), 'C')
+        self.assertEqual(turkish_index_letter('xenon'), '#')
+
+
+@override_settings(RATELIMIT_ENABLE=False)
+class WordIndexTests(TestCase):
+
+    def setUp(self):
+        cache.clear()
+        self.user = User.objects.create_user(username='indexuser', password='pass123')
+        _make_approved_word(user=self.user, word='çığıran', definition='ses')
+        _make_approved_word(user=self.user, word='bilişke', definition='bilgi')
+        _make_approved_word(user=self.user, word='cümbüş', definition='eğlence')
+        _make_pending_word(user=self.user)
+
+    def test_lists_approved_words_in_turkish_order(self):
+        resp = self.client.get(reverse('get_word_index'))
+        self.assertEqual(resp.status_code, 200)
+        words = [entry['word'] for entry in resp.json()['words']]
+        self.assertEqual(words, ['bilişke', 'cümbüş', 'çığıran'])
+
+    def test_entries_carry_slug_definition_and_letter(self):
+        entry = self.client.get(reverse('get_word_index')).json()['words'][2]
+        self.assertEqual(entry['letter'], 'Ç')
+        self.assertEqual(entry['definition'], 'ses')
+        self.assertTrue(entry['slug'])
+
+    def test_newly_approved_word_appears_without_waiting_for_cache(self):
+        self.client.get(reverse('get_word_index'))
+        _make_approved_word(user=self.user, word='armağan', definition='hediye')
+        words = [entry['word'] for entry in self.client.get(reverse('get_word_index')).json()['words']]
+        self.assertEqual(words[0], 'armağan')

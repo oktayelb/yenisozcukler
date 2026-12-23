@@ -9,6 +9,7 @@ urlpatterns = [
     path('api/categories', views.get_categories, name='get_categories'),
     path('api/my-words', views.get_my_words, name='get_my_words'),
     path('api/random-word', views.get_random_word, name='get_random_word'),
+    path('api/word-index', views.get_word_index, name='get_word_index'),
 
     # POST / PATCH
     path('api/word', views.add_word, name='add_word'),
