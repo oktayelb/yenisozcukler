@@ -146,31 +146,7 @@ function handleCategoryRoute(slug) {
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    const cat = state.allCategories.find(c => c.slug === slug);
-    const name = cat ? cat.name : slug;
-    const description = cat ? cat.description : '';
-
-    const banner = document.getElementById('activeFilterBanner');
-    const nameDisplay = document.getElementById('filterNameDisplay');
-    const descDisplay = document.getElementById('filterDescDisplay');
-    if (banner) {
-        banner.style.display = 'flex';
-        if (nameDisplay) nameDisplay.innerText = name;
-        if (descDisplay) {
-            if (description) {
-                descDisplay.innerText = description;
-                descDisplay.style.display = 'block';
-            } else {
-                descDisplay.style.display = 'none';
-            }
-        }
-    }
-
-    updatePageMeta(
-        `${name} - Yeni Sözcükler`,
-        description || `${name} kategorisindeki yeni Türkçe sözcükler.`
-    );
-
+    applyCategoryUI(slug);
     fetchWords(state.currentPage);
 }
 
