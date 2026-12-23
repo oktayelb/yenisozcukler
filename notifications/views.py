@@ -19,7 +19,7 @@ def get(request):
     page_number = request.GET.get('page', 1)
     limit = min(int(request.GET.get('limit', 20)), 50)
 
-    qs = Notification.objects.filter(recipient=request.user, is_active=True).select_related(
+    qs = Notification.objects.filter(recipient=request.user).select_related(
         'actor', 'word', 'comment'
     )
     paginator = Paginator(qs, limit)
@@ -40,7 +40,7 @@ def get(request):
 @ratelimit(key=universal_rate_key, rate='120/m', method='GET')
 @api_view(['GET'])
 def count_unread(request):
-    count = Notification.objects.filter(recipient=request.user, is_read=False, is_active=True).count()
+    count = Notification.objects.filter(recipient=request.user, is_read=False).count()
     return Response({'success': True, 'unread_count': count})
 
 
@@ -48,7 +48,7 @@ def count_unread(request):
 @api_view(['POST'])
 def mark_read(request):
     ids = request.data.get('ids')
-    qs = Notification.objects.filter(recipient=request.user, is_read=False, is_active=True)
+    qs = Notification.objects.filter(recipient=request.user, is_read=False)
     
     if ids is not None:
         if not isinstance(ids, list) or not all(isinstance(i, int) for i in ids):

@@ -13,6 +13,8 @@ from notifications.models import Notification
 from votes.models import Vote
 from words.models import Word
 
+VOTE_VALUES = {label.lower(): value for value, label in Vote.VALUE_CHOICES}
+
 
 @ratelimit(key=universal_rate_key, rate='15/m', method='POST')
 @api_view(['POST'])
@@ -20,11 +22,11 @@ from words.models import Word
 def vote(request, entity_type, entity_id):
     user = request.user
     
-    action = request.data.get('action') 
-    if action not in ['like', 'dislike']:
+    action = str(request.data.get('action'))
+    if action not in VOTE_VALUES:
         return Response({'error': 'Geçersiz işlem.'}, status=400)
 
-    vote_val = 1 if action == 'like' else -1
+    vote_val = VOTE_VALUES[action]
 
     if entity_type == 'word':
         ModelClass = Word
@@ -63,35 +65,23 @@ def vote(request, entity_type, entity_id):
     obj.save(update_fields=['score'])
     obj.refresh_from_db()
 
-    owner = obj.user if hasattr(obj, 'user') else None
+    owner = obj.user
     if owner and owner != user:
-        prefix = 'word' if entity_type == 'word' else 'comment'
-        like_type = f'{prefix}_like'
-        dislike_type = f'{prefix}_dislike'
-        current_type = like_type if vote_val == 1 else dislike_type
-        opposite_type = dislike_type if vote_val == 1 else like_type
+        Notification.objects.filter(
+            recipient=owner,
+            actor=user,
+            notification_type__in=[f'{entity_type}_like', f'{entity_type}_dislike'],
+            **target
+        ).delete()
 
-        if response_action == 'none':
-            Notification.objects.filter(
-                recipient=owner, actor=user, notification_type=current_type, **target
-            ).update(is_active=False)
-        else:
-            Notification.objects.filter(
-                recipient=owner, actor=user, notification_type=opposite_type, **target
-            ).update(is_active=False)
-            
-            defaults = {'comment': None} if entity_type == 'word' else {'word': obj.word}
-            defaults['is_active'] = True
-            
-            notif, created = Notification.objects.get_or_create(
-                recipient=owner, actor=user, notification_type=current_type, 
-                **target, defaults=defaults
+        if response_action != 'none':
+            Notification.objects.create(
+                recipient=owner,
+                actor=user,
+                notification_type=f'{entity_type}_{action}',
+                word=obj if entity_type == 'word' else obj.word,
+                comment=obj if entity_type == 'comment' else None,
             )
-            
-            if not created and not notif.is_active:
-                notif.is_active = True
-                notif.is_read = False
-                notif.save(update_fields=['is_active', 'is_read'])
 
     log_activity(
         request,

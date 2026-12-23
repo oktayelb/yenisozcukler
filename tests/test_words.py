@@ -12,6 +12,7 @@ from category.models import Category
 from comments.models import Comment
 from comments.serializers import CommentCreateSerializer
 from core.text import turkish_index_letter, turkish_sort_key
+from notifications.models import Notification
 from votes.models import Vote
 from words.models import Word
 from words.serializers import WordCreateSerializer
@@ -232,6 +233,23 @@ class VoteTests(TestCase):
         self._vote('like')
         self.word.refresh_from_db()
         self.assertEqual(self.word.score, 0)
+
+    def test_owner_has_one_notification_for_the_current_vote(self):
+        voter = User.objects.create_user(username='other', password='pass123')
+        self.client.force_login(voter)
+
+        self._vote('like')
+        self._vote('dislike')
+        notification = Notification.objects.get(recipient=self.user, actor=voter)
+        self.assertEqual(notification.notification_type, 'word_dislike')
+
+        self._vote('dislike')
+        self.assertFalse(Notification.objects.filter(recipient=self.user).exists())
+
+    def test_invalid_action_is_rejected(self):
+        self.client.force_login(self.user)
+        for action in ['explode', None, ['like']]:
+            self.assertEqual(self._vote(action).status_code, 400)
 
     def test_cannot_vote_pending_word(self):
         self.client.force_login(self.user)
