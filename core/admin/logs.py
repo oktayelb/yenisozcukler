@@ -26,7 +26,7 @@ ACTION_COLORS = {
     'ban_pass': '#558b2f',
     'ban_pass_failed': '#c62828',
     'word_add': '#6a1b9a',
-    'word_turnstile': '#8e24aa',
+    'turnstile_check': '#8e24aa',
     'comment_add': '#00838f',
     'vote': '#ef6c00',
     'example_add': '#00695c',

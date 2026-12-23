@@ -3,7 +3,8 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from django_ratelimit.decorators import ratelimit
 
-from core.http import get_client_ip, verify_turnstile
+from core.http import get_client_ip
+from core.turnstile import verify_turnstile
 
 from . import ban_pass
 from .logger import log_activity

@@ -112,7 +112,7 @@ function startWordTurnstileCheck() {
     if (!isFormOpen || !token || token === checkedTurnstileToken) return;
 
     checkedTurnstileToken = token;
-    pendingTurnstileCheck = apiRequest('/api/word/turnstile-check', 'POST', {
+    pendingTurnstileCheck = apiRequest('/api/turnstile-check', 'POST', {
         cf_turnstile_response: token
     }).catch(() => {});
 }

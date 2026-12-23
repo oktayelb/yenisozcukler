@@ -329,7 +329,7 @@ class ActivityLogAttributionTests(TransactionTestCase):
     def test_login_row_is_attributed_to_the_user(self):
         user = User.objects.create_user(username='girisci', password=self.PASSWORD)
 
-        with mock.patch('accounts.views.verify_turnstile', return_value=True):
+        with mock.patch('accounts.views.passed_turnstile', return_value=True):
             response = self.client.post(
                 '/api/login',
                 data={'username': 'girisci', 'password': self.PASSWORD},
@@ -343,7 +343,7 @@ class ActivityLogAttributionTests(TransactionTestCase):
         self.assertEqual(row.username, 'girisci')
 
     def test_register_row_is_attributed_to_the_new_user(self):
-        with mock.patch('accounts.views.verify_turnstile', return_value=True):
+        with mock.patch('accounts.views.passed_turnstile', return_value=True):
             response = self.client.post(
                 '/api/register',
                 data={'username': 'yenikullanici', 'password': self.PASSWORD},
@@ -647,7 +647,7 @@ class ActivityLogStaffTests(TransactionTestCase):
 
     def test_staff_login_and_logout_are_not_logged(self):
         User.objects.create_user(username='personel', password=self.PASSWORD, is_staff=True)
-        with mock.patch('accounts.views.verify_turnstile', return_value=True):
+        with mock.patch('accounts.views.passed_turnstile', return_value=True):
             response = self.client.post(
                 '/api/login',
                 data={'username': 'personel', 'password': self.PASSWORD},
@@ -659,7 +659,7 @@ class ActivityLogStaffTests(TransactionTestCase):
 
     def test_failed_login_to_a_staff_account_is_logged(self):
         User.objects.create_user(username='personel', password=self.PASSWORD, is_staff=True)
-        with mock.patch('accounts.views.verify_turnstile', return_value=True):
+        with mock.patch('accounts.views.passed_turnstile', return_value=True):
             self.client.post(
                 '/api/login',
                 data={'username': 'personel', 'password': 'yanlis'},
@@ -820,7 +820,7 @@ class BannedIPTests(TransactionTestCase):
         self.assertIsNone(BannedIP.objects.get(ip='5.6.7.8').expires_at)
 
     def _pass_challenge(self, ip, next_url='/sozcuk/deneme/', verifier=_turnstile_ok):
-        with mock.patch('core.http.http_requests.post', side_effect=verifier):
+        with mock.patch('core.turnstile.http_requests.post', side_effect=verifier):
             return self.client.post(
                 '/api/ban-pass',
                 {'cf-turnstile-response': 'token', 'next': next_url},

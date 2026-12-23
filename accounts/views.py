@@ -15,7 +15,8 @@ from django.db import transaction, IntegrityError
 from comments.models import Comment
 from words.models import Word
 from core.text import turkish_lower
-from core.http import verify_turnstile, universal_rate_key, login_username_key
+from core.http import universal_rate_key, login_username_key
+from core.turnstile import passed_turnstile
 from logs.logger import log_activity
 from .serializers import AuthSerializer, ChangeUsernameSerializer
 
@@ -26,8 +27,7 @@ logger = logging.getLogger(__name__)
 @api_view(['POST'])
 @permission_classes([])
 def login(request):
-    captcha_token = request.data.get('token')
-    if not verify_turnstile(captcha_token):
+    if not passed_turnstile(request):
         log_activity(request, 'login_failed', detail='CAPTCHA doğrulanamadı')
         return Response({'success': False, 'error': 'Lütfen robot olmadığınızı doğrulayın.'}, status=400)
 
@@ -60,8 +60,7 @@ def login(request):
 @api_view(['POST'])
 @permission_classes([])
 def register(request):
-    captcha_token = request.data.get('token')
-    if not verify_turnstile(captcha_token):
+    if not passed_turnstile(request):
         log_activity(request, 'register_failed', detail='CAPTCHA doğrulanamadı')
         return Response({'success': False, 'error': 'Lütfen robot olmadığınızı doğrulayın.'}, status=400)
 

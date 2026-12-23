@@ -14,34 +14,34 @@ from .helpers import _make_approved_word, _turnstile_fail, _turnstile_ok
 
 class AuthSerializerTests(TestCase):
     def test_valid_data(self):
-        s = AuthSerializer(data={'username': 'alice', 'password': 'pass123', 'token': 'tok'})
+        s = AuthSerializer(data={'username': 'alice', 'password': 'pass123', 'cf_turnstile_response': 'tok'})
         self.assertTrue(s.is_valid(), s.errors)
 
     def test_password_too_short(self):
-        s = AuthSerializer(data={'username': 'alice', 'password': '123', 'token': 'tok'})
+        s = AuthSerializer(data={'username': 'alice', 'password': '123', 'cf_turnstile_response': 'tok'})
         self.assertFalse(s.is_valid())
         self.assertIn('password', s.errors)
 
     def test_password_too_long(self):
-        s = AuthSerializer(data={'username': 'alice', 'password': 'a' * 61, 'token': 'tok'})
+        s = AuthSerializer(data={'username': 'alice', 'password': 'a' * 61, 'cf_turnstile_response': 'tok'})
         self.assertFalse(s.is_valid())
         self.assertIn('password', s.errors)
 
     def test_password_exactly_60_chars(self):
-        s = AuthSerializer(data={'username': 'alice', 'password': 'a' * 60, 'token': 'tok'})
+        s = AuthSerializer(data={'username': 'alice', 'password': 'a' * 60, 'cf_turnstile_response': 'tok'})
         self.assertTrue(s.is_valid(), s.errors)
 
     def test_username_too_long(self):
-        s = AuthSerializer(data={'username': 'a' * 31, 'password': 'pass123', 'token': 'tok'})
+        s = AuthSerializer(data={'username': 'a' * 31, 'password': 'pass123', 'cf_turnstile_response': 'tok'})
         self.assertFalse(s.is_valid())
         self.assertIn('username', s.errors)
 
     def test_username_anonim_blocked(self):
-        s = AuthSerializer(data={'username': 'anonim', 'password': 'pass123', 'token': 'tok'})
+        s = AuthSerializer(data={'username': 'anonim', 'password': 'pass123', 'cf_turnstile_response': 'tok'})
         self.assertFalse(s.is_valid())
 
     def test_username_invalid_chars(self):
-        s = AuthSerializer(data={'username': 'ali ce!', 'password': 'pass123', 'token': 'tok'})
+        s = AuthSerializer(data={'username': 'ali ce!', 'password': 'pass123', 'cf_turnstile_response': 'tok'})
         self.assertFalse(s.is_valid())
         self.assertIn('username', s.errors)
 
@@ -49,41 +49,41 @@ class AuthSerializerTests(TestCase):
 @override_settings(RATELIMIT_ENABLE=False)
 class RegisterViewTests(TestCase):
 
-    @patch('core.http.http_requests.post', side_effect=_turnstile_ok)
+    @patch('core.turnstile.http_requests.post', side_effect=_turnstile_ok)
     def test_register_creates_user_and_logs_in(self, _mock):
         resp = self.client.post(
             reverse('register'),
-            data=json.dumps({'username': 'newuser', 'password': 'Gecerli-Parola-42', 'token': 'tok'}),
+            data=json.dumps({'username': 'newuser', 'password': 'Gecerli-Parola-42', 'cf_turnstile_response': 'tok'}),
             content_type='application/json',
         )
         self.assertEqual(resp.status_code, 201)
         self.assertTrue(User.objects.filter(username='newuser').exists())
 
-    @patch('core.http.http_requests.post', side_effect=_turnstile_ok)
+    @patch('core.turnstile.http_requests.post', side_effect=_turnstile_ok)
     def test_register_duplicate_username(self, _mock):
         User.objects.create_user(username='existing', password='pass123')
         resp = self.client.post(
             reverse('register'),
-            data=json.dumps({'username': 'existing', 'password': 'pass123', 'token': 'tok'}),
+            data=json.dumps({'username': 'existing', 'password': 'pass123', 'cf_turnstile_response': 'tok'}),
             content_type='application/json',
         )
         self.assertEqual(resp.status_code, 400)
 
-    @patch('core.http.http_requests.post', side_effect=_turnstile_ok)
+    @patch('core.turnstile.http_requests.post', side_effect=_turnstile_ok)
     def test_register_duplicate_username_case_insensitive(self, _mock):
         User.objects.create_user(username='Alice', password='pass123')
         resp = self.client.post(
             reverse('register'),
-            data=json.dumps({'username': 'alice', 'password': 'pass123', 'token': 'tok'}),
+            data=json.dumps({'username': 'alice', 'password': 'pass123', 'cf_turnstile_response': 'tok'}),
             content_type='application/json',
         )
         self.assertEqual(resp.status_code, 400)
 
-    @patch('core.http.http_requests.post', side_effect=_turnstile_fail)
+    @patch('core.turnstile.http_requests.post', side_effect=_turnstile_fail)
     def test_register_captcha_failure(self, _mock):
         resp = self.client.post(
             reverse('register'),
-            data=json.dumps({'username': 'user2', 'password': 'pass123', 'token': 'bad'}),
+            data=json.dumps({'username': 'user2', 'password': 'pass123', 'cf_turnstile_response': 'bad'}),
             content_type='application/json',
         )
         self.assertEqual(resp.status_code, 400)
@@ -95,24 +95,24 @@ class LoginViewTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='loginuser', password='correct123')
 
-    @patch('core.http.http_requests.post', side_effect=_turnstile_ok)
+    @patch('core.turnstile.http_requests.post', side_effect=_turnstile_ok)
     def test_login_success(self, _mock):
         resp = self.client.post(
             reverse('login'),
-            data=json.dumps({'username': 'loginuser', 'password': 'correct123', 'token': 'tok'}),
+            data=json.dumps({'username': 'loginuser', 'password': 'correct123', 'cf_turnstile_response': 'tok'}),
             content_type='application/json',
         )
         self.assertEqual(resp.status_code, 200)
         self.assertTrue(resp.json()['success'])
 
-    @patch('core.http.http_requests.post', side_effect=_turnstile_ok)
+    @patch('core.turnstile.http_requests.post', side_effect=_turnstile_ok)
     def test_login_upgrades_old_pbkdf2_password_to_argon2(self, _mock):
         self.user.password = make_password('correct123', hasher='pbkdf2_sha256')
         self.user.save()
 
         resp = self.client.post(
             reverse('login'),
-            data=json.dumps({'username': 'loginuser', 'password': 'correct123', 'token': 'tok'}),
+            data=json.dumps({'username': 'loginuser', 'password': 'correct123', 'cf_turnstile_response': 'tok'}),
             content_type='application/json',
         )
 
@@ -121,21 +121,21 @@ class LoginViewTests(TestCase):
         self.assertTrue(self.user.password.startswith('argon2$argon2id$v=19$m=19456,t=2,p=1$'))
         self.assertTrue(self.user.check_password('correct123'))
 
-    @patch('core.http.http_requests.post', side_effect=_turnstile_ok)
+    @patch('core.turnstile.http_requests.post', side_effect=_turnstile_ok)
     def test_login_wrong_password(self, _mock):
         resp = self.client.post(
             reverse('login'),
-            data=json.dumps({'username': 'loginuser', 'password': 'wrong123', 'token': 'tok'}),
+            data=json.dumps({'username': 'loginuser', 'password': 'wrong123', 'cf_turnstile_response': 'tok'}),
             content_type='application/json',
         )
         self.assertEqual(resp.status_code, 400)
         self.assertFalse(resp.json()['success'])
 
-    @patch('core.http.http_requests.post', side_effect=_turnstile_ok)
+    @patch('core.turnstile.http_requests.post', side_effect=_turnstile_ok)
     def test_login_nonexistent_user(self, _mock):
         resp = self.client.post(
             reverse('login'),
-            data=json.dumps({'username': 'nobody', 'password': 'pass123', 'token': 'tok'}),
+            data=json.dumps({'username': 'nobody', 'password': 'pass123', 'cf_turnstile_response': 'tok'}),
             content_type='application/json',
         )
         self.assertEqual(resp.status_code, 400)

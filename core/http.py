@@ -2,32 +2,9 @@ import ipaddress
 import json
 import logging
 
-import requests as http_requests
-from decouple import config
-from django.conf import settings
 from django.http import JsonResponse
 
 logger = logging.getLogger(__name__)
-
-
-def verify_turnstile(token):
-    if settings.DEBUG:
-        return True
-    if not token:
-        return False
-    try:
-        resp = http_requests.post(
-            'https://challenges.cloudflare.com/turnstile/v0/siteverify',
-            data={'secret': config('CLOUDFLARE_SECRET_KEY'), 'response': token},
-            timeout=5,
-        )
-        result = resp.json()
-        if not result.get('success', False):
-            logger.warning('Turnstile rejected: %s', result.get('error-codes', []))
-        return result.get('success', False)
-    except http_requests.RequestException as e:
-        logger.error('Turnstile request failed: %s', e)
-        return False
 
 
 IP_MAX_LENGTH = 39

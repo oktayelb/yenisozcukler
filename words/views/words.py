@@ -1,5 +1,3 @@
-import time
-
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 
@@ -8,17 +6,14 @@ from django_ratelimit.decorators import ratelimit
 from django.db import transaction
 from django.db.models import Count
 
-from core.http import verify_turnstile, get_client_ip, universal_rate_key
+from core.http import get_client_ip, universal_rate_key
 from core.text import turkish_index_letter, turkish_sort_key
+from core.turnstile import passed_turnstile
 from logs.logger import log_activity
 from votes.models import Vote
 from words.models import Word
 from words.serializers import WordCreateSerializer
-from words.utils import (
-    WORD_TURNSTILE_SESSION_KEY, filter_words,
-    paginate, serialize_words, sort_words,
-    use_word_turnstile_pass,
-)
+from words.utils import filter_words, paginate, serialize_words, sort_words
 
 
 @ratelimit(key='ip', rate='1000/m', method='GET')
@@ -66,25 +61,12 @@ def get_index(request):
     return Response({'success': True, 'words': entries})
 
 
-@ratelimit(key='ip', rate='10/m', method='POST')
-@api_view(['POST'])
-@permission_classes([])
-def check_turnstile(request):
-    if not verify_turnstile(request.data.get('cf_turnstile_response')):
-        return Response({'success': False, 'error': 'Lütfen robot olmadığınızı doğrulayın.'}, status=400)
-
-    request.session[WORD_TURNSTILE_SESSION_KEY] = time.time()
-    return Response({'success': True})
-
-
 @ratelimit(key=universal_rate_key, rate='5/m', method='POST')
 @api_view(['POST'])
 @permission_classes([])
 def add(request):
-    if not request.user.is_authenticated and not use_word_turnstile_pass(request):
-        captcha_token = request.data.get('cf_turnstile_response')
-        if not verify_turnstile(captcha_token):
-            return Response({'success': False, 'error': 'Lütfen robot olmadığınızı doğrulayın.'}, status=400)
+    if not request.user.is_authenticated and not passed_turnstile(request):
+        return Response({'success': False, 'error': 'Lütfen robot olmadığınızı doğrulayın.'}, status=400)
     
     serializer = WordCreateSerializer(data=request.data, context={'request': request})
     

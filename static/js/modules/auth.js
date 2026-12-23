@@ -134,7 +134,7 @@ export function handleAuthSubmit() {
     apiRequest(endpoint, 'POST', {
         username: u,
         password: p,
-        token: t
+        cf_turnstile_response: t
     })
     .then(data => {
         closeModal('authModal', true);

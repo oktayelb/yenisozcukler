@@ -12,11 +12,11 @@ from category.models import Category
 from comments.models import Comment
 from comments.serializers import CommentCreateSerializer
 from core.text import turkish_index_letter, turkish_sort_key
+from core.turnstile import TURNSTILE_PASS_SECONDS, TURNSTILE_SESSION_KEY
 from notifications.models import Notification
 from votes.models import Vote
 from words.models import Word
 from words.serializers import WordCreateSerializer
-from words.utils import WORD_TURNSTILE_PASS_SECONDS, WORD_TURNSTILE_SESSION_KEY
 
 from .helpers import _make_approved_word, _make_pending_word, _turnstile_fail, _turnstile_ok
 
@@ -336,7 +336,7 @@ class AddWordTests(TestCase):
         data.update(overrides)
         return data
 
-    @patch('core.http.http_requests.post', side_effect=_turnstile_ok)
+    @patch('core.turnstile.http_requests.post', side_effect=_turnstile_ok)
     def test_anonymous_can_submit_word(self, _mock):
         resp = self.client.post(
             reverse('add_word'),
@@ -347,7 +347,7 @@ class AddWordTests(TestCase):
         self.assertTrue(resp.json()['success'])
         self.assertEqual(Word.objects.filter(word='yenikelime').count(), 1)
 
-    @patch('core.http.http_requests.post', side_effect=_turnstile_ok)
+    @patch('core.turnstile.http_requests.post', side_effect=_turnstile_ok)
     def test_submitted_word_is_pending(self, _mock):
         self.client.post(
             reverse('add_word'),
@@ -357,7 +357,7 @@ class AddWordTests(TestCase):
         word = Word.objects.get(word='yenikelime')
         self.assertEqual(word.status, 'pending')
 
-    @patch('core.http.http_requests.post', side_effect=_turnstile_ok)
+    @patch('core.turnstile.http_requests.post', side_effect=_turnstile_ok)
     def test_authenticated_word_linked_to_user(self, _mock):
         user = User.objects.create_user(username='writer', password='pass123')
         self.client.force_login(user)
@@ -369,7 +369,7 @@ class AddWordTests(TestCase):
         word = Word.objects.get(word='yenikelime')
         self.assertEqual(word.user, user)
 
-    @patch('core.http.http_requests.post', side_effect=_turnstile_ok)
+    @patch('core.turnstile.http_requests.post', side_effect=_turnstile_ok)
     def test_logged_in_user_skips_turnstile(self, turnstile_request):
         user = User.objects.create_user(username='writer', password='pass123')
         self.client.force_login(user)
@@ -399,7 +399,7 @@ class AddWordTests(TestCase):
         self.assertEqual(resp.status_code, 400)
         self.assertFalse(Word.objects.filter(word='yenikelime').exists())
 
-    @patch('core.http.http_requests.post', side_effect=_turnstile_ok)
+    @patch('core.turnstile.http_requests.post', side_effect=_turnstile_ok)
     def test_invalid_word_rejected(self, _mock):
         resp = self.client.post(
             reverse('add_word'),
@@ -409,11 +409,11 @@ class AddWordTests(TestCase):
         self.assertEqual(resp.status_code, 400)
 
 @override_settings(RATELIMIT_ENABLE=False)
-class WordTurnstileCheckTests(TestCase):
+class TurnstileCheckTests(TestCase):
 
     def _check_turnstile(self):
         return self.client.post(
-            reverse('check_word_turnstile'),
+            reverse('check_turnstile'),
             data=json.dumps({'cf_turnstile_response': 'tok'}),
             content_type='application/json',
         )
@@ -430,7 +430,7 @@ class WordTurnstileCheckTests(TestCase):
             content_type='application/json',
         )
 
-    @patch('core.http.http_requests.post', side_effect=_turnstile_ok)
+    @patch('core.turnstile.http_requests.post', side_effect=_turnstile_ok)
     def test_pass_allows_exactly_one_word(self, turnstile_request):
         self.assertEqual(self._check_turnstile().status_code, 200)
 
@@ -438,14 +438,28 @@ class WordTurnstileCheckTests(TestCase):
         self.assertEqual(self._add_word_without_token('ikincisözcük').status_code, 400)
         self.assertEqual(turnstile_request.call_count, 1)
 
-    @patch('core.http.http_requests.post', side_effect=_turnstile_fail)
+    @patch('core.turnstile.http_requests.post', side_effect=_turnstile_fail)
     def test_failed_check_gives_no_pass(self, _mock):
         self.assertEqual(self._check_turnstile().status_code, 400)
         self.assertEqual(self._add_word_without_token().status_code, 400)
 
+    @patch('core.turnstile.http_requests.post', side_effect=_turnstile_ok)
+    def test_pass_allows_exactly_one_login(self, turnstile_request):
+        User.objects.create_user(username='uye', password='pass123')
+        login_data = json.dumps({'username': 'uye', 'password': 'pass123'})
+        self._check_turnstile()
+
+        response = self.client.post(reverse('login'), data=login_data, content_type='application/json')
+        self.assertEqual(response.status_code, 200)
+        self.client.logout()
+
+        response = self.client.post(reverse('login'), data=login_data, content_type='application/json')
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(turnstile_request.call_count, 1)
+
     def test_expired_pass_rejected(self):
         session = self.client.session
-        session[WORD_TURNSTILE_SESSION_KEY] = time.time() - WORD_TURNSTILE_PASS_SECONDS - 1
+        session[TURNSTILE_SESSION_KEY] = time.time() - TURNSTILE_PASS_SECONDS - 1
         session.save()
         self.assertEqual(self._add_word_without_token().status_code, 400)
 
@@ -646,7 +660,7 @@ class AddWordTransactionTests(TransactionTestCase):
             in_transaction.append(connection.in_atomic_block)
             return True
 
-        with patch('words.views.words.verify_turnstile', side_effect=fake_verify):
+        with patch('words.views.words.passed_turnstile', side_effect=fake_verify):
             self.assertEqual(self._add_word().status_code, 200)
         self.assertEqual(in_transaction, [False])
 

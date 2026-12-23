@@ -1,5 +1,3 @@
-import time
-
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
 from django.db.models import Q
 
@@ -17,9 +15,6 @@ SORT_ORDERS = {
     'score_desc': ['-score', '-timestamp'],
     'score_asc': ['score', '-timestamp'],
 }
-
-WORD_TURNSTILE_SESSION_KEY = 'word_turnstile_passed_at'
-WORD_TURNSTILE_PASS_SECONDS = 10 * 60
 
 
 def filter_words(words, params):
@@ -79,10 +74,3 @@ def get_user_votes(user, words):
 def serialize_words(request, words):
     context = {'user_votes': get_user_votes(request.user, words)}
     return WordSerializer(words, many=True, context=context).data
-
-
-def use_word_turnstile_pass(request):
-    passed_at = request.session.pop(WORD_TURNSTILE_SESSION_KEY, None)
-    if passed_at is None:
-        return False
-    return time.time() - passed_at < WORD_TURNSTILE_PASS_SECONDS

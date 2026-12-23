@@ -18,7 +18,7 @@ class ActivityLog(models.Model):
         ('register', 'Kayıt'),
         ('register_failed', 'Başarısız kayıt'),
         ('word_add', 'Sözcük ekleme'),
-        ('word_turnstile', 'Sözcük formu doğrulaması'),
+        ('turnstile_check', 'Robot doğrulaması'),
         ('comment_add', 'Yorum ekleme'),
         ('vote', 'Oylama'),
         ('example_add', 'Örnek cümle ekleme'),
