@@ -411,6 +411,7 @@
         gap: 4px !important;
         overflow: visible !important;
         width: 100%;
+        padding: var(--spacing-xs);
     }
     .top-app-left,
     .top-app-center,
@@ -420,6 +421,16 @@
         display: flex;
         align-items: center;
     }
+    .top-app-right {
+        flex-shrink: 1 !important;
+        min-width: 0;
+    }
+    .top-app-right .header-btn {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .top-app-center .sort-toggle-prefix { display: none; }
     .top-app-bar .header-btn {
         padding: 6px 10px !important;
         font-size: 0.85rem !important;
@@ -675,6 +686,7 @@
     column-gap: var(--spacing-md);
     row-gap: var(--spacing-sm);
     align-items: stretch;
+    padding-top: 14px;
 }
 .span-full { grid-column: span 2; }
 
