@@ -119,34 +119,8 @@
     --duration-slow: 0.4s;
     --duration-enter: 0.5s;
 
-    --bg-color: #f6f3ed;
-    --card-bg: #fffcf7;
-    --card-bg-glass: rgba(255, 252, 247, 0.72);
-    --text-main: #1a1a1a;
-    --text-muted: #6b6a6e;
-    --accent: #8e7f7f;
-    --accent-rgb: 142, 127, 127;
-    --accent-hover: #7a6c6c;
-    --border-light: rgba(142, 127, 127, 0.18);
-    --border-subtle: rgba(142, 127, 127, 0.08);
-    --frame-color: rgba(142, 127, 127, 0.72);
-    --frame-color-faint: rgba(142, 127, 127, 0.38);
-
-    --subtitle-color: #6b6a6e;
-
-    --input-bg: #f0ede6;
-    --input-focus-bg: #ffffff;
-    --input-text: #1a1a1a;
-    --input-border: rgba(142, 127, 127, 0.15);
-
     --sig-color: #8899a6;
-
-    --comment-box-bg: #f0ede6;
-    --comment-box-text: #1a1a1a;
-    --comment-box-border: rgba(142, 127, 127, 0.15);
     --comment-placeholder: #999999;
-    --comment-btn-bg: #8e7f7f;
-    --comment-btn-text: #f6f3ed;
 
     --success-color: #34a853;
     --error-color: #ea4335;
@@ -156,68 +130,21 @@
     --shadow-md: 0 4px 16px rgba(60, 50, 40, 0.08), 0 2px 6px rgba(60, 50, 40, 0.04);
     --shadow-lg: 0 12px 40px rgba(60, 50, 40, 0.12), 0 4px 12px rgba(60, 50, 40, 0.06);
     --shadow-xl: 0 24px 60px rgba(60, 50, 40, 0.16), 0 8px 20px rgba(60, 50, 40, 0.08);
-    --shadow-glow: 0 0 0 1px rgba(142, 127, 127, 0.08);
 
     --glass-blur: blur(24px);
     --glass-blur-heavy: blur(40px);
-    --glass-bg: rgba(255, 252, 247, 0.65);
     --glass-border: rgba(255, 255, 255, 0.5);
-
-    --tag-bg: #ebe7e0;
-    --tag-bg-hover: #e0dcd5;
-    --tag-text: #5d5c61;
-    --tag-selected-bg: #8e7f7f;
-    --tag-selected-text: #fffcf7;
-
-    --count-badge-bg: #7a6c6c;
-    --count-badge-text: #fffcf7;
 }
 
 body.dark-mode {
-    --bg-color: #1a1a22;
-    --card-bg: #2a2a36;
-    --card-bg-glass: rgba(42, 42, 54, 0.72);
-    --text-main: #f0f0f0;
-    --text-muted: #9a9aa0;
-    --accent: #c4b5b5;
-    --accent-rgb: 196, 181, 181;
-    --accent-hover: #d4c5c5;
-    --border-light: rgba(255, 255, 255, 0.08);
-    --border-subtle: rgba(255, 255, 255, 0.04);
-    --frame-color: rgba(196, 181, 181, 0.72);
-    --frame-color-faint: rgba(196, 181, 181, 0.38);
-
-    --subtitle-color: #9a9aa0;
-
-    --input-bg: #1e1e28;
-    --input-focus-bg: #2a2a36;
-    --input-text: #f0f0f0;
-    --input-border: rgba(255, 255, 255, 0.08);
-
     --sig-color: #aab8c2;
-    --comment-box-bg: #1e1e28;
-    --comment-box-text: #f0f0f0;
-    --comment-box-border: rgba(255, 255, 255, 0.08);
     --comment-placeholder: #555;
-    --comment-btn-bg: #c4b5b5;
-    --comment-btn-text: #1a1a22;
 
     --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.2);
     --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25), 0 1px 3px rgba(0, 0, 0, 0.15);
     --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.3), 0 2px 6px rgba(0, 0, 0, 0.15);
     --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.4), 0 4px 12px rgba(0, 0, 0, 0.2);
     --shadow-xl: 0 24px 60px rgba(0, 0, 0, 0.5), 0 8px 20px rgba(0, 0, 0, 0.25);
-    --shadow-glow: 0 0 0 1px rgba(255, 255, 255, 0.05);
 
-    --glass-bg: rgba(30, 30, 40, 0.65);
     --glass-border: rgba(255, 255, 255, 0.08);
-
-    --tag-bg: #353540;
-    --tag-bg-hover: #40404c;
-    --tag-text: #bbb;
-    --tag-selected-bg: #c4b5b5;
-    --tag-selected-text: #1a1a22;
-
-    --count-badge-bg: #c4b5b5;
-    --count-badge-text: #1a1a22;
 }

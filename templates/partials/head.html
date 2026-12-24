@@ -1,4 +1,4 @@
-{% load static %}
+{% load static color_schemes %}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Yeni Sözcükler - Türkçeye Yeni Sözcükler Türet</title>
@@ -19,6 +19,7 @@
 {% include 'partials/site_identity_schema.html' %}
 
 <link rel="stylesheet" href="{% static 'css/style.css' %}">
+{% color_scheme %}
 
 <script>
     function turnstileSolved() {
