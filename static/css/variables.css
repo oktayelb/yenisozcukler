@@ -129,6 +129,8 @@
     --accent-hover: #7a6c6c;
     --border-light: rgba(142, 127, 127, 0.18);
     --border-subtle: rgba(142, 127, 127, 0.08);
+    --frame-color: rgba(142, 127, 127, 0.72);
+    --frame-color-faint: rgba(142, 127, 127, 0.38);
 
     --subtitle-color: #6b6a6e;
 
@@ -182,6 +184,8 @@ body.dark-mode {
     --accent-hover: #d4c5c5;
     --border-light: rgba(255, 255, 255, 0.08);
     --border-subtle: rgba(255, 255, 255, 0.04);
+    --frame-color: rgba(196, 181, 181, 0.72);
+    --frame-color-faint: rgba(196, 181, 181, 0.38);
 
     --subtitle-color: #9a9aa0;
 
