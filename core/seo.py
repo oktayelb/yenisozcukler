@@ -1,5 +1,6 @@
 from django.shortcuts import get_object_or_404, render
 from django.http import HttpResponse, HttpResponseNotFound
+from django.views.decorators.clickjacking import xframe_options_sameorigin
 
 from category.models import Category
 from words.models import Word
@@ -85,6 +86,7 @@ def get_sitemap(request):
 
 
 
+@xframe_options_sameorigin
 def show_index(request):
     if is_bot(request.META.get('HTTP_USER_AGENT')):
         words = Word.objects.filter(status='approved').select_related('user').order_by('-timestamp')[:50]

@@ -1,0 +1,52 @@
+{% extends "admin/change_form.html" %}
+{% load static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/admin-color-scheme.css' %}">
+{% endblock %}
+
+{% block field_sets %}
+{% if adminform.form.fields %}
+<div class="scheme-previews">
+  <figure>
+    <figcaption>Açık mod önizlemesi</figcaption>
+    <div class="scheme-window"><iframe data-mode="light" title="Açık mod önizlemesi" inert></iframe></div>
+  </figure>
+  <figure>
+    <figcaption>Koyu mod önizlemesi</figcaption>
+    <div class="scheme-window"><iframe data-mode="dark" title="Koyu mod önizlemesi" inert></iframe></div>
+  </figure>
+</div>
+
+<div class="module">
+  <h2>Hazır düzenler</h2>
+  <p class="scheme-help">Ada tıklarsanız iki mod birden değişir. Yalnızca birini değiştirmek için "Açık" veya "Koyu" kutusuna tıklayın.</p>
+  <div class="scheme-presets">
+    {% for slug, preset in presets.items %}
+    <div class="scheme-preset">
+      <button type="button" class="scheme-swatch" data-preset="{{ slug }}" data-mode="light"
+              aria-label="{{ preset.name }}, açık mod" style="background: {{ preset.light.paper }}">
+        <span style="background: {{ preset.light.accent }}; color: {{ preset.light.paper }}">Açık</span>
+      </button>
+      <button type="button" class="scheme-swatch" data-preset="{{ slug }}" data-mode="dark"
+              aria-label="{{ preset.name }}, koyu mod" style="background: {{ preset.dark.paper }}">
+        <span style="background: {{ preset.dark.accent }}; color: {{ preset.dark.paper }}">Koyu</span>
+      </button>
+      <button type="button" class="scheme-name" data-preset="{{ slug }}" data-mode="both">{{ preset.name }}</button>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{{ preset_css|json_script:"presetCss" }}
+{% endif %}
+
+{{ block.super }}
+{% endblock %}
+
+{% block admin_change_form_document_ready %}
+{{ block.super }}
+{% if adminform.form.fields %}
+<script type="module" src="{% static 'js/adminColorScheme.js' %}"></script>
+{% endif %}
+{% endblock %}

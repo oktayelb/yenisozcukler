@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load static %}
+{% load static color_schemes %}
 
 {% block head %}
 <meta charset="UTF-8">
@@ -21,6 +21,7 @@
 <meta name="robots" content="index, follow">
 {% include 'partials/site_icons.html' %}
 <link rel="stylesheet" href="{% static 'css/style.css' %}">
+{% color_scheme %}
 
 <script type="application/ld+json">
 {

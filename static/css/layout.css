@@ -121,7 +121,7 @@ header {
 .header-btn {
     background: var(--glass-bg);
     color: var(--text-main);
-    border: 1px solid var(--border-light);
+    border: 1px solid var(--frame-color-faint);
     padding: 10px 18px;
     border-radius: var(--radius);
     cursor: pointer;
@@ -253,7 +253,7 @@ body.random-mode .header-controls { z-index: 2000; }
     background: var(--card-bg);
     padding: 24px 56px;
     border-radius: var(--radius-lg);
-    border: 1px solid var(--border-light);
+    border: 1.5px solid var(--frame-color);
     width: max-content;
     user-select: none;
     box-shadow: var(--shadow-md), var(--shadow-glow);

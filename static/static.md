@@ -11,10 +11,11 @@ All stylesheets are imported through `style.css` in cascade order.
 | File | Role |
 |---|---|
 | **style.css** | Master stylesheet. Only file referenced in HTML. Imports all others in order: variables -> layout -> components -> modals -> responsive. |
-| **variables.css** | CSS custom properties: fonts (`--font-heading`, `--font-body`), spacing, z-index layers (1-9999), and full color palette for both light and dark modes. |
+| **variables.css** | CSS custom properties: fonts (`--font-heading`, `--font-body`), spacing, z-index layers (1-9999), and shadows. The scheme colors are not here: `color_schemes/palette.py` builds them and every page carries them in `<style id="colorScheme">`, so a color change never waits for a cached file. |
 | **layout.css** | Structural skeleton: body defaults, scrollbar styling, `.app-wrapper` max-width (1200px), header, and top app bar layout. |
 | **components.css** | Reusable UI elements: `.spinner`, `.word-card` (hover/animation states), buttons, form inputs, sort bar, category pills, vote controls, filter banners, notification alerts, contribution form, and the envelope submit animation. |
 | **modals.css** | All modal/overlay styles: `.modal-backdrop`, `.auth-box`, `.about-box`, profile/edit-profile/my-words modals, and comment detail view (`.full-comment-view`). Scale/fade transitions. |
+| **admin-color-scheme.css** | Color scheme form in the admin panel: preset gallery and preview windows. Not loaded by the site. |
 | **responsive.css** | Media queries for screens <= 900px. Adjusts form layouts, header sizing, modal dimensions, card spacing, and button sizes for mobile. |
 
 **Load order matters** because later files rely on variables defined in `variables.css` and override component styles in `responsive.css`.
@@ -27,6 +28,7 @@ All stylesheets are imported through `style.css` in cascade order.
 
 | File | Role |
 |---|---|
+| **adminColorScheme.js** | Color scheme form in the admin panel: selects presets, repaints the previews and opens the calendar on a click anywhere in a day field (`preventDefault` stops Firefox from closing it again). Not loaded by the site. |
 | **app.js** | Single entry point loaded by `index.html` as `<script type="module">`. Imports every module, runs `DOMContentLoaded` initialization, and wires all event listeners to DOM elements. Contains no business logic itself. |
 
 ### Modules (`static/js/modules/`)

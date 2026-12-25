@@ -14,7 +14,7 @@
     padding: 28px 32px;
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm), var(--shadow-glow);
-    border: 1px solid var(--border-light);
+    border: 1.5px solid var(--frame-color);
     position: relative;
     margin-bottom: var(--spacing-lg);
     display: flex;
@@ -285,8 +285,7 @@
     width: 100%;
     box-sizing: border-box;
     align-items: stretch;
-    border: 1px solid var(--border-light);
-    border-bottom: 3px solid var(--border-light);
+    border: 1.5px solid var(--frame-color);
     box-shadow: none;
     transition: padding var(--duration-slow) var(--ease-out-expo),
                 border-color var(--duration-slow) ease;
@@ -525,6 +524,7 @@
 
 .form-card {
     background: var(--card-bg);
+    border: 1.5px solid var(--frame-color);
     box-shadow: var(--shadow-sm);
     padding: 28px 32px;
     border-radius: var(--radius-lg);
@@ -552,7 +552,6 @@
     margin: 0 auto;
     background: var(--accent);
     color: var(--card-bg);
-    border-top: none;
     border-radius: var(--radius-pill);
     padding: 16px 36px;
     cursor: pointer;
@@ -967,7 +966,7 @@ input:focus, textarea:focus {
     display: flex;
     align-items: center;
     background: var(--card-bg) !important;
-    border: 1.5px solid var(--border-light) !important;
+    border: 1.5px solid var(--frame-color) !important;
     border-radius: var(--radius-pill) !important;
     padding: 6px 20px !important;
     width: 100%;

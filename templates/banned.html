@@ -1,4 +1,4 @@
-{% load static %}<!DOCTYPE html>
+{% load static color_schemes %}<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -7,6 +7,7 @@
 <title>Erişim engellendi - Yeni Sözcükler</title>
 {% include 'partials/site_icons.html' %}
 <link rel="stylesheet" href="{% static 'css/variables.css' %}">
+{% color_scheme %}
 <style>
     body {
         margin: 0;
@@ -16,8 +17,8 @@
         justify-content: center;
         padding: 16px;
         box-sizing: border-box;
-        background: var(--bg-color, #f6f3ed);
-        color: var(--text-main, #1a1a1a);
+        background: var(--bg-color);
+        color: var(--text-main);
         font-family: var(--font-body, serif);
     }
     .ban-card {
@@ -25,8 +26,8 @@
         width: 100%;
         padding: 32px;
         box-sizing: border-box;
-        background: var(--card-bg, #fffcf7);
-        border: 1px solid var(--border-light, rgba(142, 127, 127, 0.18));
+        background: var(--card-bg);
+        border: 1px solid var(--border-light);
         border-radius: var(--radius, 16px);
         text-align: center;
     }
@@ -39,7 +40,7 @@
         margin: 12px 0;
         font-size: 0.95rem;
         line-height: 1.6;
-        color: var(--text-muted, #6b6a6e);
+        color: var(--text-muted);
     }
     .ban-error {
         color: #c62828 !important;
@@ -55,14 +56,14 @@
         padding: 10px 28px;
         border: none;
         border-radius: var(--radius-pill, 50px);
-        background: var(--accent, #8e7f7f);
+        background: var(--accent);
         color: #fff;
         font-family: inherit;
         font-size: 0.95rem;
         cursor: pointer;
     }
     .ban-card button:hover {
-        background: var(--accent-hover, #7a6c6c);
+        background: var(--accent-hover);
     }
 </style>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
