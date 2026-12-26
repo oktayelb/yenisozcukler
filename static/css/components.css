@@ -14,7 +14,7 @@
     padding: 28px 32px;
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm), var(--shadow-glow);
-    border: 1.5px solid var(--frame-color);
+    border: 1px solid var(--frame-color);
     position: relative;
     margin-bottom: var(--spacing-lg);
     display: flex;
@@ -285,7 +285,7 @@
     width: 100%;
     box-sizing: border-box;
     align-items: stretch;
-    border: 1.5px solid var(--frame-color);
+    border: 1px solid var(--frame-color);
     box-shadow: none;
     transition: padding var(--duration-slow) var(--ease-out-expo),
                 border-color var(--duration-slow) ease;
@@ -535,7 +535,7 @@
 
 .form-card {
     background: var(--card-bg);
-    border: 1.5px solid var(--frame-color);
+    border: 1px solid var(--frame-color);
     box-shadow: var(--shadow-sm);
     padding: 28px 32px;
     border-radius: var(--radius-lg);
@@ -739,7 +739,7 @@ input, textarea {
     padding: 14px 16px;
     background-color: var(--input-bg);
     color: var(--input-text);
-    border: 1.5px solid var(--border-light);
+    border: 1px solid var(--border-light);
     font-size: 1rem;
     font-family: var(--font-body);
     outline: none;
@@ -771,7 +771,7 @@ input:focus, textarea:focus {
 }
 .category-pill {
     background: var(--input-bg);
-    border: 1.5px solid var(--border-light);
+    border: 1px solid var(--border-light);
     padding: 8px 18px;
     border-radius: var(--radius-pill);
     font-size: 0.88rem;
@@ -978,7 +978,7 @@ input:focus, textarea:focus {
     display: flex;
     align-items: center;
     background: var(--card-bg) !important;
-    border: 1.5px solid var(--frame-color) !important;
+    border: 1px solid var(--frame-color) !important;
     border-radius: var(--radius-pill) !important;
     padding: 6px 20px !important;
     width: 100%;

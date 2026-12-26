@@ -389,7 +389,7 @@
     -webkit-backdrop-filter: var(--glass-blur-heavy);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-xl);
-    border: 1.5px solid var(--frame-color);
+    border: 1px solid var(--frame-color);
     display: flex;
     flex-direction: column;
     overflow: hidden;

@@ -253,7 +253,7 @@ body.random-mode .header-controls { z-index: 2000; }
     background: var(--card-bg);
     padding: 24px 56px;
     border-radius: var(--radius-lg);
-    border: 1.5px solid var(--frame-color);
+    border: 1px solid var(--frame-color);
     width: max-content;
     user-select: none;
     box-shadow: var(--shadow-md), var(--shadow-glow);
