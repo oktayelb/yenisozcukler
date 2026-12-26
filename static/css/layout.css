@@ -153,6 +153,7 @@ header {
     stroke: currentColor;
     stroke-width: 2;
 }
+.header-phone-icon { display: none; }
 
 .header-icon-btn {
     padding: 10px;
@@ -233,7 +234,6 @@ body.random-mode .header-controls { z-index: 2000; }
 }
 
 @media (max-width: 768px) {
-    header { padding-top: 60px; }
     .top-app-inner {
         flex-direction: column;
         align-items: stretch;
