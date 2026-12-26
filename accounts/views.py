@@ -50,7 +50,7 @@ def login(request):
     user = auth.authenticate(request, username=canonical_username, password=password)
 
     if user is None:
-        log_activity(request, detail='Hatalı kullanıcı adı veya şifre', username=canonical_username)
+        log_activity(request, 'login_failed', detail='Hatalı kullanıcı adı veya şifre', username=canonical_username)
         return Response({'success': False, 'error': 'Bu kullanıcı adı veya şifre hatalı.'}, status=400)
     
     auth.login(request, user)    
@@ -84,7 +84,6 @@ def register(request):
             with transaction.atomic():
                 user = User.objects.create_user(username=username, password=password)
                 auth.login(request, user)
-                log_activity(request, 'register', username=user.username)
                 return Response({'success': True, 'username': user.username, 'message': 'Kayıt başarılı.'}, status=201)
         except IntegrityError:
             log_activity(request, 'register_failed', detail='Kullanıcı adı alınmış', username=username)
@@ -102,6 +101,7 @@ def register(request):
 @api_view(['POST'])
 @permission_classes([AllowAny])
 def logout(request):
+    log_activity(request, user=request.user)
     auth.logout(request)
     return Response({'success': True})
 
@@ -136,8 +136,6 @@ def get_profile(request):
 @ratelimit(key=universal_rate_key, rate='3/h', method='PATCH')
 @api_view(['PATCH'])
 def change_password(request):
-    log_activity(request, 'password_change')
-
     user = request.user
     current_password = request.data.get('current_password')
     new_password = request.data.get('new_password')
@@ -183,7 +181,7 @@ def change_username(request):
                 user.username = new_username
                 user.save()
                 
-                log_activity(request, detail=f'{old_username} -> {new_username}', username=new_username)
+                log_activity(request, detail=f'{old_username} -> {new_username}')
                 return Response({'success': True, 'message': 'Kullanıcı adı başarıyla değiştirildi.'})
                 
         except Exception:

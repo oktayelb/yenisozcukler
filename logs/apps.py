@@ -5,6 +5,3 @@ class LogsConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'logs'
     verbose_name = 'Aktivite logu'
-
-    def ready(self):
-        import logs.signals  # noqa: F401

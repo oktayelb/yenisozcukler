@@ -1,13 +1,11 @@
+from datetime import timedelta
+
 from django.contrib.auth.models import User
 from django.db import models
 from django.utils import timezone
 
 
 class ActivityLog(models.Model):
-    ACTION_PAGE_VIEW = 'page_view'
-    ACTION_API = 'api'
-    ACTION_ADMIN = 'admin'
-
     ACTION_CHOICES = [
         ('page_view', 'Sayfa görüntüleme'),
         ('api', 'API isteği'),
@@ -69,21 +67,18 @@ class ActivityLog(models.Model):
             models.Index(fields=['ip', '-timestamp'], name='actlog_ip_ts_idx'),
         ]
 
-    @property
-    def display_user(self):
-        if self.username:
-            return self.username
-        return 'Misafir'
-
     def __str__(self):
         return f'{self.timestamp:%d.%m.%Y %H:%M:%S} {self.action} {self.path}'
+
+    @classmethod
+    def older_than(cls, days):
+        return cls.objects.filter(timestamp__lt=timezone.now() - timedelta(days=days))
 
 
 class BannedIP(models.Model):
     ip = models.GenericIPAddressField(
         unique=True, verbose_name='IP',
-        help_text="Bu IP'den gelen istekler 403 alır. Değişiklik en geç "
-                  "30 saniye içinde tüm worker'larda etkili olur.",
+        help_text="Bu IP'den gelen istekler 403 alır.",
     )
     reason = models.CharField(max_length=200, blank=True, default='', verbose_name='Sebep')
     created_at = models.DateTimeField(auto_now_add=True, verbose_name='Yasaklanma zamanı')
