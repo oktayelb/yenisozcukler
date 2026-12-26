@@ -11,6 +11,7 @@ from core.http import get_client_ip, universal_rate_key
 from core.text import turkish_index_letter, turkish_sort_key
 from core.turnstile import passed_turnstile
 from logs.logger import log_activity
+from telegram_bot.messages import send_word
 from votes.models import Vote
 from words.models import Word
 from words.serializers import WordCreateSerializer
@@ -90,6 +91,7 @@ def add(request):
                 word.save(update_fields=['score'])
 
         log_activity(request, detail=f'"{word.word}" (#{word.id}) onay bekliyor')
+        send_word(word)
         return Response({'success': True})
     else:
         first_error = next(iter(serializer.errors.values()))[0]

@@ -14,6 +14,7 @@ URL_ACTION_MAP = {
     'change_username': 'username_change',
     'mark_notifications_read': 'notifications_read',
     'ban_pass': 'ban_pass',
+    'receive_telegram_update': 'telegram',
 }
 
 BOT_ONLY_PATHS = ('/robots.txt', '/sitemap.xml')
