@@ -1,88 +1,38 @@
 import logging
-import threading
 import time
 from datetime import timedelta
 
-from django.core.exceptions import MiddlewareNotUsed
 from django.http import HttpResponseForbidden
 from django.utils import timezone
 
-from core.http import clean_ip, get_client_ip, is_public_ip, is_scanner_path
+from core.http import get_client_ip, is_public_ip, is_scanner_path
 
 from . import ban_pass
-from .logger import is_configured, log_activity, record_request, setting
+from .logger import log_activity, record_request
+from .models import BannedIP
 
 logger = logging.getLogger(__name__)
+
+EXCLUDED_PATHS = ('/static/', '/favicon.ico')
+SCANNER_BAN_DAYS = 7
 
 
 class ActivityLogMiddleware:
     def __init__(self, get_response):
-        if not is_configured():
-            raise MiddlewareNotUsed
-
         self.get_response = get_response
-        self.exclude = tuple(setting('ACTIVITY_LOG_EXCLUDE_PREFIXES'))
 
     def __call__(self, request):
-        if request.path.startswith(self.exclude):
+        if request.path.startswith(EXCLUDED_PATHS):
             return self.get_response(request)
 
         start = time.perf_counter()
-        response = None
+        response = self.get_response(request)
+        duration_ms = int((time.perf_counter() - start) * 1000)
         try:
-            response = self.get_response(request)
-            return response
-        finally:
-            duration_ms = int((time.perf_counter() - start) * 1000)
-            try:
-                record_request(request, response, duration_ms)
-            except Exception:
-                logger.warning('activity log kaydı başarısız', exc_info=True)
-
-
-BANNED_IPS_REFRESH_SECONDS = 30.0
-
-
-class _BannedIPCache:
-    def __init__(self):
-        self._ips = frozenset()
-        self._loaded_at = None
-        self._lock = threading.Lock()
-
-    def invalidate(self):
-        self._loaded_at = None
-
-    def contains(self, ip):
-        if ip is None:
-            return False
-        if not self._is_fresh():
-            with self._lock:
-                if not self._is_fresh():
-                    self._refresh()
-        return ip in self._ips
-
-    def _is_fresh(self):
-        loaded_at = self._loaded_at
-        return loaded_at is not None and \
-            time.monotonic() - loaded_at < BANNED_IPS_REFRESH_SECONDS
-
-    def _refresh(self):
-        from .models import BannedIP
-
-        try:
-            self._ips = frozenset(filter(None, (
-                clean_ip(ip) for ip in BannedIP.active().values_list('ip', flat=True)
-            )))
-        except Exception as exc:
-            logger.warning('yasaklı IP listesi okunamadı, eldeki kullanılıyor: %s', exc)
-        self._loaded_at = time.monotonic()
-
-
-_banned_ips = _BannedIPCache()
-
-
-def invalidate_banned_ips():
-    _banned_ips.invalidate()
+            record_request(request, response, duration_ms)
+        except Exception:
+            logger.warning('aktivite logu yazılamadı', exc_info=True)
+        return response
 
 
 class BannedIPMiddleware:
@@ -91,7 +41,7 @@ class BannedIPMiddleware:
 
     def __call__(self, request):
         ip = get_client_ip(request)
-        if not _banned_ips.contains(ip):
+        if not BannedIP.active().filter(ip=ip).exists():
             return self.get_response(request)
         if request.path == ban_pass.PATH:
             return self.get_response(request)
@@ -102,18 +52,12 @@ class BannedIPMiddleware:
         return ban_pass.blocked_response(request)
 
 
-SCANNER_BAN_DAYS = 7
-
-
 class ScannerTrapMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
-        if not is_scanner_path(request.path):
-            return self.get_response(request)
-        user = getattr(request, 'user', None)
-        if user is not None and user.is_staff:
+        if not is_scanner_path(request.path) or request.user.is_staff:
             return self.get_response(request)
 
         ip = get_client_ip(request)
@@ -127,17 +71,12 @@ class ScannerTrapMiddleware:
 
 
 def ban_ip_for_scanning(ip):
-    from .models import BannedIP
-
-    now = timezone.now()
-    expires_at = now + timedelta(days=SCANNER_BAN_DAYS)
-    try:
-        ban, created = BannedIP.objects.get_or_create(
-            ip=ip,
-            defaults={'reason': 'Tarama yolu isteği (otomatik)', 'expires_at': expires_at},
-        )
-        if not created and ban.expires_at is not None and ban.expires_at <= now:
-            ban.expires_at = expires_at
-            ban.save(update_fields=['expires_at'])
-    except Exception:
-        logger.warning('tarayıcı IP yasaklanamadı: %s', ip, exc_info=True)
+    if BannedIP.active().filter(ip=ip).exists():
+        return
+    BannedIP.objects.update_or_create(
+        ip=ip,
+        defaults={
+            'reason': 'Tarama yolu isteği (otomatik)',
+            'expires_at': timezone.now() + timedelta(days=SCANNER_BAN_DAYS),
+        },
+    )

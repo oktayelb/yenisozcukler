@@ -1,9 +1,5 @@
-from datetime import timedelta
-
 from django.core.management.base import BaseCommand, CommandError
-from django.utils import timezone
 
-from logs.logger import prune_logs
 from logs.models import ActivityLog
 
 
@@ -24,21 +20,16 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        verbose = options['verbosity'] > 0
         days = options['days']
         if days < 0:
             raise CommandError('--days negatif olamaz.')
 
+        old_logs = ActivityLog.older_than(days)
         if options['dry_run']:
-            cutoff = timezone.now() - timedelta(days=days)
-            count = ActivityLog.objects.filter(timestamp__lt=cutoff).count()
-            if verbose:
-                self.stdout.write(f'{days} günden eski {count} kayıt silinecekti.')
-            return
+            message = f'{days} günden eski {old_logs.count()} kayıt silinecekti.'
+        else:
+            deleted, _ = old_logs.delete()
+            message = f'{days} günden eski {deleted} kayıt silindi.'
 
-        deleted, _ = prune_logs(days)
-
-        if verbose:
-            self.stdout.write(self.style.SUCCESS(
-                f'{days} günden eski {deleted} kayıt silindi.'
-            ))
+        if options['verbosity'] > 0:
+            self.stdout.write(message)

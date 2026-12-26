@@ -12,8 +12,6 @@ from django.utils.html import format_html
 
 from core.http import clean_ip, get_client_ip
 
-from logs.logger import prune_logs
-from logs.middleware import invalidate_banned_ips
 from logs.models import ActivityLog, BannedIP
 
 ACTION_COLORS = {
@@ -116,7 +114,6 @@ class ActivityLogAdmin(admin.ModelAdmin):
     show_full_result_count = False
     ordering = ('-id',)
     actions = ['ban_selected_ips']
-    PRUNE_MAX_SECONDS = 20
 
     @admin.display(description='Zaman', ordering='-id')
     def when(self, obj):
@@ -198,7 +195,6 @@ class ActivityLogAdmin(admin.ModelAdmin):
             [BannedIP(ip=ip, reason='Aktivite logundan yasaklandı') for ip in new_ips],
             ignore_conflicts=True,
         )
-        invalidate_banned_ips()
         message = f'{len(new_ips)} IP siteden yasaklandı.'
         if existing:
             message += f' {len(existing)} IP zaten listedeydi, yasakları süresiz yapıldı.'
@@ -218,16 +214,8 @@ class ActivityLogAdmin(admin.ModelAdmin):
             form = PruneLogsForm(request.POST)
             if form.is_valid():
                 days = form.cleaned_data['days']
-                deleted, finished = prune_logs(days, max_seconds=self.PRUNE_MAX_SECONDS)
-                if finished:
-                    self.message_user(request, f'{days} günden eski {deleted} log silindi.')
-                else:
-                    self.message_user(
-                        request,
-                        f'{deleted} log silindi ama süre sınırına ulaşıldı; '
-                        f'kalanlar için işlemi tekrarlayın.',
-                        messages.WARNING,
-                    )
+                deleted, _ = ActivityLog.older_than(days).delete()
+                self.message_user(request, f'{days} günden eski {deleted} log silindi.')
                 return redirect('admin:logs_activitylog_changelist')
         else:
             form = PruneLogsForm(request.GET or None)
@@ -235,11 +223,10 @@ class ActivityLogAdmin(admin.ModelAdmin):
         preview = None
         if request.method == 'GET' and form.is_bound and form.is_valid():
             days = form.cleaned_data['days']
-            cutoff = timezone.now() - timedelta(days=days)
             preview = {
                 'days': days,
-                'cutoff': cutoff,
-                'count': ActivityLog.objects.filter(timestamp__lt=cutoff).count(),
+                'cutoff': timezone.now() - timedelta(days=days),
+                'count': ActivityLog.older_than(days).count(),
             }
 
         context = {

@@ -1,33 +1,26 @@
+from datetime import timedelta
+from io import StringIO
 from unittest import mock
 
 from django.contrib.auth.models import User
 from django.core.cache import cache
-from django.test import TransactionTestCase, override_settings
-from django.urls import reverse
+from django.core.management import CommandError, call_command
+from django.db import OperationalError
+from django.test import RequestFactory, TestCase
+from django.urls import get_resolver, reverse
+from django.utils import timezone
 
-from logs import logger
-from logs.middleware import invalidate_banned_ips
+from core.http import get_client_ip, is_scanner_path
+from logs.logger import URL_ACTION_MAP
 from logs.models import ActivityLog, BannedIP
 
 from .helpers import _turnstile_fail, _turnstile_ok
 
 
-@override_settings(ACTIVITY_LOG_ENABLED=True, ACTIVITY_LOG_FLUSH_SECONDS=0.05)
-class ActivityLogTests(TransactionTestCase):
-
-    def setUp(self):
-        ActivityLog.objects.all().delete()
-
-    def tearDown(self):
-        logger.flush_now()
-        ActivityLog.objects.all().delete()
-
-    def drain(self):
-        logger.flush_now()
+class ActivityLogTests(TestCase):
 
     def test_page_view_is_logged(self):
         self.client.get('/')
-        self.drain()
 
         log = ActivityLog.objects.get()
         self.assertEqual(log.action, 'page_view')
@@ -38,29 +31,23 @@ class ActivityLogTests(TransactionTestCase):
 
     def test_query_string_is_stored_separately(self):
         self.client.get('/api/words', {'page': 1, 'sort': 'date_desc'})
-        self.drain()
 
         log = ActivityLog.objects.get()
         self.assertEqual(log.action, 'api')
         self.assertEqual(log.path, '/api/words')
         self.assertIn('sort=date_desc', log.query)
 
-    def test_excluded_prefixes_are_not_logged(self):
-        with override_settings(ACTIVITY_LOG_EXCLUDE_PREFIXES=('/api/',)):
-            from logs.middleware import ActivityLogMiddleware
-            mw = ActivityLogMiddleware(lambda r: None)
-            self.assertEqual(mw.exclude, ('/api/',))
-
+    def test_static_files_and_favicon_are_not_logged(self):
         self.client.get('/static/js/app.js')
-        self.drain()
-        self.assertFalse(ActivityLog.objects.filter(path__startswith='/static/').exists())
+        self.client.get('/favicon.ico')
+
+        self.assertFalse(ActivityLog.objects.exists())
 
     def test_login_and_logout_are_logged(self):
         User.objects.create_user(username='denek', password='Cok-Gizli-1234')
 
         self.client.force_login(User.objects.get(username='denek'))
         self.client.post('/api/logout')
-        self.drain()
 
         logout_log = ActivityLog.objects.filter(action='logout').first()
         self.assertIsNotNone(logout_log)
@@ -70,7 +57,6 @@ class ActivityLogTests(TransactionTestCase):
         user = User.objects.create_user(username='kayitli', password='Cok-Gizli-1234')
         self.client.force_login(user)
         self.client.get('/api/profile')
-        self.drain()
 
         log = ActivityLog.objects.filter(path='/api/profile').first()
         self.assertIsNotNone(log)
@@ -78,21 +64,22 @@ class ActivityLogTests(TransactionTestCase):
         self.assertEqual(log.username, 'kayitli')
 
     def test_failed_login_is_logged_with_reason(self):
-        self.client.post(
-            '/api/login',
-            data={'username': 'yokboyle', 'password': 'yanlis'},
-            content_type='application/json',
-        )
-        self.drain()
+        with mock.patch('accounts.views.passed_turnstile', return_value=True):
+            self.client.post(
+                '/api/login',
+                data={'username': 'yokboyle', 'password': 'yanlis'},
+                content_type='application/json',
+            )
 
         log = ActivityLog.objects.filter(path='/api/login').first()
         self.assertIsNotNone(log)
         self.assertEqual(log.action, 'login_failed')
         self.assertEqual(log.status_code, 400)
+        self.assertEqual(log.username, 'yokboyle')
+        self.assertEqual(log.detail, 'Hatalı kullanıcı adı veya şifre')
 
     def test_bot_requests_are_flagged(self):
         self.client.get('/', headers={'user-agent': 'Googlebot/2.1 (+http://www.google.com/bot.html)'})
-        self.drain()
 
         log = ActivityLog.objects.get()
         self.assertTrue(log.is_bot)
@@ -102,7 +89,6 @@ class ActivityLogTests(TransactionTestCase):
         self.client.get('/robots.txt', headers={'user-agent': browser})
         self.client.get('/sitemap.xml', headers={'user-agent': browser})
         self.client.get('/', headers={'user-agent': browser})
-        self.drain()
 
         self.assertTrue(ActivityLog.objects.get(path='/robots.txt').is_bot)
         self.assertTrue(ActivityLog.objects.get(path='/sitemap.xml').is_bot)
@@ -129,15 +115,8 @@ class ActivityLogTests(TransactionTestCase):
         self.assertNotContains(only, '/insan-sayfasi')
         self.assertContains(only, '/bot-sayfasi')
 
-    def test_disabled_logging_writes_nothing(self):
-        with override_settings(ACTIVITY_LOG_ENABLED=False):
-            self.client.get('/')
-            self.drain()
-        self.assertEqual(ActivityLog.objects.count(), 0)
-
     def test_admin_changelist_renders(self):
         self.client.get('/')
-        self.drain()
 
         admin_user = User.objects.create_superuser(
             username='patron', email='', password='Cok-Gizli-1234'
@@ -150,52 +129,7 @@ class ActivityLogTests(TransactionTestCase):
         self.assertContains(response, reverse('admin:logs_activitylog_prune'))
         self.assertContains(response, reverse('admin:logs_bannedip_changelist'))
 
-    def test_prune_command_deletes_old_rows(self):
-        from datetime import timedelta
-        from django.core.management import call_command
-        from django.utils import timezone
-
-        ActivityLog.objects.create(path='/eski', timestamp=timezone.now() - timedelta(days=90))
-        ActivityLog.objects.create(path='/yeni')
-
-        call_command('prune_activity_logs', '--days', '30', verbosity=0)
-
-        self.assertEqual(ActivityLog.objects.count(), 1)
-        self.assertEqual(ActivityLog.objects.get().path, '/yeni')
-
-    def test_prune_command_requires_days(self):
-        from django.core.management import CommandError, call_command
-
-        with self.assertRaises(CommandError):
-            call_command('prune_activity_logs', verbosity=0)
-
-
-@override_settings(ACTIVITY_LOG_ENABLED=True, ACTIVITY_LOG_FLUSH_SECONDS=0.05)
-class ActivityLogRobustnessTests(TransactionTestCase):
-    def setUp(self):
-        logger._paused_until = 0.0
-        logger._pause_seconds = logger._PAUSE_MIN_SECONDS
-        logger._consecutive_failures = 0
-        ActivityLog.objects.all().delete()
-
-    def tearDown(self):
-        logger.flush_now()
-        logger._paused_until = 0.0
-        logger._pause_seconds = logger._PAUSE_MIN_SECONDS
-        logger._consecutive_failures = 0
-        ActivityLog.objects.all().delete()
-
-    @staticmethod
-    def _payload(**over):
-        from django.utils import timezone
-        payload = dict(
-            timestamp=timezone.now(), action='page_view', user_id=None, username='',
-            ip='1.2.3.4', method='GET', path='/x', query='', status_code=200,
-            duration_ms=1, detail='', user_agent='', is_bot=False,
-        )
-        payload.update(over)
-        return payload
-
+class ActivityLogRobustnessTests(TestCase):
     def test_forged_ip_header_does_not_crash_rate_limited_views(self):
         for forged in ('not-an-ip', '<script>alert(1)</script>', '999.999.999.999',
                        'a' * 300, '1.2.3.4, 5.6.7.8'):
@@ -206,18 +140,12 @@ class ActivityLogRobustnessTests(TransactionTestCase):
                 self.assertLess(response.status_code, 500, forged)
 
     def test_client_ip_falls_back_when_the_header_is_forged(self):
-        from django.test import RequestFactory
-        from core.http import get_client_ip
-
         request = RequestFactory().get(
             '/', HTTP_CF_CONNECTING_IP='cop-deger', REMOTE_ADDR='203.0.113.9'
         )
         self.assertEqual(get_client_ip(request), '203.0.113.9')
 
     def test_client_ip_skips_invalid_entries_in_forwarded_chain(self):
-        from django.test import RequestFactory
-        from core.http import get_client_ip
-
         request = RequestFactory().get(
             '/', HTTP_X_FORWARDED_FOR='cop, 198.51.100.4', REMOTE_ADDR='203.0.113.9'
         )
@@ -226,7 +154,6 @@ class ActivityLogRobustnessTests(TransactionTestCase):
     def test_forged_ip_header_is_rejected(self):
         forged = 'NOT-AN-IP-' + 'x' * 200
         self.client.get('/', headers={'cf-connecting-ip': forged})
-        logger.flush_now()
 
         log = ActivityLog.objects.get()
         self.assertNotIn('NOT-AN-IP', log.ip or '')
@@ -236,81 +163,43 @@ class ActivityLogRobustnessTests(TransactionTestCase):
         self.client.get(
             '/', headers={'cf-connecting-ip': 'cop'}, REMOTE_ADDR='de-cop',
         )
-        logger.flush_now()
 
         self.assertIsNone(ActivityLog.objects.get().ip)
 
     def test_valid_forwarded_ip_is_kept(self):
         self.client.get('/', headers={'cf-connecting-ip': '198.51.100.7'})
-        logger.flush_now()
 
         self.assertEqual(ActivityLog.objects.get().ip, '198.51.100.7')
 
-    def test_overlong_action_is_truncated_to_field_length(self):
-        from django.test import RequestFactory
+    def test_long_values_are_cut_to_the_column_length(self):
+        self.client.get('/' + 'a' * 400, {'q': 'b' * 400}, headers={'user-agent': 'c' * 400})
 
-        request = RequestFactory().get('/')
-        logger.log_activity(request, 'a' * 80)
-        self.assertEqual(
-            len(logger._resolve_action(request, '/')), logger._ACTION_MAX_LENGTH
-        )
+        log = ActivityLog.objects.get()
+        self.assertEqual(len(log.path), 300)
+        self.assertEqual(len(log.query), 200)
+        self.assertEqual(len(log.user_agent), 200)
 
-    def test_one_bad_row_does_not_lose_the_batch(self):
-        for i in range(10):
-            logger.enqueue(self._payload(path=f'/saglam{i}'))
-        logger.enqueue(self._payload(path='/bozuk', user_id=999999))
-        logger.flush_now()
+    def test_page_still_opens_when_the_log_cannot_be_written(self):
+        locked = OperationalError('database is locked')
+        with mock.patch.object(ActivityLog.objects, 'create', side_effect=locked):
+            with self.assertLogs('logs.middleware', 'WARNING'):
+                response = self.client.get('/')
 
-        self.assertEqual(ActivityLog.objects.count(), 10)
-        self.assertFalse(ActivityLog.objects.filter(path='/bozuk').exists())
-        self.assertEqual(logger._consecutive_failures, 0)
-        self.assertTrue(logger.is_enabled())
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(ActivityLog.objects.exists())
 
-    def test_repeated_failures_pause_but_do_not_disable_forever(self):
-        for _ in range(logger._MAX_CONSECUTIVE_FAILURES):
-            logger.enqueue(self._payload(path='/bozuk', user_id=999999))
-            logger.flush_now()
+    def test_crashing_page_is_logged_as_server_error(self):
+        self.client.raise_request_exception = False
+        with mock.patch('core.seo.render', side_effect=RuntimeError('patladı')):
+            with self.assertLogs('django.request', 'ERROR'):
+                self.client.get('/')
 
-        self.assertFalse(logger.is_enabled())
-        self.assertGreater(logger._paused_until, 0.0)
+        self.assertEqual(ActivityLog.objects.get().status_code, 500)
 
-        logger._paused_until = 0.0
-        self.assertTrue(logger.is_enabled())
-        self.client.get('/')
-        logger.flush_now()
-        self.assertTrue(ActivityLog.objects.filter(path='/').exists())
-
-    def test_pause_backoff_doubles_then_resets_after_success(self):
-        def trip():
-            for _ in range(logger._MAX_CONSECUTIVE_FAILURES):
-                logger.enqueue(self._payload(path='/bozuk', user_id=999999))
-                logger.flush_now()
-
-        trip()
-        first = logger._pause_seconds
-        logger._paused_until = 0.0
-        trip()
-        self.assertEqual(logger._pause_seconds, first * 2)
-
-        logger._paused_until = 0.0
-        logger.enqueue(self._payload(path='/saglam'))
-        logger.flush_now()
-        self.assertEqual(logger._pause_seconds, logger._PAUSE_MIN_SECONDS)
-
-
-@override_settings(ACTIVITY_LOG_ENABLED=True, ACTIVITY_LOG_FLUSH_SECONDS=0.05)
-class ActivityLogAttributionTests(TransactionTestCase):
+class ActivityLogAttributionTests(TestCase):
     PASSWORD = 'Cok-Gizli-1234'
 
-    def setUp(self):
-        ActivityLog.objects.all().delete()
-
-    def tearDown(self):
-        logger.flush_now()
-        ActivityLog.objects.all().delete()
-
     def _row(self, path):
-        logger.flush_now()
         return ActivityLog.objects.filter(path=path).first()
 
     def test_anonymous_visitor_has_no_user(self):
@@ -318,7 +207,6 @@ class ActivityLogAttributionTests(TransactionTestCase):
         row = self._row('/')
         self.assertIsNone(row.user_id)
         self.assertEqual(row.username, '')
-        self.assertEqual(row.display_user, 'Misafir')
 
     def test_anonymous_api_call_has_no_user(self):
         self.client.get('/api/words')
@@ -401,15 +289,7 @@ class ActivityLogAttributionTests(TransactionTestCase):
         self.assertIsNone(row.user_id)
 
 
-@override_settings(ACTIVITY_LOG_ENABLED=True, ACTIVITY_LOG_FLUSH_SECONDS=0.05)
-class ActivityLogCoverageTests(TransactionTestCase):
-    def setUp(self):
-        ActivityLog.objects.all().delete()
-
-    def tearDown(self):
-        logger.flush_now()
-        ActivityLog.objects.all().delete()
-
+class ActivityLogCoverageTests(TestCase):
     @staticmethod
     def _routed_paths():
         return [
@@ -442,7 +322,6 @@ class ActivityLogCoverageTests(TransactionTestCase):
     def _hit_all(self):
         for method, path in self._routed_paths():
             getattr(self.client, method)(path, data={}, content_type='application/json')
-        logger.flush_now()
 
     def test_every_route_is_logged_for_anonymous_visitors(self):
         self._hit_all()
@@ -466,8 +345,6 @@ class ActivityLogCoverageTests(TransactionTestCase):
         self.assertEqual(profile.username, 'uye')
 
     def test_urlconf_has_no_unmapped_write_endpoint(self):
-        from django.urls import get_resolver
-
         read_only = {
             'get_words', 'get_word_by_slug', 'get_categories',
             'get_word_index', 'get_comments',
@@ -479,16 +356,16 @@ class ActivityLogCoverageTests(TransactionTestCase):
             key for key in get_resolver().reverse_dict.keys()
             if isinstance(key, str)
         }
-        unmapped = names - read_only - set(logger.URL_ACTION_MAP)
+        unmapped = names - read_only - set(URL_ACTION_MAP)
         self.assertEqual(
             unmapped, set(),
             f'Eylem eşlemesi olmayan uç(lar): {sorted(unmapped)} '
-            '— core/logger.py:URL_ACTION_MAP ve ActivityLog.ACTION_CHOICES güncellenmeli.',
+            '— logs/logger.py:URL_ACTION_MAP ve ActivityLog.ACTION_CHOICES güncellenmeli.',
         )
 
     def test_every_producible_action_is_a_declared_choice(self):
         declared = {value for value, _ in ActivityLog.ACTION_CHOICES}
-        produced = set(logger.URL_ACTION_MAP.values()) | {
+        produced = set(URL_ACTION_MAP.values()) | {
             'page_view', 'api', 'admin', 'blocked',
             'login_failed', 'register_failed', 'admin_word_action',
             'ban_pass_failed',
@@ -496,139 +373,10 @@ class ActivityLogCoverageTests(TransactionTestCase):
         self.assertEqual(produced - declared, set())
 
 
-@override_settings(ACTIVITY_LOG_ENABLED=True, ACTIVITY_LOG_FLUSH_SECONDS=0.05)
-class ActivityLogWriterTests(TransactionTestCase):
-    def setUp(self):
-        logger._paused_until = 0.0
-        logger._consecutive_failures = 0
-        ActivityLog.objects.all().delete()
-
-    def tearDown(self):
-        logger.flush_now()
-        logger._paused_until = 0.0
-        logger._consecutive_failures = 0
-        ActivityLog.objects.all().delete()
-
-    @staticmethod
-    def _payload(**over):
-        from django.utils import timezone
-        payload = dict(
-            timestamp=timezone.now(), action='page_view', user_id=None, username='',
-            ip='1.2.3.4', method='GET', path='/x', query='', status_code=200,
-            duration_ms=1, detail='', user_agent='',
-        )
-        payload.update(over)
-        return payload
-
-    def test_malformed_payload_does_not_kill_the_writer(self):
-        logger.enqueue({'boyle_bir_alan_yok': 1})
-        logger.enqueue(self._payload(path='/saglam'))
-        logger.flush_now()
-
-        self.assertTrue(ActivityLog.objects.filter(path='/saglam').exists())
-
-    def test_rows_queued_behind_the_sentinel_are_still_written(self):
-        q = logger._ensure_worker()
-        for i in range(20):
-            q.put_nowait(self._payload(path=f'/kuyruk{i}'))
-        logger.flush_now()
-
-        self.assertEqual(ActivityLog.objects.filter(path__startswith='/kuyruk').count(), 20)
-
-    def test_flush_now_restarts_a_dead_writer_to_drain_the_queue(self):
-        logger.flush_now()
-        q = logger._queue
-        q.put_nowait(self._payload(path='/oksuz'))
-        logger.flush_now()
-
-        self.assertTrue(ActivityLog.objects.filter(path='/oksuz').exists())
-
-    def test_transient_db_error_retries_the_whole_batch(self):
-        from django.db import OperationalError
-
-        real_bulk_create = ActivityLog.objects.bulk_create
-        batch_sizes = []
-
-        def flaky(objs, **kwargs):
-            objs = list(objs)
-            batch_sizes.append(len(objs))
-            if len(batch_sizes) == 1:
-                raise OperationalError('database is locked')
-            return real_bulk_create(objs, **kwargs)
-
-        for i in range(8):
-            logger.enqueue(self._payload(path=f'/kilit{i}'))
-
-        with mock.patch.object(ActivityLog.objects, 'bulk_create', flaky), \
-                mock.patch.object(logger, '_RETRY_SECONDS', 0.01):
-            logger.flush_now()
-
-        self.assertEqual(ActivityLog.objects.filter(path__startswith='/kilit').count(), 8)
-        self.assertEqual(batch_sizes, [8, 8])
-
-    def test_row_level_error_still_splits_the_batch(self):
-        for i in range(4):
-            logger.enqueue(self._payload(path=f'/iyi{i}'))
-        logger.enqueue(self._payload(path='/kotu', user_id=999999))
-        logger.flush_now()
-
-        self.assertEqual(ActivityLog.objects.filter(path__startswith='/iyi').count(), 4)
-        self.assertFalse(ActivityLog.objects.filter(path='/kotu').exists())
-
-    def test_bot_flag_is_computed_by_the_writer(self):
-        logger.enqueue(self._payload(path='/bot', user_agent='Mozilla/5.0 (compatible; bingbot/2.0)'))
-        logger.enqueue(self._payload(path='/insan', user_agent='Mozilla/5.0 (X11; Linux x86_64)'))
-        logger.flush_now()
-
-        self.assertTrue(ActivityLog.objects.get(path='/bot').is_bot)
-        self.assertFalse(ActivityLog.objects.get(path='/insan').is_bot)
-
-    def test_view_exception_is_logged_as_server_error(self):
-        from logs.middleware import ActivityLogMiddleware
-
-        def boom(request):
-            raise RuntimeError('patladı')
-
-        mw = ActivityLogMiddleware(boom)
-        request = self._request('/patlak')
-
-        with self.assertRaises(RuntimeError):
-            mw(request)
-        logger.flush_now()
-
-        row = ActivityLog.objects.get(path='/patlak')
-        self.assertEqual(row.status_code, 500)
-
-    @staticmethod
-    def _request(path):
-        from django.test import RequestFactory
-        return RequestFactory().get(path)
-
-    def test_middleware_survives_a_write_failure_pause(self):
-        from logs.middleware import ActivityLogMiddleware
-
-        logger._paused_until = logger.time.monotonic() + 3600
-        try:
-            self.assertFalse(logger.is_enabled())
-            self.assertTrue(logger.is_configured())
-            ActivityLogMiddleware(lambda r: None)
-        finally:
-            logger._paused_until = 0.0
-
-
-@override_settings(ACTIVITY_LOG_ENABLED=True, ACTIVITY_LOG_FLUSH_SECONDS=0.05)
-class ActivityLogStaffTests(TransactionTestCase):
+class ActivityLogStaffTests(TestCase):
     PASSWORD = 'Cok-Gizli-1234'
 
-    def setUp(self):
-        ActivityLog.objects.all().delete()
-
-    def tearDown(self):
-        logger.flush_now()
-        ActivityLog.objects.all().delete()
-
     def _paths(self):
-        logger.flush_now()
         return set(ActivityLog.objects.values_list('path', flat=True))
 
     def test_staff_requests_are_not_logged(self):
@@ -657,6 +405,13 @@ class ActivityLogStaffTests(TransactionTestCase):
         self.client.post('/api/logout')
         self.assertEqual(self._paths(), set())
 
+    def test_staff_logout_from_the_admin_is_not_logged(self):
+        staff = User.objects.create_user(username='personel', password=self.PASSWORD, is_staff=True)
+        self.client.force_login(staff)
+        response = self.client.post(reverse('admin:logout'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self._paths(), set())
+
     def test_failed_login_to_a_staff_account_is_logged(self):
         User.objects.create_user(username='personel', password=self.PASSWORD, is_staff=True)
         with mock.patch('accounts.views.passed_turnstile', return_value=True):
@@ -665,7 +420,6 @@ class ActivityLogStaffTests(TransactionTestCase):
                 data={'username': 'personel', 'password': 'yanlis'},
                 content_type='application/json',
             )
-        logger.flush_now()
         row = ActivityLog.objects.get(path='/api/login')
         self.assertEqual(row.action, 'login_failed')
 
@@ -676,19 +430,11 @@ class ActivityLogStaffTests(TransactionTestCase):
         self.assertEqual(self._paths(), {'/api/profile'})
 
 
-@override_settings(ACTIVITY_LOG_ENABLED=True, ACTIVITY_LOG_FLUSH_SECONDS=0.05)
-class BannedIPTests(TransactionTestCase):
+class BannedIPTests(TestCase):
     PASSWORD = 'Cok-Gizli-1234'
 
     def setUp(self):
         cache.clear()
-        invalidate_banned_ips()
-        ActivityLog.objects.all().delete()
-
-    def tearDown(self):
-        logger.flush_now()
-        ActivityLog.objects.all().delete()
-        invalidate_banned_ips()
 
     def _get_from(self, ip, path='/'):
         return self.client.get(path, headers={'cf-connecting-ip': ip})
@@ -711,7 +457,6 @@ class BannedIPTests(TransactionTestCase):
     def test_refused_request_is_logged_as_blocked(self):
         BannedIP.objects.create(ip='5.6.7.8')
         self._get_from('5.6.7.8', '/api/words')
-        logger.flush_now()
 
         row = ActivityLog.objects.get()
         self.assertEqual(row.action, 'blocked')
@@ -728,19 +473,7 @@ class BannedIPTests(TransactionTestCase):
         ban.delete()
         self.assertEqual(self._get_from('5.6.7.8').status_code, 200)
 
-    def test_other_workers_pick_up_bans_after_the_refresh_interval(self):
-        from logs import middleware
-
-        self.assertEqual(self._get_from('5.6.7.8').status_code, 200)
-        BannedIP.objects.bulk_create([BannedIP(ip='5.6.7.8')])
-        self.assertEqual(self._get_from('5.6.7.8').status_code, 200)
-
-        with mock.patch.object(middleware, 'BANNED_IPS_REFRESH_SECONDS', 0):
-            self.assertEqual(self._get_from('5.6.7.8').status_code, 403)
-
     def test_scanner_paths_are_recognised(self):
-        from core.http import is_scanner_path
-
         for path in ('/wp-admin/css/colors/midnight/', '/wp-admin/js/widgets/',
                      '/wp-good.php', '/index/function.php', '/xmlrpc.php',
                      '/index.php/x', '/.env', '/.git/config', '/WP-LOGIN.PHP',
@@ -751,9 +484,6 @@ class BannedIPTests(TransactionTestCase):
             self.assertFalse(is_scanner_path(path), path)
 
     def test_scanner_request_bans_the_ip_for_a_week(self):
-        from datetime import timedelta
-        from django.utils import timezone
-
         self.assertEqual(self._get_from('5.6.7.8', '/wp-admin/js/widgets/').status_code, 403)
 
         ban = BannedIP.objects.get(ip='5.6.7.8')
@@ -764,7 +494,6 @@ class BannedIPTests(TransactionTestCase):
 
     def test_scanner_request_is_logged_as_blocked_bot(self):
         self._get_from('5.6.7.8', '/wp-good.php')
-        logger.flush_now()
 
         row = ActivityLog.objects.get(path='/wp-good.php')
         self.assertEqual(row.action, 'blocked')
@@ -788,9 +517,6 @@ class BannedIPTests(TransactionTestCase):
         self.assertFalse(BannedIP.objects.exists())
 
     def test_expired_ban_is_not_enforced_and_is_renewed_on_next_scan(self):
-        from datetime import timedelta
-        from django.utils import timezone
-
         BannedIP.objects.create(ip='5.6.7.8', expires_at=timezone.now() - timedelta(minutes=1))
         self.assertEqual(self._get_from('5.6.7.8').status_code, 200)
 
@@ -804,11 +530,7 @@ class BannedIPTests(TransactionTestCase):
         self.assertIsNone(BannedIP.objects.get(ip='5.6.7.8').expires_at)
 
     def test_admin_action_makes_an_existing_ban_permanent(self):
-        from datetime import timedelta
-        from django.utils import timezone
-
         self._get_from('5.6.7.8')
-        logger.flush_now()
         row = ActivityLog.objects.get(ip='5.6.7.8')
         BannedIP.objects.create(ip='5.6.7.8', expires_at=timezone.now() - timedelta(days=1))
 
@@ -889,7 +611,6 @@ class BannedIPTests(TransactionTestCase):
         self._pass_challenge('5.6.7.8', verifier=_turnstile_fail)
         self._pass_challenge('5.6.7.8')
         self._get_from('5.6.7.8', '/sozcuk/deneme/')
-        logger.flush_now()
 
         actions = list(
             ActivityLog.objects.filter(ip='5.6.7.8').order_by('id').values_list('action', 'detail')
@@ -913,7 +634,6 @@ class BannedIPTests(TransactionTestCase):
     def test_admin_action_bans_the_selected_ips(self):
         self._get_from('5.6.7.8')
         self._get_from('9.9.9.9')
-        logger.flush_now()
         row = ActivityLog.objects.get(ip='5.6.7.8')
 
         self._login_admin()
@@ -930,7 +650,6 @@ class BannedIPTests(TransactionTestCase):
 
     def test_admin_action_does_not_ban_your_own_ip(self):
         self.client.get('/')
-        logger.flush_now()
         row = ActivityLog.objects.get()
 
         self._login_admin()
@@ -954,21 +673,12 @@ class BannedIPTests(TransactionTestCase):
         self.assertEqual(self._get_from('5.6.7.8').status_code, 403)
 
 
-@override_settings(ACTIVITY_LOG_ENABLED=True, ACTIVITY_LOG_FLUSH_SECONDS=0.05)
-class ActivityLogPruneTests(TransactionTestCase):
+class ActivityLogPruneTests(TestCase):
     def setUp(self):
-        from datetime import timedelta
-        from django.utils import timezone
-
-        ActivityLog.objects.all().delete()
         now = timezone.now()
         ActivityLog.objects.create(path='/cok-eski', timestamp=now - timedelta(days=90))
         ActivityLog.objects.create(path='/eski', timestamp=now - timedelta(days=10))
         ActivityLog.objects.create(path='/yeni')
-
-    def tearDown(self):
-        logger.flush_now()
-        ActivityLog.objects.all().delete()
 
     def _paths(self):
         return set(ActivityLog.objects.values_list('path', flat=True))
@@ -976,16 +686,6 @@ class ActivityLogPruneTests(TransactionTestCase):
     def _login_admin(self):
         admin_user = User.objects.create_superuser(username='patron', email='', password='Cok-Gizli-1234')
         self.client.force_login(admin_user)
-
-    def test_writer_does_not_prune_on_its_own(self):
-        logger.enqueue({
-            'timestamp': ActivityLog.objects.get(path='/yeni').timestamp,
-            'action': 'page_view', 'user_id': None, 'username': '', 'ip': '1.2.3.4',
-            'method': 'GET', 'path': '/kuyruktan', 'query': '', 'status_code': 200,
-            'duration_ms': 1, 'detail': '', 'user_agent': '',
-        })
-        logger.flush_now()
-        self.assertIn('/cok-eski', self._paths())
 
     def test_prune_page_previews_without_deleting(self):
         self._login_admin()
@@ -1016,11 +716,20 @@ class ActivityLogPruneTests(TransactionTestCase):
         self.assertEqual(len(self._paths()), 3)
 
     def test_zero_days_deletes_everything(self):
-        deleted, finished = logger.prune_logs(0)
-        self.assertEqual((deleted, finished), (3, True))
+        self._login_admin()
+        self.client.post(reverse('admin:logs_activitylog_prune'), {'days': 0})
         self.assertEqual(self._paths(), set())
 
-    def test_time_limit_stops_between_chunks(self):
-        deleted, finished = logger.prune_logs(0, chunk=1, max_seconds=0)
-        self.assertEqual((deleted, finished), (1, False))
-        self.assertEqual(ActivityLog.objects.count(), 2)
+    def test_prune_command_deletes_old_rows(self):
+        call_command('prune_activity_logs', '--days', '30', verbosity=0)
+        self.assertEqual(self._paths(), {'/eski', '/yeni'})
+
+    def test_prune_command_dry_run_deletes_nothing(self):
+        output = StringIO()
+        call_command('prune_activity_logs', '--days', '30', '--dry-run', stdout=output)
+        self.assertIn('30 günden eski 1 kayıt', output.getvalue())
+        self.assertEqual(self._paths(), {'/cok-eski', '/eski', '/yeni'})
+
+    def test_prune_command_requires_days(self):
+        with self.assertRaises(CommandError):
+            call_command('prune_activity_logs', verbosity=0)
