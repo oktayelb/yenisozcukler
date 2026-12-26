@@ -6,3 +6,4 @@ from .middleware import *     # noqa: F401,F403
 from .rest import *           # noqa: F401,F403
 from .security import *       # noqa: F401,F403
 from .static import *         # noqa: F401,F403
+from .telegram import *       # noqa: F401,F403

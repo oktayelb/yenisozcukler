@@ -6,8 +6,8 @@ from django.shortcuts import render
 
 from category.models import Category
 from logs.logger import log_activity
-from notifications.models import Notification
 from words.models import REJECTION_REASONS, Word
+from words.moderation import reject_word
 
 ANONYMOUS_AUTHOR = 'Anonim'
 CUSTOM_REASON_VALUE = '__custom__'
@@ -53,19 +53,8 @@ def reject_words(modeladmin, request, queryset):
         modeladmin.message_user(request, "Rejection reason cannot be empty.", level=messages.WARNING)
         return HttpResponseRedirect(request.get_full_path())
 
-    notifications = []
     for word in words:
-        word.status = 'rejected'
-        word.rejection_reason = reason
-        word.save(update_fields=['status', 'rejection_reason'])
-        if word.user:
-            notifications.append(Notification(
-                recipient=word.user,
-                notification_type='word_rejected',
-                word=word,
-                message=reason,
-            ))
-    Notification.objects.bulk_create(notifications)
+        reject_word(word, reason)
 
     log_activity(request, 'admin_word_action', detail=f'Reddedildi ({len(words)}): {reason}')
     modeladmin.message_user(request, f"{len(words)} word(s) rejected.")

@@ -17,6 +17,30 @@ pip install -r requirements-dev.txt
 pre-commit install
 ```
 
+## Telegram ile onay
+
+Yeni sözcükler Telegram'a gelir; mesajdaki düğmelerle onaylanır veya reddedilir. Kurmak için:
+
+1. [@BotFather](https://t.me/BotFather) ile bir bot oluşturun ve bota bir mesaj yazın.
+2. `https://api.telegram.org/bot<TOKEN>/getUpdates` adresini açıp `chat` içindeki `id` değerini alın.
+3. `.env` dosyasına üç değeri ekleyin. Sonuncusu için `openssl rand -hex 32` çıktısını kullanın:
+
+   ```
+   TELEGRAM_BOT_TOKEN=
+   TELEGRAM_CHAT_ID=
+   TELEGRAM_WEBHOOK_SECRET=
+   ```
+
+4. Siteyi yeniden başlatıp botu bağlayın. Sohbete bir deneme mesajı gelmelidir:
+
+   ```bash
+   python manage.py set_telegram_webhook https://yenisozcukler.com
+   ```
+
+Düğmeler çalışmazsa `https://api.telegram.org/bot<TOKEN>/getWebhookInfo` adresindeki `last_error_message` sebebini gösterir.
+
+`DEBUG` açıkken mesaj gönderilmez; düğmeler her zaman canlı siteye bağlıdır.
+
 ## Tavsiyeleriniz 
 
 Sitenin UI ve UX kısmının büyük gelişime ihtiyacı var. Bu konuda bir fikriniz varsa lütfen paylaşınız.

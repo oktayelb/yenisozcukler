@@ -664,6 +664,17 @@ class AddWordTransactionTests(TransactionTestCase):
             self.assertEqual(self._add_word().status_code, 200)
         self.assertEqual(in_transaction, [False])
 
+    def test_telegram_message_is_sent_outside_transaction(self):
+        in_transaction = []
+
+        def fake_send(word):
+            in_transaction.append(connection.in_atomic_block)
+
+        with patch('words.views.words.passed_turnstile', return_value=True):
+            with patch('words.views.words.send_word', side_effect=fake_send):
+                self.assertEqual(self._add_word().status_code, 200)
+        self.assertEqual(in_transaction, [False])
+
     def test_word_is_not_saved_when_its_vote_fails(self):
         self.client.force_login(User.objects.create_user(username='writer', password='pass123'))
         with patch('words.views.words.Vote.objects.create', side_effect=IntegrityError):

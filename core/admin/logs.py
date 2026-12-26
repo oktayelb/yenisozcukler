@@ -31,6 +31,7 @@ ACTION_COLORS = {
     'password_change': '#ad1457',
     'username_change': '#ad1457',
     'admin_word_action': '#4527a0',
+    'telegram': '#0277bd',
     'admin': '#37474f',
     'api': '#90a4ae',
     'page_view': '#b0bec5',

@@ -10,6 +10,7 @@ urlpatterns = [
     path('', include('comments.urls')),
     path('', include('votes.urls')),
     path('', include('notifications.urls')),
+    path('', include('telegram_bot.urls')),
     path('', include('logs.urls')),
     path('', include('core.urls')),
 ]
