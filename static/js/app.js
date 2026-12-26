@@ -35,9 +35,9 @@ document.addEventListener('DOMContentLoaded', () => {
     fetchCategories();
     setupWordIndex();
 
-    fetchWords(state.currentPage);
-
     initRouter();
+
+    fetchWords(state.currentPage);
 });
 
 function setupAllEventListeners() {
