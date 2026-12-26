@@ -52,6 +52,10 @@ export async function apiRequest(url, method = 'GET', body = null) {
     return data;
 }
 
+export function normalizeForSearch(text) {
+    return (text || '').toLocaleLowerCase('tr-TR');
+}
+
 export function updateCount(field) {
     const count = field.value.length;
     document.getElementById('charCount').innerText = `${count} / 300`;

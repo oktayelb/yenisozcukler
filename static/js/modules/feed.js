@@ -1,5 +1,5 @@
 import { state, ITEMS_PER_PAGE } from './state.js';
-import { apiRequest, updatePageMeta } from './utils.js';
+import { apiRequest, normalizeForSearch, updatePageMeta } from './utils.js';
 import { createCardElement } from './cards.js';
 import { toggleContributionForm } from './form.js';
 
@@ -14,7 +14,7 @@ export async function fetchWords(page) {
         url += `&tag=${state.activeCategorySlug}`;
     }
     if (state.currentSearchQuery) {
-        url += `&search=${encodeURIComponent(state.currentSearchQuery)}`;
+        url += `&search=${encodeURIComponent(normalizeForSearch(state.currentSearchQuery))}`;
     }
 
     if (page === 1) {

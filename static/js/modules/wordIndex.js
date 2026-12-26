@@ -1,4 +1,4 @@
-import { apiRequest } from './utils.js';
+import { apiRequest, normalizeForSearch } from './utils.js';
 import { navigateTo } from './router.js';
 
 const TURKISH_LETTERS = [
@@ -106,10 +106,6 @@ function findMatchingEntries(query) {
         const definition = normalizeForSearch(entry.definition);
         return word.includes(normalizedQuery) || definition.includes(normalizedQuery);
     });
-}
-
-function normalizeForSearch(text) {
-    return (text || '').toLocaleLowerCase('tr-TR');
 }
 
 function updateCounts(matchCount) {
