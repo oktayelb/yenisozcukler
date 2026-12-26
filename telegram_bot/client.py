@@ -6,7 +6,7 @@ from django.conf import settings
 logger = logging.getLogger(__name__)
 
 API_URL = 'https://api.telegram.org'
-TIMEOUT_SECONDS = 5
+TIMEOUT_SECONDS = 3
 
 
 def call(method, params):

@@ -107,6 +107,24 @@ class NewWordMessageTests(TelegramTestCase):
         self.assertTrue(Word.objects.filter(word='gözaydın').exists())
         self.assertNotIn('bot-anahtari', ''.join(logs.output))
 
+    def test_word_is_saved_when_the_bot_breaks(self):
+        self.telegram.side_effect = RuntimeError
+        with self.assertLogs('telegram_bot.messages', level='ERROR'):
+            response = self._submit()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Word.objects.filter(word='gözaydın').count(), 1)
+
+    def test_word_is_saved_when_telegram_answers_nonsense(self):
+        self.telegram.return_value.json.return_value = ['beklenmeyen']
+        with self.assertLogs('telegram_bot.messages', level='ERROR'):
+            self.assertEqual(self._submit().status_code, 200)
+
+    @override_settings(DEBUG=True)
+    def test_nothing_is_sent_in_development(self):
+        self.assertEqual(self._submit().status_code, 200)
+        self.telegram.assert_not_called()
+
     @override_settings(TELEGRAM_BOT_TOKEN='')
     def test_nothing_is_sent_without_a_token(self):
         self.assertEqual(self._submit().status_code, 200)
@@ -194,6 +212,11 @@ class DecisionTests(TelegramTestCase):
         self.word.delete()
         self.assertEqual(self._press(f'approve:{word_id}').status_code, 200)
         self.assertIn('silinmiş', self._sent('editMessageText')[0]['text'])
+
+    def test_broken_update_is_logged_and_changes_nothing(self):
+        with self.assertLogs('telegram_bot.views', level='ERROR'):
+            self.assertEqual(self._press(f'reject:{self.word.id}:99').status_code, 200)
+        self.assertEqual(self._word_status(), 'pending')
 
     def test_decision_is_written_to_the_activity_log(self):
         self._press(f'approve:{self.word.id}')

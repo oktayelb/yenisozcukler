@@ -1,3 +1,5 @@
+import logging
+
 from django.conf import settings
 from django.db import transaction
 from django.utils.crypto import constant_time_compare
@@ -12,6 +14,8 @@ from words.moderation import reject_word
 
 from . import client, messages
 
+logger = logging.getLogger(__name__)
+
 
 @ratelimit(key='ip', rate='60/m', method='POST')
 @api_view(['POST'])
@@ -20,13 +24,20 @@ def receive(request):
     if not has_valid_secret(request):
         return Response({'success': False, 'error': 'Geçersiz istek.'}, status=403)
 
+    try:
+        handle_update(request)
+    except Exception:
+        logger.exception('Telegram update could not be handled')
+    return Response({'success': True})
+
+
+def handle_update(request):
     button_press = request.data.get('callback_query')
     message = request.data.get('message')
     if button_press and is_moderator_chat(button_press['message']['chat']):
         handle_button_press(request, button_press)
     elif message and is_moderator_chat(message['chat']):
         handle_reply(request, message)
-    return Response({'success': True})
 
 
 def has_valid_secret(request):

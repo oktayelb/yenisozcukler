@@ -1,3 +1,4 @@
+import logging
 import re
 
 from django.conf import settings
@@ -6,14 +7,20 @@ from words.models import REJECTION_REASONS, Word
 
 from . import client
 
+logger = logging.getLogger(__name__)
+
 MAX_REASON_LENGTH = 300
 NO_BUTTONS = {'inline_keyboard': []}
 REASON_PROMPT_REFERENCE = re.compile(r'#(\d+)-(\d+)$')
 
 
 def send_word(word):
-    if settings.TELEGRAM_BOT_TOKEN:
+    if settings.DEBUG or not settings.TELEGRAM_BOT_TOKEN:
+        return
+    try:
         client.send_message(word_text(word), decision_buttons(word))
+    except Exception:
+        logger.exception('Telegram message for word #%s was not sent', word.id)
 
 
 def refresh_word(word_id, message_id, show_reasons=False):

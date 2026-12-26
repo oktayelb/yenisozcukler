@@ -39,6 +39,8 @@ Yeni sözcükler Telegram'a gelir; mesajdaki düğmelerle onaylanır veya redded
 
 Düğmeler çalışmazsa `https://api.telegram.org/bot<TOKEN>/getWebhookInfo` adresindeki `last_error_message` sebebini gösterir.
 
+`DEBUG` açıkken mesaj gönderilmez; düğmeler her zaman canlı siteye bağlıdır.
+
 ## Tavsiyeleriniz 
 
 Sitenin UI ve UX kısmının büyük gelişime ihtiyacı var. Bu konuda bir fikriniz varsa lütfen paylaşınız.
