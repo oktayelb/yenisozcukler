@@ -61,6 +61,34 @@ class WordSlugTests(TestCase):
         self.assertEqual(self._create_word().slug, 'cagri2')
 
 
+class ForeignWordTests(TestCase):
+
+    def setUp(self):
+        self.word = _make_approved_word()
+
+    def test_foreign_word_is_not_sent_to_visitors(self):
+        Word.objects.filter(pk=self.word.pk).update(foreign_word='stalker')
+
+        for url in (
+            reverse('get_words'),
+            reverse('get_word_by_slug', args=[self.word.slug]),
+            f'/sozcuk/{self.word.slug}/',
+        ):
+            self.assertNotContains(self.client.get(url), 'stalker')
+
+    def test_admin_can_fill_it_in(self):
+        self.client.force_login(User.objects.create_superuser(username='yonetici', password='pass123'))
+
+        self.client.post(reverse('admin:words_word_change', args=[self.word.pk]), {
+            'word': self.word.word, 'slug': self.word.slug, 'definition': self.word.definition,
+            'example': self.word.example, 'etymology': self.word.etymology, 'foreign_word': ' Spoiler ',
+            'status': 'approved', 'score': 0,
+        })
+
+        self.word.refresh_from_db()
+        self.assertEqual(self.word.foreign_word, 'spoiler')
+
+
 class ChangeAuthorAdminActionTests(TestCase):
 
     def setUp(self):
@@ -166,6 +194,11 @@ class WordCreateSerializerTests(TestCase):
         s = WordCreateSerializer(data=self._valid_data(etymology=''))
         self.assertFalse(s.is_valid())
         self.assertIn('etymology', s.errors)
+
+    def test_visitors_cannot_send_a_foreign_word(self):
+        s = WordCreateSerializer(data=self._valid_data(foreign_word='spoiler'))
+        self.assertTrue(s.is_valid(), s.errors)
+        self.assertEqual(s.save().foreign_word, '')
 
     def test_category_ids_accepted(self):
         s = WordCreateSerializer(data=self._valid_data(category_ids=[self.category.id]))

@@ -40,6 +40,10 @@ class Word(models.Model):
     definition = models.CharField(max_length=300)
     example = models.CharField(max_length=200, default="")
     etymology = models.CharField(max_length=200, default="")
+    foreign_word = models.CharField(
+        max_length=60, blank=True, default='', db_index=True,
+        help_text='Bu sözcüğün karşıladığı yabancı sözcük, örneğin "spoiler". Sitede gösterilmez.',
+    )
 
     ip_address = models.GenericIPAddressField(null=True, blank=True)
 

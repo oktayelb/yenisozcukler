@@ -5,6 +5,7 @@ from django.http import HttpResponseRedirect
 from django.shortcuts import render
 
 from category.models import Category
+from core.text import foreign_lower
 from logs.logger import log_activity
 from words.models import REJECTION_REASONS, Word
 from words.moderation import reject_word
@@ -112,7 +113,11 @@ class CategoryAdmin(admin.ModelAdmin):
 class WordAdmin(admin.ModelAdmin):
     actions = [make_approved, make_pending, reject_words, change_author]
 
-    list_display = ('word', 'status', 'score', 'user', 'timestamp')
+    list_display = ('word', 'foreign_word', 'status', 'score', 'user', 'timestamp')
     list_filter = ('status', 'categories', 'timestamp')
-    search_fields = ('word', 'definition', 'user__username')
+    search_fields = ('word', 'foreign_word', 'definition', 'user__username')
     filter_horizontal = ('categories',)
+
+    def save_model(self, request, obj, form, change):
+        obj.foreign_word = foreign_lower(obj.foreign_word.strip())
+        super().save_model(request, obj, form, change)
