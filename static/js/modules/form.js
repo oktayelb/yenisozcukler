@@ -1,7 +1,7 @@
 import { state, isUserLoggedIn } from './state.js';
 import { apiRequest, showCustomAlert, updateCount } from './utils.js';
 import { getTurnstileToken, resetTurnstile, startTurnstileCheck, waitForTurnstileCheck } from './turnstile.js';
-import { playLetterAnimation } from './letter.js';
+import { playSendAnimation } from './sendAnimations/index.js';
 
 const CONTRIBUTION_DRAFT_KEY = 'contributionFormDraft';
 const CONTRIBUTION_DRAFT_FIELDS = {
@@ -195,7 +195,7 @@ export async function submitWord() {
         });
 
         clearContributionForm();
-        await playLetterAnimation(document.getElementById('contributionForm'), {
+        await playSendAnimation(document.getElementById('contributionForm'), {
             inputWord: w,
             inputDef: d,
             inputExample: ex,

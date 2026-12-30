@@ -1,3 +1,5 @@
+import { play } from './play.js';
+
 const LETTER_MARKUP = `
     <div class="letter-shadow"></div>
 
@@ -47,8 +49,6 @@ const LETTER_MARKUP = `
 const FLIGHT_STEPS = 40;
 
 export async function playLetterAnimation(form, fieldTexts) {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
     const title = document.getElementById('mainTitle');
     const letter = createLetter(form, fieldTexts);
 
@@ -63,10 +63,6 @@ export async function playLetterAnimation(form, fieldTexts) {
 
     letter.remove();
     play(title, { scale: [1, 1.04, 1] }, { duration: 420, easing: 'ease-out' });
-}
-
-function play(element, keyframes, options) {
-    return element.animate(keyframes, { fill: 'both', ...options }).finished;
 }
 
 function createLetter(form, fieldTexts) {

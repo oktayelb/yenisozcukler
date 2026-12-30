@@ -6,6 +6,7 @@
 
 @import 'modals.css';
 @import 'word-index.css';
-@import 'letter.css';
+@import 'send-animations/form.css';
+@import 'send-animations/letter.css';
 
 @import 'responsive.css';

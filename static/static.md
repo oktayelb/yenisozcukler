@@ -15,7 +15,8 @@ All stylesheets are imported through `style.css` in cascade order.
 | **layout.css** | Structural skeleton: body defaults, scrollbar styling, `.app-wrapper` max-width (1200px), header, and top app bar layout. |
 | **components.css** | Reusable UI elements: `.spinner`, `.word-card` (hover/animation states), buttons, form inputs, sort bar, category pills, vote controls, filter banners, notification alerts, and the contribution form. |
 | **modals.css** | All modal/overlay styles: `.modal-backdrop`, `.auth-box`, `.about-box`, profile/edit-profile/my-words modals, and comment detail view (`.full-comment-view`). Scale/fade transitions. |
-| **letter.css** | The index card, envelope and wax seal shown while a word is being sent. |
+| **send-animations/form.css** | Dims the contribution form while a send animation plays (`.is-sending`). Shared by all send animations. |
+| **send-animations/letter.css** | The index card, envelope and wax seal of the letter animation. |
 | **admin-color-scheme.css** | Color scheme form in the admin panel: preset gallery and preview windows. Not loaded by the site. |
 | **responsive.css** | Media queries for screens <= 900px. Adjusts form layouts, header sizing, modal dimensions, card spacing, and button sizes for mobile. |
 
@@ -48,9 +49,18 @@ All stylesheets are imported through `style.css` in cascade order.
 | **cards.js** | Builds a complete word card DOM element: title, etymology, definition, example, category tags, author badge, comment count hint, and floating vote controls. Binds click handlers that open comment view, profile, or tag filter. |
 | **feed.js** | Fetches paginated word list from `/api/words` with sort/filter/search params. Manages the "Load More" button, search input debounce, category filter banner, and the contribution form focus shortcut. Uses `cards.js` to render each word. |
 | **form.js** | Contribution form expand/collapse toggle, and word submission to `/api/word` (with validation). |
-| **letter.js** | Animation played after a successful submit: the field texts land on a card, the card goes into an envelope, and the sealed envelope flies to the site title. Skipped when the visitor prefers reduced motion. |
+| **sendAnimations/index.js** | Plays one random animation from `SEND_ANIMATIONS` after a successful submit. Skipped when the visitor prefers reduced motion. |
+| **sendAnimations/play.js** | `play(element, keyframes, options)`: runs one step of an animation and resolves when it ends. |
+| **sendAnimations/letter.js** | The field texts land on a card, the card goes into an envelope, and the sealed envelope flies to the site title. |
 | **comments.js** | Opens the full-screen comment detail view for a word. Loads paginated comments from `/api/comments/{id}`, renders each with author badge and vote controls, and handles new comment submission. |
 | **profile.js** | Profile modal (stats: word count, comment count, total score), "My Words" modal (fetches user's words and renders them as cards), edit profile modal (username change via `/api/username`, password change via `/api/password`). |
+
+### Adding a send animation
+
+1. Create `sendAnimations/<name>.js` with an async function that takes `(form, fieldTexts)`. `fieldTexts` maps each input id (`inputWord`, `inputDef`, `inputExample`, `inputEtymology`) to its text; the inputs themselves are already empty.
+2. Resolve when the animation is over, with every added element and the `is-sending` class removed.
+3. Put its styles in `css/send-animations/<name>.css` and import the file in `style.css`.
+4. Add the function to `SEND_ANIMATIONS` in `sendAnimations/index.js`.
 
 ---
 
@@ -70,7 +80,7 @@ app.js
  ├── voting ─────────> state, utils, auth
  ├── cards ──────────> utils, voting, comments, profile, router
  ├── feed ───────────> state, utils, cards, form
- ├── form ───────────> state, utils, turnstile, letter
+ ├── form ───────────> state, utils, turnstile, sendAnimations
  ├── turnstile ──────> state, utils
  ├── example ────────> state, utils, modal
  ├── comments ───────> state, utils, voting, auth, profile
