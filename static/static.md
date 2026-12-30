@@ -13,8 +13,9 @@ All stylesheets are imported through `style.css` in cascade order.
 | **style.css** | Master stylesheet. Only file referenced in HTML. Imports all others in order: variables -> layout -> components -> modals -> responsive. |
 | **variables.css** | CSS custom properties: fonts (`--font-heading`, `--font-body`), spacing, z-index layers (1-9999), and shadows. The scheme colors are not here: `color_schemes/palette.py` builds them and every page carries them in `<style id="colorScheme">`, so a color change never waits for a cached file. |
 | **layout.css** | Structural skeleton: body defaults, scrollbar styling, `.app-wrapper` max-width (1200px), header, and top app bar layout. |
-| **components.css** | Reusable UI elements: `.spinner`, `.word-card` (hover/animation states), buttons, form inputs, sort bar, category pills, vote controls, filter banners, notification alerts, contribution form, and the envelope submit animation. |
+| **components.css** | Reusable UI elements: `.spinner`, `.word-card` (hover/animation states), buttons, form inputs, sort bar, category pills, vote controls, filter banners, notification alerts, and the contribution form. |
 | **modals.css** | All modal/overlay styles: `.modal-backdrop`, `.auth-box`, `.about-box`, profile/edit-profile/my-words modals, and comment detail view (`.full-comment-view`). Scale/fade transitions. |
+| **letter.css** | The index card, envelope and wax seal shown while a word is being sent. |
 | **admin-color-scheme.css** | Color scheme form in the admin panel: preset gallery and preview windows. Not loaded by the site. |
 | **responsive.css** | Media queries for screens <= 900px. Adjusts form layouts, header sizing, modal dimensions, card spacing, and button sizes for mobile. |
 
@@ -46,7 +47,8 @@ All stylesheets are imported through `style.css` in cascade order.
 | **voting.js** | Creates vote button UI (thumbs up/down + score) for word and comment cards. Implements optimistic UI updates with 500ms debounce before sending the actual API request. Rolls back on failure. |
 | **cards.js** | Builds a complete word card DOM element: title, etymology, definition, example, category tags, author badge, comment count hint, and floating vote controls. Binds click handlers that open comment view, profile, or tag filter. |
 | **feed.js** | Fetches paginated word list from `/api/words` with sort/filter/search params. Manages the "Load More" button, search input debounce, category filter banner, and the contribution form focus shortcut. Uses `cards.js` to render each word. |
-| **form.js** | Contribution form expand/collapse toggle, word submission to `/api/word` (with validation), and the envelope fly-away animation that plays on successful submit. |
+| **form.js** | Contribution form expand/collapse toggle, and word submission to `/api/word` (with validation). |
+| **letter.js** | Animation played after a successful submit: the field texts land on a card, the card goes into an envelope, and the sealed envelope flies to the site title. Skipped when the visitor prefers reduced motion. |
 | **comments.js** | Opens the full-screen comment detail view for a word. Loads paginated comments from `/api/comments/{id}`, renders each with author badge and vote controls, and handles new comment submission. |
 | **profile.js** | Profile modal (stats: word count, comment count, total score), "My Words" modal (fetches user's words and renders them as cards), edit profile modal (username change via `/api/username`, password change via `/api/password`). |
 
@@ -68,7 +70,7 @@ app.js
  ├── voting ─────────> state, utils, auth
  ├── cards ──────────> utils, voting, comments, profile, router
  ├── feed ───────────> state, utils, cards, form
- ├── form ───────────> state, utils, turnstile
+ ├── form ───────────> state, utils, turnstile, letter
  ├── turnstile ──────> state, utils
  ├── example ────────> state, utils, modal
  ├── comments ───────> state, utils, voting, auth, profile
