@@ -1,20 +1,20 @@
 {% load static color_schemes %}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Yeni Sözcükler - Türkçeye Yeni Sözcükler Türet</title>
-<meta name="description" content="Yeni Türkçe sözcükler türetin, paylaşın ve oylayın. Türk dilinin gelişmesine katkıda bulunun.">
+<title>{{ page_meta.title }}</title>
+<meta name="description" content="{{ page_meta.description }}">
 
-<meta property="og:title" content="Yeni Sözcükler - Türkçeye Yeni Sözcükler Türet">
-<meta property="og:description" content="Yeni Türkçe sözcükler türetin, paylaşın ve oylayın. Türk dilinin gelişmesine katkıda bulunun.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://yenisozcukler.com/">
+<meta property="og:title" content="{{ page_meta.title }}">
+<meta property="og:description" content="{{ page_meta.description }}">
+<meta property="og:type" content="{{ page_meta.type }}">
+<meta property="og:url" content="{{ page_meta.url }}">
 <meta property="og:site_name" content="Yeni Sözcükler">
 
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Yeni Sözcükler - Türkçeye Yeni Sözcükler Türet">
-<meta name="twitter:description" content="Yeni Türkçe sözcükler türetin, paylaşın ve oylayın. Türk dilinin gelişmesine katkıda bulunun.">
+<meta name="twitter:title" content="{{ page_meta.title }}">
+<meta name="twitter:description" content="{{ page_meta.description }}">
 
-<link rel="canonical" href="https://yenisozcukler.com/">
+<link rel="canonical" href="{{ page_meta.url }}">
 {% include 'partials/site_icons.html' %}
 {% include 'partials/site_identity_schema.html' %}
 
