@@ -1,5 +1,6 @@
 import { play } from './play.js';
 import { pointOnCurve } from './curve.js';
+import { offsetToField } from './stage.js';
 
 const LETTER_MARKUP = `
     <div class="letter-shadow"></div>
@@ -105,16 +106,7 @@ async function writeCard(letter) {
 }
 
 function transformToField(line) {
-    const field = document.getElementById(line.dataset.field);
-    const fieldStyle = getComputedStyle(field);
-    const fieldRect = field.getBoundingClientRect();
-    const lineRect = line.getBoundingClientRect();
-
-    const x = fieldRect.left + parseFloat(fieldStyle.paddingLeft) - lineRect.left;
-    const y = fieldRect.top + parseFloat(fieldStyle.paddingTop) - lineRect.top;
-    const sameFontSize = parseFloat(fieldStyle.fontSize) / parseFloat(getComputedStyle(line).fontSize);
-    const sameWidth = fieldRect.width / lineRect.width;
-    const scale = Math.min(sameFontSize, sameWidth);
+    const { x, y, scale } = offsetToField(line);
     return `translate(${x}px, ${y}px) scale(${scale})`;
 }
 
