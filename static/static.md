@@ -16,10 +16,11 @@ All stylesheets are imported through `style.css` in cascade order.
 | **components.css** | Reusable UI elements: `.spinner`, `.word-card` (hover/animation states), buttons, form inputs, sort bar, category pills, vote controls, filter banners, notification alerts, and the contribution form. |
 | **modals.css** | All modal/overlay styles: `.modal-backdrop`, `.auth-box`, `.about-box`, profile/edit-profile/my-words modals, and comment detail view (`.full-comment-view`). Scale/fade transitions. |
 | **send-animations/form.css** | Form states shared by all send animations: `.is-sending` hides the placeholders, `.is-dimmed` fades the form. |
-| **send-animations/stage.css** | Fixed layer that holds the paper plane animation above the page. |
+| **send-animations/stage.css** | Fixed layer that holds the paper plane and dictionary animations above the page. |
 | **send-animations/letter.css** | The index card, envelope and wax seal of the letter animation. |
 | **send-animations/pop-out.css** | The floating words and the small word card of the pop-out animation. |
 | **send-animations/paper-plane.css** | The sheet, its fold lines, the 3D plane and its dotted trail. |
+| **send-animations/dictionary.css** | The 3D book, its pages and cover, and the slip that carries the new word. |
 | **admin-color-scheme.css** | Color scheme form in the admin panel: preset gallery and preview windows. Not loaded by the site. |
 | **responsive.css** | Media queries for screens <= 900px. Adjusts form layouts, header sizing, modal dimensions, card spacing, and button sizes for mobile. |
 
@@ -55,10 +56,11 @@ All stylesheets are imported through `style.css` in cascade order.
 | **sendAnimations/index.js** | Plays one random animation from `SEND_ANIMATIONS` after a successful submit. Skipped when the visitor prefers reduced motion. |
 | **sendAnimations/play.js** | `play(element, keyframes, options)`: runs one step of an animation and resolves when it ends. |
 | **sendAnimations/curve.js** | `pointOnCurve`: position along a curved flight path. |
-| **sendAnimations/stage.js** | Shared steps: build the layer, center it over the form, measure where a line sits in its input, land on the logo. |
+| **sendAnimations/stage.js** | Shared steps: build the layer, center it over the form, measure where a line sits in its input, fly to the logo, land on it. |
 | **sendAnimations/letter.js** | The field texts land on a card, the card goes into an envelope, and the sealed envelope flies to the site title. |
 | **sendAnimations/popOut.js** | The form is pressed down and drops away, its words and selected pills pop out, form a word card the size of the logo, and the card lands on the logo. |
 | **sendAnimations/paperPlane.js** | The texts land on a sheet, the sheet folds into a plane, and the plane loops over the form and flies to the logo. |
+| **sendAnimations/dictionary.js** | The texts gather on a slip, a dictionary opens at the word's first letter, the slip drops between the entries, and the closed book flies to the logo. |
 | **comments.js** | Opens the full-screen comment detail view for a word. Loads paginated comments from `/api/comments/{id}`, renders each with author badge and vote controls, and handles new comment submission. |
 | **profile.js** | Profile modal (stats: word count, comment count, total score), "My Words" modal (fetches user's words and renders them as cards), edit profile modal (username change via `/api/username`, password change via `/api/password`). |
 
