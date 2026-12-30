@@ -1,4 +1,5 @@
 import { play } from './play.js';
+import { pointOnCurve } from './curve.js';
 
 const LETTER_MARKUP = `
     <div class="letter-shadow"></div>
@@ -52,13 +53,13 @@ export async function playLetterAnimation(form, fieldTexts) {
     const title = document.getElementById('mainTitle');
     const letter = createLetter(form, fieldTexts);
 
-    form.classList.add('is-sending');
+    form.classList.add('is-sending', 'is-dimmed');
     await writeCard(letter);
     await bringEnvelope(letter);
     await insertCard(letter);
     await closeFlap(letter);
     await pressSeal(letter);
-    form.classList.remove('is-sending');
+    form.classList.remove('is-sending', 'is-dimmed');
     await flyTo(letter, title);
 
     letter.remove();
@@ -200,11 +201,4 @@ function flightKeyframes(letter, target) {
         });
     }
     return keyframes;
-}
-
-function pointOnCurve(progress, firstControl, secondControl, end) {
-    const remaining = 1 - progress;
-    return 3 * remaining * remaining * progress * firstControl
-        + 3 * remaining * progress * progress * secondControl
-        + progress * progress * progress * end;
 }

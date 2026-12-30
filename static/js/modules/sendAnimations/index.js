@@ -1,14 +1,16 @@
 import { playLetterAnimation } from './letter.js';
+import { playPopOutAnimation } from './popOut.js';
 
 const SEND_ANIMATIONS = [
     playLetterAnimation,
+    playPopOutAnimation,
 ];
 
-export async function playSendAnimation(form, fieldTexts) {
+export async function playSendAnimation(form, fieldTexts, selectedPills) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const playAnimation = pickRandom(SEND_ANIMATIONS);
-    await playAnimation(form, fieldTexts);
+    await playAnimation(form, fieldTexts, selectedPills);
 }
 
 function pickRandom(items) {

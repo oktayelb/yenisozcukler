@@ -15,8 +15,9 @@ All stylesheets are imported through `style.css` in cascade order.
 | **layout.css** | Structural skeleton: body defaults, scrollbar styling, `.app-wrapper` max-width (1200px), header, and top app bar layout. |
 | **components.css** | Reusable UI elements: `.spinner`, `.word-card` (hover/animation states), buttons, form inputs, sort bar, category pills, vote controls, filter banners, notification alerts, and the contribution form. |
 | **modals.css** | All modal/overlay styles: `.modal-backdrop`, `.auth-box`, `.about-box`, profile/edit-profile/my-words modals, and comment detail view (`.full-comment-view`). Scale/fade transitions. |
-| **send-animations/form.css** | Dims the contribution form while a send animation plays (`.is-sending`). Shared by all send animations. |
+| **send-animations/form.css** | Form states shared by all send animations: `.is-sending` hides the placeholders, `.is-dimmed` fades the form. |
 | **send-animations/letter.css** | The index card, envelope and wax seal of the letter animation. |
+| **send-animations/pop-out.css** | The floating words and the small word card of the pop-out animation. |
 | **admin-color-scheme.css** | Color scheme form in the admin panel: preset gallery and preview windows. Not loaded by the site. |
 | **responsive.css** | Media queries for screens <= 900px. Adjusts form layouts, header sizing, modal dimensions, card spacing, and button sizes for mobile. |
 
@@ -51,14 +52,16 @@ All stylesheets are imported through `style.css` in cascade order.
 | **form.js** | Contribution form expand/collapse toggle, and word submission to `/api/word` (with validation). |
 | **sendAnimations/index.js** | Plays one random animation from `SEND_ANIMATIONS` after a successful submit. Skipped when the visitor prefers reduced motion. |
 | **sendAnimations/play.js** | `play(element, keyframes, options)`: runs one step of an animation and resolves when it ends. |
+| **sendAnimations/curve.js** | `pointOnCurve`: position along a curved flight path. |
 | **sendAnimations/letter.js** | The field texts land on a card, the card goes into an envelope, and the sealed envelope flies to the site title. |
+| **sendAnimations/popOut.js** | The form is pressed down and drops away, its words and selected pills pop out, form a word card the size of the logo, and the card lands on the logo. |
 | **comments.js** | Opens the full-screen comment detail view for a word. Loads paginated comments from `/api/comments/{id}`, renders each with author badge and vote controls, and handles new comment submission. |
 | **profile.js** | Profile modal (stats: word count, comment count, total score), "My Words" modal (fetches user's words and renders them as cards), edit profile modal (username change via `/api/username`, password change via `/api/password`). |
 
 ### Adding a send animation
 
-1. Create `sendAnimations/<name>.js` with an async function that takes `(form, fieldTexts)`. `fieldTexts` maps each input id (`inputWord`, `inputDef`, `inputExample`, `inputEtymology`) to its text; the inputs themselves are already empty.
-2. Resolve when the animation is over, with every added element and the `is-sending` class removed.
+1. Create `sendAnimations/<name>.js` with an async function that takes `(form, fieldTexts, selectedPills)`. `fieldTexts` maps each input id (`inputWord`, `inputDef`, `inputExample`, `inputEtymology`) to its text; the inputs themselves are already empty. `selectedPills` holds the category pills that were selected.
+2. Resolve when the animation is over, with every added element and form class removed.
 3. Put its styles in `css/send-animations/<name>.css` and import the file in `style.css`.
 4. Add the function to `SEND_ANIMATIONS` in `sendAnimations/index.js`.
 

@@ -194,13 +194,14 @@ export async function submitWord() {
             cf_turnstile_response: turnstileToken
         });
 
+        const selectedPills = Array.from(document.querySelectorAll('.category-pill.selected'));
         clearContributionForm();
         await playSendAnimation(document.getElementById('contributionForm'), {
             inputWord: w,
             inputDef: d,
             inputExample: ex,
             inputEtymology: et,
-        });
+        }, selectedPills);
 
         showCustomAlert("Sözcük gönderildi (Onay bekleniyor)!");
         resetTurnstile('wordFormTurnstile');

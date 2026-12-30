@@ -8,5 +8,6 @@
 @import 'word-index.css';
 @import 'send-animations/form.css';
 @import 'send-animations/letter.css';
+@import 'send-animations/pop-out.css';
 
 @import 'responsive.css';
