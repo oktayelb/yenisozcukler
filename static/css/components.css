@@ -853,43 +853,10 @@ input:focus, textarea:focus {
 .form-card button[type="submit"]:hover {
     background-color: var(--accent);
     transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(var(--accent-rgb), 0.35);
 }
 .form-card button[type="submit"]:active {
     transform: translateY(-1px) scale(0.97);
     transition-duration: var(--duration-fast);
-}
-
-.submit-flying-text {
-    position: absolute;
-    pointer-events: none;
-    z-index: 10000;
-    color: var(--text-main);
-    font-size: 1.05rem;
-    font-family: var(--font-body);
-    font-weight: 500;
-    white-space: nowrap;
-    will-change: transform, opacity;
-    transform-origin: center center;
-}
-.submit-envelope {
-    position: absolute;
-    pointer-events: none;
-    z-index: 10001;
-    will-change: transform, opacity;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-.submit-envelope svg {
-    display: block;
-    width: 60px;
-    height: 48px;
-    filter: drop-shadow(0 6px 12px rgba(0,0,0,0.2));
-}
-.env-flap {
-    transition: transform 0.3s var(--ease-out-expo);
-    transform-origin: 30px 16px;
 }
 
 .vote-container-floating {

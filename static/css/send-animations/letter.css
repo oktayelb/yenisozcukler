@@ -1,0 +1,160 @@
+.letter {
+    --letter-width: 300px;
+    --letter-height: 190px;
+    --letter-flap-height: 118px;
+    --letter-paper: var(--tag-bg);
+
+    position: fixed;
+    z-index: 10000;
+    width: var(--letter-width);
+    height: var(--letter-height);
+    pointer-events: none;
+    will-change: transform;
+}
+body.dark-mode .letter {
+    --letter-paper: var(--tag-bg-hover);
+}
+.letter svg {
+    position: absolute;
+    left: 0;
+    display: block;
+    width: 100%;
+    overflow: visible;
+}
+
+.letter-shadow,
+.letter-behind,
+.letter-front {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+}
+.letter-shadow {
+    inset: 30px 6px -12px;
+    border-radius: 40px;
+    background: rgba(30, 25, 45, 0.24);
+    filter: blur(16px);
+}
+
+.letter-paper {
+    fill: var(--letter-paper);
+    stroke: var(--border-light);
+    stroke-width: 1;
+}
+.letter-lining {
+    fill: url(#letterLining);
+}
+.letter-lining-line {
+    stroke: var(--accent);
+    stroke-width: 3;
+    opacity: 0.35;
+}
+.letter-inner-shade {
+    fill: rgba(0, 0, 0, 0.12);
+}
+.letter-side-shade {
+    fill: rgba(0, 0, 0, 0.05);
+}
+.letter-bottom-fold {
+    filter: drop-shadow(0 -1px 2px rgba(0, 0, 0, 0.14));
+}
+
+.letter .letter-open-flap {
+    bottom: calc(100% - 1px);
+    height: var(--letter-flap-height);
+    transform-origin: center bottom;
+}
+.letter .letter-closed-flap {
+    top: 0;
+    height: var(--letter-flap-height);
+    transform-origin: center top;
+    visibility: hidden;
+}
+.letter-closed-flap .letter-paper {
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
+}
+
+.letter .letter-seal {
+    top: 82px;
+    left: calc(50% - 24px);
+    width: 48px;
+    height: 48px;
+    opacity: 0;
+    rotate: -9deg;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+}
+.letter-seal-wax {
+    fill: var(--accent);
+}
+.letter-seal-rim {
+    fill: rgba(0, 0, 0, 0.1);
+    stroke: rgba(255, 255, 255, 0.28);
+    stroke-width: 1;
+}
+.letter-seal-initials {
+    fill: var(--card-bg);
+    font-family: var(--font-heading);
+    font-size: 21px;
+    font-weight: 700;
+    text-anchor: middle;
+}
+
+.letter-card {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    height: 168px;
+    padding: 10px 18px;
+    box-sizing: border-box;
+    color: var(--text-main);
+    translate: 0 -70px;
+}
+.letter-card-paper {
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--border-light);
+    border-radius: 4px;
+    background:
+        linear-gradient(var(--frame-color-faint), var(--frame-color-faint)) 0 46px / 100% 1px no-repeat,
+        repeating-linear-gradient(transparent 0 17px, var(--border-light) 17px 18px) 0 47px / 100% 108px no-repeat,
+        var(--input-focus-bg);
+    box-shadow: var(--shadow-md);
+}
+.letter-card-line {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    padding-right: 5px;
+    box-sizing: border-box;
+    overflow: hidden;
+    font-family: var(--font-body);
+    font-size: 11px;
+    line-height: 18px;
+    transform-origin: 0 0;
+}
+.letter-card-word {
+    font-family: var(--font-heading);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 36px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.letter-card-etymology {
+    color: var(--accent);
+    font-style: italic;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.letter-card-definition,
+.letter-card-example {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+.letter-card-example {
+    -webkit-line-clamp: 2;
+    color: var(--text-muted);
+    font-style: italic;
+}

@@ -1,0 +1,165 @@
+.plane {
+    --plane-paper: color-mix(in srgb, var(--card-bg) 91%, var(--accent));
+    --plane-dark: #1e192d;
+    width: 220px;
+    height: 300px;
+}
+body.dark-mode .plane {
+    --plane-paper: color-mix(in srgb, var(--card-bg) 72%, var(--accent));
+}
+.plane-sheet,
+.plane-model,
+.plane-hinge,
+.plane-face,
+.plane-shadow,
+.plane-shadow-blur,
+.plane-sheet-shadow,
+.plane-corner-cover {
+    position: absolute;
+    inset: 0;
+}
+.plane-sheet-shadow {
+    box-shadow: 0 1px 2px rgba(30, 25, 45, 0.3), 0 6px 24px rgba(30, 25, 45, 0.16);
+}
+.plane-face {
+    background: var(--plane-paper);
+}
+
+.plane-body { clip-path: polygon(110px 0, 0 265px, 0 300px, 220px 300px, 220px 265px); }
+.plane-side-left { clip-path: polygon(110.5px 0, 0 110px, 0 266px); transform-origin: 110px 0; }
+.plane-side-right { clip-path: polygon(109.5px 0, 220px 110px, 220px 266px); transform-origin: 110px 0; }
+.plane-corner-left { clip-path: polygon(0 0, 110.5px 0, 0 110.5px); transform-origin: 110px 0; }
+.plane-corner-right { clip-path: polygon(220px 0, 109.5px 0, 220px 110.5px); transform-origin: 110px 0; }
+.plane-corner-cover {
+    visibility: hidden;
+    clip-path: polygon(110px 0, 0 110px, 220px 110px);
+    background: linear-gradient(90deg, transparent 109.4px, rgba(30, 25, 45, 0.22) 109.4px 110.6px, transparent 110.6px), var(--plane-paper);
+    filter: brightness(0.95);
+}
+
+.plane-text {
+    position: absolute;
+    top: 122px;
+    left: 20px;
+    right: 20px;
+    color: var(--text-main);
+}
+.plane-line {
+    width: fit-content;
+    max-width: 100%;
+    padding-right: 4px;
+    box-sizing: border-box;
+    overflow: hidden;
+    font-family: var(--font-body);
+    font-size: 11px;
+    line-height: 17px;
+    transform-origin: 0 0;
+}
+.plane-word {
+    font-family: var(--font-heading);
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 36px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.plane-etymology {
+    margin-bottom: 5px;
+    color: var(--accent);
+    font-style: italic;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.plane-definition,
+.plane-example {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+}
+.plane-example {
+    margin-top: 5px;
+    color: var(--text-muted);
+    font-style: italic;
+    -webkit-line-clamp: 2;
+}
+
+.plane-model {
+    visibility: hidden;
+    transform-origin: 110px 165px;
+}
+.plane-model,
+.plane-hinge {
+    transform-style: preserve-3d;
+}
+.plane-keel { transform-origin: 110px 0; }
+.plane-wing-left { transform-origin: 78px 0; }
+.plane-wing-right { transform-origin: 142px 0; }
+
+.plane-keel-face { width: 32px; }
+.plane-wing-face {
+    --plane-flap-edge: color-mix(in srgb, transparent 92%, var(--plane-dark)) 133.6px;
+    top: 76px;
+    width: 78.5px;
+    height: 224px;
+}
+.plane-keel-left > .plane-keel-face {
+    left: 78px;
+    background: color-mix(in srgb, var(--plane-paper) 76%, var(--plane-dark));
+    clip-path: polygon(100% 0, 0 77px, 0 100%, 100% 100%);
+}
+.plane-keel-right > .plane-keel-face {
+    left: 110px;
+    background: color-mix(in srgb, var(--plane-paper) 86%, var(--plane-dark));
+    clip-path: polygon(0 0, 100% 77px, 100% 100%, 0 100%);
+}
+.plane-wing-left > .plane-wing-face {
+    left: 0;
+    background: linear-gradient(135deg, transparent 133.6px, var(--plane-flap-edge)), var(--plane-paper);
+    clip-path: polygon(100% 0, 0 189px, 0 100%, 100% 100%);
+}
+.plane-wing-right > .plane-wing-face {
+    left: 141.5px;
+    background:
+        linear-gradient(225deg, transparent 133.6px, var(--plane-flap-edge)),
+        color-mix(in srgb, var(--plane-paper) 93%, var(--plane-dark));
+    clip-path: polygon(0 0, 100% 189px, 100% 100%, 0 100%);
+}
+
+.plane-shadow {
+    transform-origin: 110px 165px;
+    opacity: 0;
+}
+.plane-shadow-blur {
+    filter: blur(9px);
+}
+.plane-shadow-blur::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    clip-path: polygon(110px 20px, 22px 268px, 22px 300px, 198px 300px, 198px 268px);
+    background: rgba(30, 25, 45, 0.3);
+}
+
+.plane-trail {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+.plane-trail path {
+    fill: none;
+}
+.plane-trail-mask {
+    stroke: white;
+    stroke-width: 12;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.04;
+}
+.plane-trail-dots {
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 0.1 12;
+    opacity: 0.55;
+}

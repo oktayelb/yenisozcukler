@@ -1,0 +1,123 @@
+.pop-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    pointer-events: none;
+}
+
+.pop-field,
+.pop-pill {
+    position: absolute;
+    box-sizing: border-box;
+    margin: 0;
+}
+.pop-field {
+    border: 1px solid transparent;
+}
+.pop-word {
+    display: inline-block;
+}
+.pop-field .pop-word {
+    text-shadow: 0 4px 6px rgba(30, 25, 45, 0.16);
+}
+.pop-layer .pop-pill {
+    transform: none;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.pop-card {
+    position: absolute;
+    display: flex;
+    opacity: 0;
+}
+.pop-card-paper,
+.pop-card-shadow {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-lg);
+}
+.pop-card-paper {
+    background: var(--card-bg);
+    border: 1px solid var(--frame-color);
+    box-shadow: var(--shadow-md);
+}
+.pop-card-shadow {
+    inset: 20px 12px -8px;
+    background: rgba(30, 25, 45, 0.24);
+    filter: blur(16px);
+    opacity: 0.4;
+}
+
+.pop-card-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    min-width: 0;
+    padding: 12px 26px;
+    box-sizing: border-box;
+    color: var(--text-muted);
+    font-family: var(--font-body);
+    font-size: 12px;
+    line-height: 17px;
+    opacity: 0;
+}
+.pop-card-line {
+    overflow: hidden;
+}
+.pop-card-votes {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    transform: scale(0.72);
+    transform-origin: top right;
+}
+.pop-card-title {
+    margin-right: 84px;
+    color: var(--text-main);
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 32px;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+}
+.pop-card-etymology {
+    font-size: 11px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.pop-card-definition,
+.pop-card-example {
+    display: -webkit-box;
+    flex-shrink: 0;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+.pop-card-example {
+    padding-left: 10px;
+    border-left: 3px solid rgba(var(--accent-rgb), 0.3);
+    font-size: 11px;
+    font-style: italic;
+    -webkit-line-clamp: 1;
+}
+.pop-card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    height: 22px;
+}
+.pop-card-tags:empty {
+    display: none;
+}
+.pop-card-tag {
+    padding: 0 11px;
+    border-radius: var(--radius-pill);
+    background: var(--tag-bg);
+    color: var(--tag-text);
+    font-size: 10px;
+    line-height: 22px;
+    white-space: nowrap;
+}

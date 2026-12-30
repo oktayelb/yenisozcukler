@@ -1,0 +1,9 @@
+.form-fields {
+    transition: opacity var(--duration-slow) ease;
+}
+.form-fields.is-dimmed {
+    opacity: 0.35;
+}
+.form-fields.is-sending ::placeholder {
+    opacity: 0;
+}

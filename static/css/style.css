@@ -6,5 +6,11 @@
 
 @import 'modals.css';
 @import 'word-index.css';
+@import 'send-animations/form.css';
+@import 'send-animations/stage.css';
+@import 'send-animations/letter.css';
+@import 'send-animations/pop-out.css';
+@import 'send-animations/paper-plane.css';
+@import 'send-animations/dictionary.css';
 
 @import 'responsive.css';
