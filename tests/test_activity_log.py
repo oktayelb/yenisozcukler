@@ -115,6 +115,21 @@ class ActivityLogTests(TestCase):
         self.assertNotContains(only, '/insan-sayfasi')
         self.assertContains(only, '/bot-sayfasi')
 
+    def test_admin_search_finds_the_link_tag(self):
+        self.client.get('/?utm_source=reddit')
+        self.client.get('/kategori/duygu/')
+        admin_user = User.objects.create_superuser(
+            username='patron', email='', password='Cok-Gizli-1234'
+        )
+        self.client.force_login(admin_user)
+
+        response = self.client.get(
+            reverse('admin:logs_activitylog_changelist'), {'q': 'utm_source=reddit'},
+        )
+
+        found_queries = [row.query for row in response.context['cl'].result_list]
+        self.assertEqual(found_queries, ['utm_source=reddit'])
+
     def test_admin_changelist_renders(self):
         self.client.get('/')
 

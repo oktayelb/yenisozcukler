@@ -107,8 +107,8 @@ class ActivityLogAdmin(admin.ModelAdmin):
         'target', 'status_label', 'took', 'detail',
     )
     list_filter = ('action', StatusGroupFilter, BotFilter, 'method', 'timestamp')
-    search_fields = ('path', 'username', 'ip', 'detail', 'user_agent')
-    search_help_text = 'Yol, kullanıcı adı, IP veya ayrıntı içinde ara.'
+    search_fields = ('path', 'query', 'username', 'ip', 'detail', 'user_agent')
+    search_help_text = 'Yol, bağlantı etiketi (utm_source=ig), kullanıcı adı, IP veya ayrıntı içinde ara.'
     date_hierarchy = 'timestamp'
     list_select_related = ('user',)
     list_per_page = 50
