@@ -1,6 +1,7 @@
 WHITE = '#ffffff'
 BLACK = '#000000'
 INK = '#16161a'
+DARK_PAPER = '#16161b'
 
 
 def to_rgb(color):
@@ -61,6 +62,13 @@ def dark_palette(paper, accent):
         'tag': mix(card, accent, 0.1),
         'hovered_tag': mix(card, accent, 0.17),
         'tag_text': mix(text, accent, 0.35),
+    }
+
+
+def preset_from_colors(paper, accent):
+    return {
+        'light': {'paper': paper, 'accent': accent},
+        'dark': {'paper': mix(DARK_PAPER, accent, 0.16), 'accent': mix(accent, paper, 0.5)},
     }
 
 

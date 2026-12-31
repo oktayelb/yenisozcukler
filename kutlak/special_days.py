@@ -16,7 +16,13 @@ def get_special_day():
     early_celebrations = [day for day in SPECIAL_DAYS if not day['remembrance'] and is_on(day, tomorrow)]
 
     special_days = remembrances + celebrations + early_celebrations
-    return special_days[0] if special_days else None
+    if not special_days:
+        return None
+
+    special_day = dict(special_days[0])
+    if 'first_year' in special_day:
+        special_day['anniversary'] = today.year - special_day['first_year']
+    return special_day
 
 
 def is_on(special_day, day):

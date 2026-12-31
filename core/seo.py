@@ -3,6 +3,7 @@ from django.http import HttpResponse, HttpResponseNotFound
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 
 from category.models import Category
+from kutlak.special_days import get_special_day
 from words.models import Word
 
 from .http import is_bot
@@ -131,7 +132,7 @@ def get_category_meta(category_slug):
 
 
 def render_app(request, page_meta):
-    return render(request, 'index.html', {'page_meta': page_meta})
+    return render(request, 'index.html', {'page_meta': page_meta, 'special_day': get_special_day()})
 
 
 @xframe_options_sameorigin

@@ -1,0 +1,96 @@
+.special-day {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 560px;
+    overflow: hidden;
+    pointer-events: none;
+}
+.special-day-scene {
+    position: absolute;
+    top: 0;
+    left: calc(50% - 1300px);
+    width: 2600px;
+    height: 560px;
+    background-size: 100% 100%;
+    mask-image: linear-gradient(90deg, transparent, black 160px, black calc(100% - 160px), transparent);
+}
+.special-day-anniversary {
+    position: absolute;
+    top: 318px;
+    left: calc(50% - 414px);
+    transform: translate(-50%, -50%) rotate(-4deg);
+    color: #b53c36;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 0.75;
+    text-align: center;
+}
+.special-day-anniversary small {
+    display: block;
+    margin-top: 6px;
+    font-size: 19px;
+}
+.special-day-snow {
+    position: absolute;
+    z-index: 1;
+    background-size: 100% 100%;
+}
+.special-day-snow-logo {
+    top: 50px;
+    left: calc(50% - 230px);
+    width: 460px;
+    height: 50px;
+}
+.special-day-snow-button {
+    top: 262px;
+    left: calc(50% - 140px);
+    width: 280px;
+    height: 40px;
+}
+body.random-mode .special-day-snow-button,
+body:has(#contributionCard.expanded) .special-day-snow-button {
+    display: none;
+}
+
+.special-day-corner {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    background-size: 100% 100%;
+    pointer-events: none;
+}
+.special-day-corner-top {
+    top: 0;
+    aspect-ratio: 244 / 42;
+    background-image: var(--special-day-top);
+}
+.special-day-corner-bottom {
+    bottom: 0;
+    aspect-ratio: 244 / 61;
+    background-image: var(--special-day-bottom);
+}
+.special-day-corner ~ h1,
+.special-day-corner ~ .subtitle {
+    position: relative;
+}
+
+@media (min-width: 1240px) {
+    .special-day {
+        display: block;
+    }
+    .special-day-scene {
+        background-image: var(--special-day-scene);
+    }
+    .special-day-snow-logo {
+        background-image: url('../kutlak/yilbasi/snow-logo.webp');
+    }
+    .special-day-snow-button {
+        background-image: url('../kutlak/yilbasi/snow-button.webp');
+    }
+    .special-day-corner {
+        display: none;
+    }
+}

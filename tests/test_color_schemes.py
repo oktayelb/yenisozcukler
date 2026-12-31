@@ -95,6 +95,9 @@ class LiveSchemeTests(TestCase):
 
 class PageColorTests(TestCase):
     def setUp(self):
+        ordinary_day = patch('core.seo.get_special_day', return_value=None)
+        self.get_special_day = ordinary_day.start()
+        self.addCleanup(ordinary_day.stop)
         self.word = _make_approved_word()
         self.category = Category.objects.create(name='Duygu', slug='duygu')
 
@@ -102,6 +105,26 @@ class PageColorTests(TestCase):
         html = response.content.decode()
         self.assertIn(f":root {{ --bg-color: {PRESETS[light_preset]['light']['paper']};", html)
         self.assertIn(f"body.dark-mode {{ --bg-color: {PRESETS[dark_preset]['dark']['paper']};", html)
+
+    def test_special_day_wins_over_every_scheme_and_leaves_them_untouched(self):
+        today = timezone.localdate()
+        add_scheme('bordo')
+        add_scheme('hat', starts_on=today, ends_on=today)
+        self.get_special_day.return_value = {
+            'slug': 'cumhuriyet', 'greeting': 'Cumhuriyet Bayramı kutlu olsun', 'anniversary': 104,
+            'paper': '#f7f0ec', 'accent': '#a8342f',
+        }
+
+        response = self.client.get('/')
+        self.assertContains(response, ':root { --bg-color: #f7f0ec;')
+        self.assertContains(response, 'Cumhuriyet Bayramı kutlu olsun')
+        self.assertContains(response, '104<small>yıl</small>')
+        self.assertContains(response, '/static/kutlak/cumhuriyet/scene.webp')
+
+        self.get_special_day.return_value = None
+        response = self.client.get('/')
+        self.assertHasColors(response, 'hat', 'hat')
+        self.assertNotContains(response, 'special-day')
 
     def test_every_styled_page_carries_the_live_colors(self):
         ColorScheme.objects.create(light_preset='bordo', dark_preset='hat')

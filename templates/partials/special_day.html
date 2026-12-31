@@ -1,0 +1,20 @@
+{% load static %}
+{% with folder='kutlak/'|add:special_day.slug %}
+<style>
+    :root {
+        --special-day-scene: url("{% static folder|add:'/scene.webp' %}");
+        --special-day-top: url("{% static folder|add:'/top.webp' %}");
+        --special-day-bottom: url("{% static folder|add:'/bottom.webp' %}");
+    }
+</style>
+<div class="special-day" aria-hidden="true">
+    <div class="special-day-scene"></div>
+    {% if special_day.anniversary %}
+    <div class="special-day-anniversary">{{ special_day.anniversary }}<small>yıl</small></div>
+    {% endif %}
+    {% if special_day.slug == 'yilbasi' %}
+    <div class="special-day-snow special-day-snow-logo"></div>
+    <div class="special-day-snow special-day-snow-button"></div>
+    {% endif %}
+</div>
+{% endwith %}
