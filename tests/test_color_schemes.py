@@ -127,6 +127,19 @@ class PageColorTests(TestCase):
         self.assertHasColors(response, 'hat', 'hat')
         self.assertNotContains(response, 'special-day')
 
+    def test_birthday_cake_has_a_candle_for_each_digit_of_the_age(self):
+        self.get_special_day.return_value = {
+            'slug': 'dogum-gunu', 'greeting': 'Doğum günümüz kutlu olsun', 'anniversary': 12,
+            'paper': '#f8f3ec', 'accent': '#7f6a6a',
+        }
+
+        html = self.client.get('/').content.decode()
+        first_candle = html.index('/static/kutlak/dogum-gunu/mum-1.webp')
+        second_candle = html.index('/static/kutlak/dogum-gunu/mum-2.webp')
+        self.assertLess(first_candle, second_candle)
+        self.assertEqual(html.count('/mum-'), 2)
+        self.assertNotIn('<small>yıl</small>', html)
+
     def test_only_staff_can_preview_a_special_day(self):
         self.assertNotContains(self.client.get('/?kutlama=cumhuriyet'), 'special-day')
 

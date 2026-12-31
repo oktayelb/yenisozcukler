@@ -33,6 +33,13 @@
     margin-top: 6px;
     font-size: 19px;
 }
+.special-day-candles {
+    position: absolute;
+    top: 182px;
+    left: calc(50% - 430px);
+    display: flex;
+    transform: translateX(-50%);
+}
 .special-day-snow {
     position: absolute;
     z-index: 1;

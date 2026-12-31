@@ -10,7 +10,15 @@
 </style>
 <div class="special-day" aria-hidden="true">
     <div class="special-day-scene"></div>
-    {% if special_day.anniversary %}
+    {% if special_day.slug == 'dogum-gunu' %}
+    <div class="special-day-candles">
+        {% for digit in special_day.anniversary|stringformat:'d' %}
+        {% with candle=folder|add:'/mum-'|add:digit|add:'.webp' %}
+        <img src="{% static candle %}" width="64" height="124" alt="" loading="lazy">
+        {% endwith %}
+        {% endfor %}
+    </div>
+    {% elif special_day.anniversary %}
     <div class="special-day-anniversary">{{ special_day.anniversary }}<small>yıl</small></div>
     {% endif %}
     {% if special_day.slug == 'yilbasi' %}

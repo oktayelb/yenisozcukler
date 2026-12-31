@@ -21,7 +21,7 @@ All stylesheets are imported through `style.css` in cascade order.
 | **send-animations/pop-out.css** | The floating words and the small word card of the pop-out animation. |
 | **send-animations/paper-plane.css** | The sheet, its fold lines, the 3D plane and its dotted trail. |
 | **send-animations/dictionary.css** | The 3D book, its pages and cover, and the slip that carries the new word. |
-| **special-day.css** | Decorations on special days, loaded only on those days by `templates/partials/special_day.html`: the scene behind the page on wide screens, small pictures in the logo card on others. The pictures are in `static/kutlak/<slug>/`, the days in `kutlak/special_days.json`. |
+| **special-day.css** | Decorations on special days, loaded only on those days by `templates/partials/special_day.html`: the scene behind the page on wide screens, small pictures in the logo card on others. The pictures are in `static/kutlak/<slug>/` (`dogum-gunu/` also has a candle for each digit of the site's age), the days in `kutlak/special_days.json`. |
 | **admin-color-scheme.css** | Color scheme form in the admin panel: preset gallery and preview windows. Not loaded by the site. |
 | **responsive.css** | Media queries for screens <= 900px. Adjusts form layouts, header sizing, modal dimensions, card spacing, and button sizes for mobile. |
 
