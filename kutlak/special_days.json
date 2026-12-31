@@ -62,8 +62,8 @@
     ]
   },
   {
-    "slug": "dogum-gunu", "name": "Yeni Sözcükler'in Doğum Günü", "greeting": "Doğum günümüz kutlu olsun",
-    "date": "11-29", "first_year": 2025, "remembrance": false, "paper": "#f8f3ec", "accent": "#7f6a6a"
+    "slug": "dogum-gunu", "name": "Yeni Sözcükler'in Doğum Günü", "greeting": "Yenisözcükler'in yeni yaşı kutlu olsun!",
+    "date": "12-12", "first_year": 2025, "remembrance": false, "paper": "#f8f3ec", "accent": "#7f6a6a"
   },
   {
     "slug": "yilbasi", "name": "Yılbaşı", "greeting": "Yeni yılınız kutlu olsun",
