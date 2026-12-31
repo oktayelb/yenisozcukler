@@ -1,0 +1,108 @@
+.word-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+}
+.share-btn {
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-pill);
+    min-height: 40px;
+    padding: 7px 14px 7px 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background var(--duration-normal) var(--ease-out-expo),
+                border-color var(--duration-normal) var(--ease-out-expo);
+}
+.share-btn svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.75;
+}
+@media (hover: hover) {
+    .share-btn:hover {
+        background: var(--tag-bg-hover);
+        border-color: rgba(var(--accent-rgb), 0.4);
+    }
+}
+
+.share-box {
+    max-width: 400px;
+    max-height: 92vh;
+    padding: 28px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.share-header {
+    margin-bottom: var(--spacing-sm);
+}
+.share-card-image {
+    min-height: 0;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    flex: 0 1 auto;
+    object-fit: contain;
+    background: var(--tag-bg);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm);
+}
+.share-actions {
+    width: 100%;
+    margin-top: var(--spacing-md);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-xs);
+    flex-shrink: 0;
+}
+.share-actions .auth-submit-btn {
+    grid-column: 1 / -1;
+    margin-top: 0;
+    font-family: var(--font-body);
+}
+.share-actions .profile-action-btn {
+    box-sizing: border-box;
+    padding: 13px 6px;
+    font-size: 0.88rem;
+    text-decoration: none;
+    text-align: center;
+}
+.share-actions [hidden] {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    .share-btn {
+        width: 38px;
+        min-height: 38px;
+        padding: 0;
+        justify-content: center;
+    }
+    .share-btn-label,
+    .word-footer .card-date::before {
+        display: none;
+    }
+    .word-footer .card-author {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+    }
+    .share-box {
+        padding: 22px 18px;
+    }
+}

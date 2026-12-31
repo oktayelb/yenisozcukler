@@ -12,6 +12,7 @@ urlpatterns = [
     path('', include('notifications.urls')),
     path('', include('telegram_bot.urls')),
     path('', include('logs.urls')),
+    path('', include('share_cards.urls')),
     path('', include('core.urls')),
 ]
 

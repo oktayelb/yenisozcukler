@@ -8,6 +8,7 @@ django==6.0.5
 django-ratelimit==4.1.0
 djangorestframework==3.17.1
 idna==3.17
+pillow==13.0.0
 pycparser==3.12
 python-decouple==3.8
 requests==2.34.2

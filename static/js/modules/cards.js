@@ -2,6 +2,7 @@ import { createVoteControls } from './voting.js';
 import { animateAndOpenCommentView } from './comments.js';
 import { openProfileModal } from './profile.js';
 import { navigateTo } from './router.js';
+import { createShareButton } from './share.js';
 import { formatTimestamp } from './utils.js';
 
 export function createCardElement(item, isModalMode) {
@@ -126,7 +127,11 @@ export function createCardElement(item, isModalMode) {
 
     hint.setAttribute('aria-label', `${cCount} yorum`);
     hint.addEventListener('click', (e) => e.preventDefault());
-    foot.appendChild(hint);
+
+    const actions = document.createElement('div');
+    actions.className = 'word-actions';
+    actions.append(hint, createShareButton(item));
+    foot.appendChild(actions);
 
     const authorName = item.author ? item.author : 'Anonim';
     const authorSpan = document.createElement('div');

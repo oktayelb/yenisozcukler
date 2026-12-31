@@ -15,6 +15,8 @@ URL_ACTION_MAP = {
     'mark_notifications_read': 'notifications_read',
     'ban_pass': 'ban_pass',
     'receive_telegram_update': 'telegram',
+    'post_card': 'share_card',
+    'preview_card': 'share_card',
 }
 
 BOT_ONLY_PATHS = ('/robots.txt', '/sitemap.xml')

@@ -15,6 +15,7 @@ All stylesheets are imported through `style.css` in cascade order.
 | **layout.css** | Structural skeleton: body defaults, scrollbar styling, `.app-wrapper` max-width (1200px), header, and top app bar layout. |
 | **components.css** | Reusable UI elements: `.spinner`, `.word-card` (hover/animation states), buttons, form inputs, sort bar, category pills, vote controls, filter banners, notification alerts, and the contribution form. |
 | **modals.css** | All modal/overlay styles: `.modal-backdrop`, `.auth-box`, `.about-box`, profile/edit-profile/my-words modals, and comment detail view (`.full-comment-view`). Scale/fade transitions. |
+| **share.css** | Share button on word cards and the window it opens. |
 | **send-animations/form.css** | Form states shared by all send animations: `.is-sending` hides the placeholders, `.is-dimmed` fades the form. |
 | **send-animations/stage.css** | Fixed layer that holds the paper plane and dictionary animations above the page. |
 | **send-animations/letter.css** | The index card, envelope and wax seal of the letter animation. |
@@ -63,6 +64,7 @@ All stylesheets are imported through `style.css` in cascade order.
 | **sendAnimations/paperPlane.js** | The texts land on a sheet, the sheet folds into a plane, and the plane loops over the form and flies to the logo. |
 | **sendAnimations/dictionary.js** | The texts gather on a slip, a dictionary opens at the word's first letter, the slip drops between the entries, and the closed book flies to the logo. |
 | **comments.js** | Opens the full-screen comment detail view for a word. Loads paginated comments from `/api/comments/{id}`, renders each with author badge and vote controls, and handles new comment submission. |
+| **share.js** | Share button on word cards. Its window shows the word's picture (`/sozcuk/<slug>/kart.jpg`, drawn by the `share_cards` app) with copy, download and, where the browser supports it, the device's own share menu. |
 | **profile.js** | Profile modal (stats: word count, comment count, total score), "My Words" modal (fetches user's words and renders them as cards), edit profile modal (username change via `/api/username`, password change via `/api/password`). |
 
 ### Adding a send animation
@@ -88,7 +90,8 @@ app.js
  ├── auth ───────────> state, utils, modal, profile, form, turnstile
  ├── categories ─────> state, utils
  ├── voting ─────────> state, utils, auth
- ├── cards ──────────> utils, voting, comments, profile, router
+ ├── cards ──────────> utils, voting, comments, profile, router, share
+ ├── share ──────────> utils, modal
  ├── feed ───────────> state, utils, cards, form
  ├── form ───────────> state, utils, turnstile, sendAnimations
  ├── turnstile ──────> state, utils

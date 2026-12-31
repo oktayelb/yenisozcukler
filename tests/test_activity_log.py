@@ -312,6 +312,8 @@ class ActivityLogCoverageTests(TestCase):
             ('get', '/robots.txt'),
             ('get', '/sitemap.xml'),
             ('get', '/sozcuk/olmayan-sozcuk/'),
+            ('get', '/sozcuk/olmayan-sozcuk/kart.jpg'),
+            ('get', '/sozcuk/olmayan-sozcuk/onizleme.jpg'),
             ('get', '/kategori/olmayan-kategori/'),
             ('get', '/rastgele-bir-sayfa'),
             ('get', '/api/words'),

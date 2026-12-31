@@ -24,6 +24,11 @@ LOGGING = {
             'level': 'INFO',
             'propagate': False,
         },
+        'instagram': {
+            'handlers': ['console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
         'telegram_bot': {
             'handlers': ['console'],
             'level': 'INFO',
