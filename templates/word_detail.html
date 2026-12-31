@@ -4,20 +4,7 @@
 {% block head %}
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{ word.word }} - Yeni Sözcükler</title>
-<meta name="description" content="{{ word.definition }}{% if word.etymology %} (Köken: {{ word.etymology }}){% endif %}">
-
-<meta property="og:title" content="{{ word.word }} - Yeni Sözcükler">
-<meta property="og:description" content="{{ word.definition }}">
-<meta property="og:type" content="article">
-<meta property="og:url" content="https://yenisozcukler.com/sozcuk/{{ word.slug }}/">
-<meta property="og:site_name" content="Yeni Sözcükler">
-
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="{{ word.word }} - Yeni Sözcükler">
-<meta name="twitter:description" content="{{ word.definition }}">
-
-<link rel="canonical" href="https://yenisozcukler.com/sozcuk/{{ word.slug }}/">
+{% include 'partials/page_meta.html' %}
 <meta name="robots" content="index, follow">
 {% include 'partials/site_icons.html' %}
 <link rel="stylesheet" href="{% static 'css/style.css' %}">

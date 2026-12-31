@@ -17,6 +17,10 @@ def turkish_lower(text):
     return text.replace('I', 'ı').replace('İ', 'i').lower() if text else ''
 
 
+def foreign_lower(text):
+    return text.replace('İ', 'i').lower() if text else ''
+
+
 TURKISH_ALPHABET = 'abcçdefgğhıijklmnoöprsştuüvyz'
 _CIRCUMFLEX_FOLD = str.maketrans({'â': 'a', 'î': 'i', 'û': 'u'})
 _SORT_IGNORED_CHARS = " -'()."

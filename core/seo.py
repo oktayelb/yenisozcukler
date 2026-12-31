@@ -8,6 +8,18 @@ from words.models import Word
 from .http import is_bot
 
 
+SITE_URL = 'https://yenisozcukler.com'
+
+HOME_META = {
+    'title': 'Yeni Sözcükler - Türkçeye Yeni Sözcükler Türet',
+    'description': (
+        'Yeni Türkçe sözcükler türetin, paylaşın ve oylayın. '
+        'Türk dilinin gelişmesine katkıda bulunun.'
+    ),
+    'type': 'website',
+    'url': f'{SITE_URL}/',
+}
+
 _ROBOTS_TXT = (
     "User-agent: GPTBot\n"
     "Disallow: /\n"
@@ -85,6 +97,42 @@ def get_sitemap(request):
     )
 
 
+def get_word_meta(word):
+    title = f'{word.word} - Yeni Sözcükler'
+    search_title = title
+    search_description = word.definition
+    if word.etymology:
+        search_description = f'{word.definition} (Köken: {word.etymology})'
+    if word.foreign_word:
+        search_title = f'{word.foreign_word} Türkçesi: {title}'
+        search_description = (
+            f'{word.foreign_word} kelimesinin önerilen Türkçe karşılığı: {word.word}. {search_description}'
+        )
+    return {
+        'title': title,
+        'description': word.definition,
+        'search_title': search_title,
+        'search_description': search_description,
+        'type': 'article',
+        'url': f'{SITE_URL}/sozcuk/{word.slug}/',
+    }
+
+
+def get_category_meta(category_slug):
+    category = Category.objects.filter(slug=category_slug).first()
+    if category is None:
+        return HOME_META
+    return {
+        'title': f'{category.name} Sözcükleri - Yeni Sözcükler',
+        'description': category.description or f'{category.name} kategorisindeki yeni Türkçe sözcükler.',
+        'type': 'website',
+        'url': f'{SITE_URL}/kategori/{category.slug}/',
+    }
+
+
+def render_app(request, page_meta):
+    return render(request, 'index.html', {'page_meta': page_meta})
+
 
 @xframe_options_sameorigin
 def show_index(request):
@@ -92,7 +140,7 @@ def show_index(request):
         words = Word.objects.filter(status='approved').select_related('user').order_by('-timestamp')[:50]
         response = render(request, 'bot_index.html', {'words': words})
     else:
-        response = render(request, 'index.html')
+        response = render_app(request, HOME_META)
     
     response['Vary'] = 'User-Agent'
     return response
@@ -103,7 +151,7 @@ def show_category(request, slug):
         words = Word.objects.filter(status='approved', categories=category).select_related('user').order_by('-timestamp')[:50]
         response = render(request, 'bot_category.html', {'category': category, 'words': words})
     else:
-        response = render(request, 'index.html')
+        response = render_app(request, get_category_meta(slug))
         
     response['Vary'] = 'User-Agent'
     return response
@@ -115,9 +163,10 @@ def show_word(request, word_slug):
             slug=word_slug,
             status='approved'
         )
-        response = render(request, 'word_detail.html', {'word': word})
+        response = render(request, 'word_detail.html', {'page_meta': get_word_meta(word), 'word': word})
     else:
-        response = render(request, 'index.html')
+        word = Word.objects.filter(slug=word_slug, status='approved').first()
+        response = render_app(request, get_word_meta(word) if word else HOME_META)
 
     response['Vary'] = 'User-Agent'
     return response
@@ -125,4 +174,4 @@ def show_word(request, word_slug):
 def show_app(request, *args, **kwargs):
     if is_bot(request.META.get('HTTP_USER_AGENT')):
         return HttpResponseNotFound()
-    return render(request, 'index.html')
+    return render_app(request, HOME_META)
