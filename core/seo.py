@@ -4,6 +4,7 @@ from django.views.decorators.clickjacking import xframe_options_sameorigin
 
 from category.models import Category
 from kutlak.special_days import choose_special_day
+from share_cards.links import get_preview_card_path
 from words.models import Word
 
 from .http import is_bot
@@ -116,6 +117,8 @@ def get_word_meta(word):
         'search_description': search_description,
         'type': 'article',
         'url': f'{SITE_URL}/sozcuk/{word.slug}/',
+        'image': f'{SITE_URL}{get_preview_card_path(word)}',
+        'image_description': f'{word.word}: {word.definition}',
     }
 
 

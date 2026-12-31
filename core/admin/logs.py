@@ -32,6 +32,7 @@ ACTION_COLORS = {
     'username_change': '#ad1457',
     'admin_word_action': '#4527a0',
     'telegram': '#0277bd',
+    'share_card': '#c2185b',
     'admin': '#37474f',
     'api': '#90a4ae',
     'page_view': '#b0bec5',

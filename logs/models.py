@@ -25,6 +25,7 @@ class ActivityLog(models.Model):
         ('notifications_read', 'Bildirim okundu'),
         ('admin_word_action', 'Admin sözcük işlemi'),
         ('telegram', 'Telegram'),
+        ('share_card', 'Paylaşım kartı'),
         ('blocked', 'Engellendi'),
         ('ban_pass', 'Yasak doğrulamayla aşıldı'),
         ('ban_pass_failed', 'Yasak doğrulaması başarısız'),

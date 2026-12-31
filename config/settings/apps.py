@@ -15,6 +15,7 @@ INSTALLED_APPS = [
     'votes',
     'notifications',
     'telegram_bot',
+    'share_cards',
     'core',
     'logs',
 ]

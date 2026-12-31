@@ -14,6 +14,7 @@ import { openProfileModal, openMyWordsModal, openEditProfileModal, handleChangeU
 import { initNotifications, openNotificationsModal, closeNotificationsModal, notifBackToProfile, loadMoreNotifications } from './modules/notifications.js';
 import { initRouter } from './modules/router.js';
 import { setupWordIndex } from './modules/wordIndex.js';
+import { setupShareModal } from './modules/share.js';
 
 document.addEventListener('DOMContentLoaded', () => {
     ['mainTitle', 'subtitleText'].forEach(id => {
@@ -28,6 +29,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setupTheme();
     setupHeaderMenu();
     setupRandomWord();
+    setupShareModal();
     initContributionDraft();
     initWordTurnstileCheck();
     initTopAppBar();
