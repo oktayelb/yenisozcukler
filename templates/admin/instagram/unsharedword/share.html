@@ -1,0 +1,58 @@
+{% extends "admin/base_site.html" %}
+{% load i18n admin_urls %}
+
+{% block extrastyle %}{{ block.super }}
+<style>
+  .share-layout { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .share-layout img { width: 340px; max-width: 100%; height: auto; border: 1px solid var(--hairline-color); }
+  .share-layout form { flex: 1; min-width: 300px; }
+  .share-layout textarea { width: 100%; box-sizing: border-box; }
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+<a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+&rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+&rsaquo; <a href="{% url opts|admin_urlname:'changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+&rsaquo; {{ title }}
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  {% if not is_connected %}
+    <p class="errornote">Instagram bağlı değil: <code>.env</code> dosyasında <code>INSTAGRAM_ACCESS_TOKEN</code> yok.</p>
+  {% endif %}
+
+  <div class="share-layout">
+    <div>
+      <img src="{{ card_path }}" width="1080" height="1350" alt="{{ word.word }} kartı">
+      <p>Yazım hatası mı var? <a href="{% url 'admin:words_word_change' word.pk %}">Sözcüğü düzeltin</a>, kart da değişir.</p>
+    </div>
+
+    <form method="post" id="shareForm">{% csrf_token %}
+      {{ form.non_field_errors }}
+      <fieldset class="module">
+        <div class="form-row">
+          {{ form.caption.errors }}
+          {{ form.caption.label_tag }}
+          {{ form.caption }}
+          <div class="help">{{ form.caption.help_text }}</div>
+        </div>
+      </fieldset>
+      <div class="submit-row">
+        <input type="submit" class="default" id="shareSubmit" value="Instagram'da paylaş"{% if not is_connected %} disabled{% endif %}>
+        <a href="{% url opts|admin_urlname:'changelist' %}" class="closelink">Vazgeç</a>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+  document.getElementById('shareForm').addEventListener('submit', () => {
+    const submitButton = document.getElementById('shareSubmit');
+    submitButton.disabled = true;
+    submitButton.value = 'Paylaşılıyor…';
+  });
+</script>
+{% endblock %}

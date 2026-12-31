@@ -44,3 +44,16 @@ Düğmeler çalışmazsa `https://api.telegram.org/bot<TOKEN>/getWebhookInfo` ad
 ## Tavsiyeleriniz 
 
 Sitenin UI ve UX kısmının büyük gelişime ihtiyacı var. Bu konuda bir fikriniz varsa lütfen paylaşınız.
+
+## Instagram'da paylaşma
+
+Onaylı sözcükler admin panelindeki "Paylaşılacak sözcükler" sayfasından Instagram'da paylaşılır. Kurmak için:
+
+1. Meta'da "API setup with Unified login" kullanan bir uygulama oluşturun ve Instagram hesabını bağlayın. `instagram_basic` ve `instagram_content_publish` izinleri gerekir.
+2. Oluşturduğunuz anahtarı `.env` dosyasına ekleyip siteyi yeniden başlatın:
+
+   ```
+   INSTAGRAM_ACCESS_TOKEN=
+   ```
+
+Instagram kartı `yenisozcukler.com` adresinden kendisi indirir; bu yüzden paylaşma yalnızca canlı sitede çalışır.

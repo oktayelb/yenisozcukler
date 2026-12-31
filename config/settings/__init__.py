@@ -1,6 +1,7 @@
 from .base import *           # noqa: F401,F403
 from .apps import *           # noqa: F401,F403
 from .database import *       # noqa: F401,F403
+from .instagram import *      # noqa: F401,F403
 from .logging_config import *  # noqa: F401,F403
 from .middleware import *     # noqa: F401,F403
 from .rest import *           # noqa: F401,F403
