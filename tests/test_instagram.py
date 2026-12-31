@@ -5,7 +5,7 @@ from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from instagram.client import READINESS_CHECKS
+from instagram.client import PREPARATION_SECONDS, PUBLISH_SECONDS
 from instagram.models import InstagramPost
 from share_cards.links import get_post_card_path
 
@@ -27,7 +27,9 @@ class InstagramTests(TestCase):
         }
         self.requests = []
         self._patch('instagram.client.requests.request', side_effect=self._answer)
-        self.sleep = self._patch('instagram.client.time.sleep')
+        self.now = 0
+        self._patch('instagram.client.time.monotonic', side_effect=lambda: self.now)
+        self._patch('instagram.client.time.sleep', side_effect=self._pass_time)
 
         self.word = _make_approved_word(word='yatıştırmalık', definition='kısa ön uyku')
         self.client.force_login(User.objects.create_superuser('yönetici', password='pass123'))
@@ -36,6 +38,9 @@ class InstagramTests(TestCase):
         patcher = patch(target, **kwargs)
         self.addCleanup(patcher.stop)
         return patcher.start()
+
+    def _pass_time(self, seconds):
+        self.now += seconds
 
     def _answer(self, method, url, **kwargs):
         path = url.split('/v27.0/')[1]
@@ -124,14 +129,24 @@ class InstagramTests(TestCase):
         self.answers['kap-1'] = {'status_code': 'IN_PROGRESS'}
 
         self.assertContains(self._share(), 'zamanında hazırlayamadı')
-        self.assertEqual(self.sleep.call_count, READINESS_CHECKS)
+        self.assertEqual(self.now, PREPARATION_SECONDS)
         self.assertFalse(InstagramPost.objects.exists())
 
     def test_silence_before_publishing_lets_the_admin_try_again(self):
-        self.answers['me/assigned_instagram_accounts'] = requests.Timeout()
+        self.answers['77/media'] = requests.ReadTimeout()
 
-        self.assertContains(self._share(), 'yanıt vermedi')
+        response = self._share()
+
+        self.assertContains(response, 'kartı alma')
+        self.assertContains(response, 'ReadTimeout')
         self.assertFalse(InstagramPost.objects.exists())
+
+    def test_instagram_has_enough_time_to_fetch_the_card(self):
+        self._share()
+
+        timeouts = {path: kwargs['timeout'] for _, path, kwargs in self.requests}
+        self.assertEqual(timeouts['77/media'], PREPARATION_SECONDS)
+        self.assertEqual(timeouts['77/media_publish'], PUBLISH_SECONDS)
 
     def test_silence_while_publishing_does_not_risk_a_second_post(self):
         self.answers['77/media_publish'] = requests.Timeout()
