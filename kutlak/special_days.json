@@ -1,0 +1,31 @@
+[
+  {"name": "Yılbaşı", "date": "01-01", "remembrance": false, "greeting": "Yeni yılınız kutlu olsun"},
+  {"name": "Dünya Kadınlar Günü", "date": "03-08", "remembrance": false, "greeting": "Dünya Kadınlar Günü kutlu olsun"},
+  {"name": "Çanakkale Zaferi ve Şehitleri Anma Günü", "date": "03-18", "remembrance": true, "greeting": "Çanakkale şehitlerini saygıyla anıyoruz"},
+  {"name": "Nevruz", "date": "03-21", "remembrance": false, "greeting": "Nevruz kutlu olsun"},
+  {"name": "Ulusal Egemenlik ve Çocuk Bayramı", "date": "04-23", "remembrance": false, "greeting": "23 Nisan kutlu olsun"},
+  {"name": "Emek ve Dayanışma Günü", "date": "05-01", "remembrance": false, "greeting": "1 Mayıs kutlu olsun"},
+  {"name": "Atatürk'ü Anma, Gençlik ve Spor Bayramı", "date": "05-19", "remembrance": false, "greeting": "19 Mayıs kutlu olsun"},
+  {"name": "Demokrasi ve Millî Birlik Günü", "date": "07-15", "remembrance": true, "greeting": "15 Temmuz şehitlerini saygıyla anıyoruz"},
+  {"name": "Zafer Bayramı", "date": "08-30", "remembrance": false, "greeting": "30 Ağustos Zafer Bayramı kutlu olsun"},
+  {"name": "Dil Bayramı", "date": "09-26", "remembrance": false, "greeting": "Dil Bayramı kutlu olsun"},
+  {"name": "Cumhuriyet Bayramı", "date": "10-29", "remembrance": false, "greeting": "Cumhuriyet Bayramı kutlu olsun"},
+  {"name": "Atatürk'ü Anma Günü", "date": "11-10", "remembrance": true, "greeting": "Atatürk'ü saygı ve özlemle anıyoruz"},
+  {"name": "Öğretmenler Günü", "date": "11-24", "remembrance": false, "greeting": "Öğretmenler Günü kutlu olsun"},
+  {
+    "name": "Ramazan Bayramı", "length": 3, "remembrance": false, "greeting": "Ramazan Bayramınız kutlu olsun",
+    "first_days": [
+      "2027-03-09", "2028-02-26", "2029-02-14", "2030-02-04", "2031-01-24",
+      "2032-01-14", "2033-01-02", "2033-12-23", "2034-12-12", "2035-12-01",
+      "2036-11-19", "2037-11-08", "2038-10-29", "2039-10-19"
+    ]
+  },
+  {
+    "name": "Kurban Bayramı", "length": 4, "remembrance": false, "greeting": "Kurban Bayramınız kutlu olsun",
+    "first_days": [
+      "2027-05-16", "2028-05-05", "2029-04-24", "2030-04-13", "2031-04-02",
+      "2032-03-22", "2033-03-11", "2034-03-01", "2035-02-18", "2036-02-07",
+      "2037-01-26", "2038-01-16", "2039-01-05", "2039-12-26"
+    ]
+  }
+]
