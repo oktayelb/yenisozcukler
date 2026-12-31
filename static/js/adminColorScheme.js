@@ -52,7 +52,7 @@ darkSelect.addEventListener('change', showSelection);
 
 previews.forEach(preview => {
     preview.addEventListener('load', () => paintPreview(preview));
-    preview.src = '/';
+    preview.src = '/?kutlama=yok';
 });
 
 startDay.addEventListener('click', openCalendar);

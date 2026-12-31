@@ -10,6 +10,7 @@ from category.models import Category
 from color_schemes.models import ColorScheme
 from color_schemes.presets import DEFAULT_PRESET, PRESETS
 from color_schemes.utils import get_live_scheme
+from kutlak.models import SpecialDaySetting
 from logs.ban_pass import challenge_page
 
 from .helpers import _make_approved_word
@@ -95,7 +96,7 @@ class LiveSchemeTests(TestCase):
 
 class PageColorTests(TestCase):
     def setUp(self):
-        ordinary_day = patch('core.seo.get_special_day', return_value=None)
+        ordinary_day = patch('kutlak.special_days.get_special_day', return_value=None)
         self.get_special_day = ordinary_day.start()
         self.addCleanup(ordinary_day.stop)
         self.word = _make_approved_word()
@@ -125,6 +126,16 @@ class PageColorTests(TestCase):
         response = self.client.get('/')
         self.assertHasColors(response, 'hat', 'hat')
         self.assertNotContains(response, 'special-day')
+
+    def test_only_staff_can_preview_a_special_day(self):
+        self.assertNotContains(self.client.get('/?kutlama=cumhuriyet'), 'special-day')
+
+        self.client.force_login(User.objects.create_superuser(username='yonetici', password='pass123'))
+        self.assertContains(self.client.get('/?kutlama=cumhuriyet'), '/static/kutlak/cumhuriyet/scene.webp')
+        self.get_special_day.return_value = {
+            'slug': 'zafer', 'greeting': 'Zafer Bayramı kutlu olsun', 'paper': '#f5f0e6', 'accent': '#9a3b33',
+        }
+        self.assertNotContains(self.client.get('/?kutlama=yok'), 'special-day')
 
     def test_every_styled_page_carries_the_live_colors(self):
         ColorScheme.objects.create(light_preset='bordo', dark_preset='hat')
@@ -219,3 +230,26 @@ class ColorSchemeAdminTests(TestCase):
         response = self.client.get(reverse('admin:color_schemes_colorscheme_changelist'))
         self.assertContains(response, 'alt="True"', count=1)
         self.assertContains(response, 'Süresiz')
+
+
+class SpecialDayAdminTests(TestCase):
+    def setUp(self):
+        self.client.force_login(User.objects.create_superuser(username='yonetici', password='pass123'))
+        self.url = reverse('admin:kutlak_specialdaysetting_changelist')
+        self.enterContext(patch('kutlak.special_days.timezone.localdate', return_value=date(2027, 5, 19)))
+
+    def test_hidden_day_leaves_its_place_to_the_next_one(self):
+        self.assertContains(self.client.get(self.url), '28 Ekim – 29 Ekim 2027')
+        self.assertContains(self.client.get('/'), '19 Mayıs kutlu olsun')
+
+        rows = list(SpecialDaySetting.objects.all())
+        form = {'form-TOTAL_FORMS': len(rows), 'form-INITIAL_FORMS': len(rows), '_save': 'Kaydet'}
+        for index, row in enumerate(rows):
+            form[f'form-{index}-id'] = row.pk
+            if row.slug != '19-mayis':
+                form[f'form-{index}-is_shown'] = 'on'
+        self.client.post(self.url, form)
+        self.assertContains(self.client.get('/'), 'Kurban Bayramınız kutlu olsun')
+
+        SpecialDaySetting.objects.update(is_shown=False)
+        self.assertNotContains(self.client.get('/'), 'special-day')

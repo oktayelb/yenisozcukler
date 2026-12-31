@@ -9,6 +9,7 @@ INSTALLED_APPS = [
     'accounts',
     'category',
     'color_schemes',
+    'kutlak',
     'words',
     'comments',
     'votes',
