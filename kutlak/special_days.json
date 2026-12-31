@@ -1,5 +1,4 @@
 [
-  {"name": "Yılbaşı", "date": "01-01", "remembrance": false, "greeting": "Yeni yılınız kutlu olsun"},
   {"name": "Dünya Kadınlar Günü", "date": "03-08", "remembrance": false, "greeting": "Dünya Kadınlar Günü kutlu olsun"},
   {"name": "Çanakkale Zaferi ve Şehitleri Anma Günü", "date": "03-18", "remembrance": true, "greeting": "Çanakkale şehitlerini saygıyla anıyoruz"},
   {"name": "Nevruz", "date": "03-21", "remembrance": false, "greeting": "Nevruz kutlu olsun"},
@@ -27,5 +26,6 @@
       "2032-03-22", "2033-03-11", "2034-03-01", "2035-02-18", "2036-02-07",
       "2037-01-26", "2038-01-16", "2039-01-05", "2039-12-26"
     ]
-  }
+  },
+  {"name": "Yılbaşı", "date": "12-31", "length": 3, "remembrance": false, "greeting": "Yeni yılınız kutlu olsun"}
 ]
