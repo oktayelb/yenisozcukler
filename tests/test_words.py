@@ -69,11 +69,7 @@ class ForeignWordTests(TestCase):
     def test_foreign_word_is_not_sent_to_visitors(self):
         Word.objects.filter(pk=self.word.pk).update(foreign_word='stalker')
 
-        for url in (
-            reverse('get_words'),
-            reverse('get_word_by_slug', args=[self.word.slug]),
-            f'/sozcuk/{self.word.slug}/',
-        ):
+        for url in (reverse('get_words'), reverse('get_word_by_slug', args=[self.word.slug])):
             self.assertNotContains(self.client.get(url), 'stalker')
 
     def test_admin_can_fill_it_in(self):

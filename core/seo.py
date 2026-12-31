@@ -97,13 +97,22 @@ def get_sitemap(request):
     )
 
 
-def get_word_meta(word_slug):
-    word = Word.objects.filter(slug=word_slug, status='approved').first()
-    if word is None:
-        return HOME_META
+def get_word_meta(word):
+    title = f'{word.word} - Yeni Sözcükler'
+    search_title = title
+    search_description = word.definition
+    if word.etymology:
+        search_description = f'{word.definition} (Köken: {word.etymology})'
+    if word.foreign_word:
+        search_title = f'{word.foreign_word} Türkçesi: {title}'
+        search_description = (
+            f'{word.foreign_word} kelimesinin önerilen Türkçe karşılığı: {word.word}. {search_description}'
+        )
     return {
-        'title': f'{word.word} - Yeni Sözcükler',
+        'title': title,
         'description': word.definition,
+        'search_title': search_title,
+        'search_description': search_description,
         'type': 'article',
         'url': f'{SITE_URL}/sozcuk/{word.slug}/',
     }
@@ -154,9 +163,10 @@ def show_word(request, word_slug):
             slug=word_slug,
             status='approved'
         )
-        response = render(request, 'word_detail.html', {'word': word})
+        response = render(request, 'word_detail.html', {'page_meta': get_word_meta(word), 'word': word})
     else:
-        response = render_app(request, get_word_meta(word_slug))
+        word = Word.objects.filter(slug=word_slug, status='approved').first()
+        response = render_app(request, get_word_meta(word) if word else HOME_META)
 
     response['Vary'] = 'User-Agent'
     return response
