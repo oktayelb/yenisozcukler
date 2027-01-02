@@ -1,4 +1,5 @@
 import json
+from datetime import date
 from unittest.mock import patch
 
 from django.contrib.auth.hashers import make_password
@@ -7,6 +8,7 @@ from django.core.cache import cache
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
+from accounts.legal_texts import must_accept_legal_texts
 from accounts.serializers import AuthSerializer
 
 from .helpers import _make_approved_word, _turnstile_fail, _turnstile_ok
@@ -14,7 +16,7 @@ from .helpers import _make_approved_word, _turnstile_fail, _turnstile_ok
 
 class AuthSerializerTests(TestCase):
     def test_valid_data(self):
-        s = AuthSerializer(data={'username': 'alice', 'password': 'pass123', 'cf_turnstile_response': 'tok'})
+        s = AuthSerializer(data={'username': 'alice', 'password': 'pass123', 'accepted_legal_texts': True})
         self.assertTrue(s.is_valid(), s.errors)
 
     def test_password_too_short(self):
@@ -28,7 +30,7 @@ class AuthSerializerTests(TestCase):
         self.assertIn('password', s.errors)
 
     def test_password_exactly_60_chars(self):
-        s = AuthSerializer(data={'username': 'alice', 'password': 'a' * 60, 'cf_turnstile_response': 'tok'})
+        s = AuthSerializer(data={'username': 'alice', 'password': 'a' * 60, 'accepted_legal_texts': True})
         self.assertTrue(s.is_valid(), s.errors)
 
     def test_username_too_long(self):
@@ -53,18 +55,32 @@ class RegisterViewTests(TestCase):
     def test_register_creates_user_and_logs_in(self, _mock):
         resp = self.client.post(
             reverse('register'),
-            data=json.dumps({'username': 'newuser', 'password': 'Gecerli-Parola-42', 'cf_turnstile_response': 'tok'}),
+            data=json.dumps({
+                'username': 'newuser', 'password': 'Gecerli-Parola-42',
+                'accepted_legal_texts': True, 'cf_turnstile_response': 'tok',
+            }),
             content_type='application/json',
         )
         self.assertEqual(resp.status_code, 201)
-        self.assertTrue(User.objects.filter(username='newuser').exists())
+        self.assertFalse(must_accept_legal_texts(User.objects.get(username='newuser')))
+
+    @patch('core.turnstile.http_requests.post', side_effect=_turnstile_ok)
+    def test_register_without_accepting_the_legal_texts(self, _mock):
+        resp = self.client.post(
+            reverse('register'),
+            data=json.dumps({'username': 'newuser', 'password': 'Gecerli-Parola-42', 'cf_turnstile_response': 'tok'}),
+            content_type='application/json',
+        )
+        self.assertEqual(resp.status_code, 400)
+        self.assertIn('yasal metinleri', resp.json()['error'])
+        self.assertFalse(User.objects.filter(username='newuser').exists())
 
     @patch('core.turnstile.http_requests.post', side_effect=_turnstile_ok)
     def test_register_duplicate_username(self, _mock):
         User.objects.create_user(username='existing', password='pass123')
         resp = self.client.post(
             reverse('register'),
-            data=json.dumps({'username': 'existing', 'password': 'pass123', 'cf_turnstile_response': 'tok'}),
+            data=json.dumps({'username': 'existing', 'password': 'pass123', 'accepted_legal_texts': True, 'cf_turnstile_response': 'tok'}),
             content_type='application/json',
         )
         self.assertEqual(resp.status_code, 400)
@@ -74,7 +90,7 @@ class RegisterViewTests(TestCase):
         User.objects.create_user(username='Alice', password='pass123')
         resp = self.client.post(
             reverse('register'),
-            data=json.dumps({'username': 'alice', 'password': 'pass123', 'cf_turnstile_response': 'tok'}),
+            data=json.dumps({'username': 'alice', 'password': 'pass123', 'accepted_legal_texts': True, 'cf_turnstile_response': 'tok'}),
             content_type='application/json',
         )
         self.assertEqual(resp.status_code, 400)
@@ -88,6 +104,46 @@ class RegisterViewTests(TestCase):
         )
         self.assertEqual(resp.status_code, 400)
         self.assertFalse(User.objects.filter(username='user2').exists())
+
+@override_settings(RATELIMIT_ENABLE=False)
+class LegalTextsUpdateTests(TestCase):
+
+    def setUp(self):
+        self.user = User.objects.create_user(username='uye', password='pass123')
+
+    def assertUpdateWindow(self, is_shown):
+        for path in ('/', '/sozcuk/olmayan-sozcuk/'):
+            page = self.client.get(path).content.decode()
+            self.assertEqual('id="legalTextsUpdateModal"' in page, is_shown, path)
+
+    def test_visitor_does_not_see_the_window(self):
+        self.assertUpdateWindow(False)
+
+    def test_member_sees_the_window_until_accepting(self):
+        self.client.force_login(self.user)
+        self.assertUpdateWindow(True)
+
+        for _ in range(2):
+            self.assertEqual(self.client.post(reverse('accept_legal_texts')).status_code, 200)
+
+        self.assertUpdateWindow(False)
+        self.assertEqual(self.user.legal_texts_acceptances.count(), 1)
+
+    def test_window_returns_after_the_next_update(self):
+        self.client.force_login(self.user)
+        self.client.post(reverse('accept_legal_texts'))
+
+        with patch('accounts.legal_texts.LEGAL_TEXTS_UPDATED_ON', date(2030, 5, 6)):
+            self.assertUpdateWindow(True)
+            self.assertContains(self.client.get('/'), 'Son güncelleme: 6 Mayıs 2030')
+            self.client.post(reverse('accept_legal_texts'))
+            self.assertUpdateWindow(False)
+
+        self.assertEqual(self.user.legal_texts_acceptances.count(), 2)
+
+    def test_visitor_cannot_accept(self):
+        self.assertEqual(self.client.post(reverse('accept_legal_texts')).status_code, 403)
+
 
 @override_settings(RATELIMIT_ENABLE=False)
 class LoginViewTests(TestCase):

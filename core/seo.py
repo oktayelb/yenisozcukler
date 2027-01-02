@@ -2,6 +2,7 @@ from django.shortcuts import get_object_or_404, render
 from django.http import HttpResponse, HttpResponseNotFound
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 
+from accounts import legal_texts
 from category.models import Category
 from kutlak.special_days import choose_special_day
 from share_cards.links import get_preview_card_path
@@ -135,7 +136,12 @@ def get_category_meta(category_slug):
 
 
 def render_app(request, page_meta):
-    return render(request, 'index.html', {'page_meta': page_meta, 'special_day': choose_special_day(request)})
+    return render(request, 'index.html', {
+        'page_meta': page_meta,
+        'special_day': choose_special_day(request),
+        'legal_texts_updated_on': legal_texts.LEGAL_TEXTS_UPDATED_ON,
+        'must_accept_legal_texts': legal_texts.must_accept_legal_texts(request.user),
+    })
 
 
 @xframe_options_sameorigin

@@ -15,6 +15,7 @@ class ActivityLog(models.Model):
         ('logout', 'Çıkış'),
         ('register', 'Kayıt'),
         ('register_failed', 'Başarısız kayıt'),
+        ('legal_accept', 'Yasal metin onayı'),
         ('word_add', 'Sözcük ekleme'),
         ('turnstile_check', 'Robot doğrulaması'),
         ('comment_add', 'Yorum ekleme'),

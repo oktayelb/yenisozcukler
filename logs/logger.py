@@ -6,6 +6,7 @@ URL_ACTION_MAP = {
     'login': 'login',
     'register': 'register',
     'logout': 'logout',
+    'accept_legal_texts': 'legal_accept',
     'add_word': 'word_add',
     'check_turnstile': 'turnstile_check',
     'add_comment': 'comment_add',

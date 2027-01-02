@@ -16,17 +16,24 @@
             <div class="about-text">
                 <div class="about-section-title">Görevimiz</div>
                 <p>
-                    Amacımız, dilimizin zenginliklerini korumak ve modern ya da eski alıntı sözcükler yerine yeni türetilen Türkçe sözcükleri modern bir platformda toplamaktır.
+                    Amacımız, dilimizin zenginliklerini korumak ve modern ya da eski alıntı sözcükler yerine yeni
+                    türetilen Türkçe sözcükleri modern bir platformda toplamaktır.
                 </p>
                 <div class="about-section-title">Nedenimiz</div>
                 <p>
-                    Yüzyıllar öncesinde yaşanan alıntı sözcük modası, günümüzde de yaşanıyor, ancak yaşanırken kimse farkında olamıyor.
-                    Bu nedenle bu siteyi kurarak gelecek nesillere, yaşayan ve sürekli gelişen bir Türkçe sözlük mirası bırakmayı hedefliyoruz.
+                    Yüzyıllar öncesinde yaşanan alıntı sözcük modası, günümüzde de yaşanıyor, ancak yaşanırken kimse
+                    farkında olamıyor. Bu nedenle bu siteyi kurarak gelecek nesillere, yaşayan ve sürekli gelişen bir
+                    Türkçe sözlük mirası bırakmayı hedefliyoruz.
                 </p>
                 <div class="about-section-title">Nasıl Çalışır?</div>
                 <p>
                     Sözcüklerinizi "Katkıda Bulun" formunu kullanarak ekleyebilirsiniz.
                     Sözcüklerin üstüne dokunarak yorum bırakmayı unutmayın!
+                </p>
+                <div class="about-section-title">Gönderdiğiniz Sözcükler</div>
+                <p>
+                    Yeni Sözcükler kâr amacı gütmez. Gönderdiğiniz sözcük ve cümleler Yeni Sözcükler'e ait olur;
+                    kullanıcı adınızla birlikte sosyal medya hesaplarımızda paylaşılabilir.
                 </p>
                 <div class="about-section-title">Teşekkürler</div>
                 <p>
@@ -71,6 +78,7 @@
                 teknik kayıtlara, kullanıcı içeriklerine ve site kullanımına ilişkin temel hukuki bilgilendirmeleri
                 yer almaktadır.
             </p>
+            <p>Son güncelleme: {{ legal_texts_updated_on|date:"j F Y" }}</p>
 
             <div class="about-text">
                 <div class="about-section-title">KVKK Aydınlatma Metni</div>
@@ -92,7 +100,7 @@
                     Site kapsamında aşağıdaki kişisel veriler, ilgili işlemin niteliğine göre işlenebilir:
                 </p>
                 <ul>
-                    <li>Üyelik bilgileri: kullanıcı adı, şifre özeti, üyelik tarihi ve oturum bilgileri.</li>
+                    <li>Üyelik bilgileri: kullanıcı adı, şifre özeti, üyelik tarihi, yasal metinleri kabul tarihi ve oturum bilgileri.</li>
                     <li>İçerik bilgileri: kullanıcı tarafından gönderilen sözcük, tanım, köken bilgisi, örnek cümle, kategori seçimi ve yorum.</li>
                     <li>Etkileşim bilgileri: beğeni veya beğenmeme tercihleri, puanlar, bildirimler, bildirim okundu bilgisi ve işlem zamanları.</li>
                     <li>Teknik bilgiler: IP adresi, güvenlik ve hız sınırı kayıtları, oturum ve CSRF çerezleri, tarayıcı tarafından iletilen sınırlı istek bilgileri.</li>
@@ -102,9 +110,10 @@
                 <div class="about-section-title">Kişisel Verilerin İşlenme Amaçları</div>
                 <p>
                     Kişisel verileriniz; kullanıcı hesabı oluşturmak ve oturum yönetimini sağlamak, sözcük ve yorum
-                    gönderimlerini yayınlamak veya moderasyona almak, oy verme ve bildirim özelliklerini işletmek,
-                    kötüye kullanım, spam ve yetkisiz erişim girişimlerini önlemek, site güvenliğini sağlamak,
-                    kullanıcı taleplerini değerlendirmek ve yasal yükümlülükleri yerine getirmek amaçlarıyla işlenir.
+                    gönderimlerini yayınlamak veya moderasyona almak, yayına alınan sözcükleri sosyal medya
+                    hesaplarımızda tanıtmak, oy verme ve bildirim özelliklerini işletmek, kötüye kullanım, spam ve
+                    yetkisiz erişim girişimlerini önlemek, site güvenliğini sağlamak, kullanıcı taleplerini
+                    değerlendirmek ve yasal yükümlülükleri yerine getirmek amaçlarıyla işlenir.
                 </p>
 
                 <div class="about-section-title">Toplama Yöntemi ve Hukuki Sebep</div>
@@ -129,14 +138,16 @@
 
                 <div class="about-section-title">Kişisel Verilerin Aktarılması</div>
                 <p>
-                    Yayına alınan sözcük, yorum, kullanıcı adı veya takma ad gibi içerikler
-                    diğer kullanıcılar ve site ziyaretçileri tarafından görülebilir. Kişisel verileriniz ayrıca
+                    Yayına alınan sözcük, yorum, kullanıcı adı veya takma ad gibi içerikler diğer kullanıcılar ve site
+                    ziyaretçileri tarafından görülebilir. Yayına alınan sözcükler, ekleyenin kullanıcı adıyla birlikte
+                    Yeni Sözcükler'in sosyal medya hesaplarında paylaşılabilir; bu durumda kullanıcı adı ilgili sosyal
+                    medya hizmetlerinin yurt dışındaki sunucularına aktarılabilir. Kişisel verileriniz ayrıca
                     barındırma, güvenlik ve doğrulama hizmetlerinin sağlanması için hizmet alınan teknik
-                    sağlayıcılara, kanunen yetkili kamu kurum ve kuruluşlarına ve hukuki süreçlerin yürütülmesi
-                    için gerekli kişilerle sınırlı olarak aktarılabilir. Cloudflare Turnstile gibi güvenlik ve
-                    doğrulama hizmetleri kapsamında IP adresi ve benzeri teknik veriler, hizmet sağlayıcının
-                    yurt dışındaki sunucularına aktarılabilir. Bu aktarım, site güvenliğinin sağlanması, kötüye
-                    kullanımın önlenmesi ve formların korunması amaçlarıyla sınırlıdır.
+                    sağlayıcılara, kanunen yetkili kamu kurum ve kuruluşlarına ve hukuki süreçlerin yürütülmesi için
+                    gerekli kişilerle sınırlı olarak aktarılabilir. Cloudflare Turnstile gibi güvenlik ve doğrulama
+                    hizmetleri kapsamında IP adresi ve benzeri teknik veriler, hizmet sağlayıcının yurt dışındaki
+                    sunucularına aktarılabilir. Bu aktarım, site güvenliğinin sağlanması, kötüye kullanımın önlenmesi
+                    ve formların korunması amaçlarıyla sınırlıdır.
                 </p>
 
                 <div class="about-section-title">Saklama Süresi</div>
@@ -174,10 +185,10 @@
                 <div class="about-section-title">Gizlilik Politikası</div>
                 <p>
                     Yeni Sözcükler, kullanıcıların kişisel verilerini yalnızca sitenin temel işlevlerini sunmak,
-                    kullanıcı hesabı ve oturum yönetimini sağlamak, kullanıcı katkılarını yayınlamak veya
-                    moderasyona almak, oy verme ve bildirim özelliklerini işletmek, güvenliği sağlamak ve yasal
-                    yükümlülükleri yerine getirmek için işler. Site, reklam veya davranışsal hedefleme amacıyla
-                    kullanıcı profili oluşturmaz.
+                    kullanıcı hesabı ve oturum yönetimini sağlamak, kullanıcı katkılarını yayınlamak veya moderasyona
+                    almak, yayına alınan sözcükleri sosyal medya hesaplarımızda tanıtmak, oy verme ve bildirim
+                    özelliklerini işletmek, güvenliği sağlamak ve yasal yükümlülükleri yerine getirmek için işler.
+                    Site, reklam veya davranışsal hedefleme amacıyla kullanıcı profili oluşturmaz.
                 </p>
                 <p>
                     Kişisel veriler, yetkisiz erişimi ve kötüye kullanımı önlemeye yönelik makul teknik ve idari
@@ -214,6 +225,12 @@
                     parçası olarak kamuya açık şekilde görüntülenebilir. Site yönetimi; güvenlik, moderasyon,
                     hukuki yükümlülükler ve hizmetin sürekliliği amacıyla içerikleri inceleme, reddetme, yayından
                     kaldırma veya anonimleştirme hakkını saklı tutar.
+                </p>
+                <p>
+                    Kullanıcının gönderdiği sözcük, tanım, köken bilgisi ve örnek cümleler Yeni Sözcükler'e ait
+                    olur. Kullanıcı; bu içeriklerin sitede ve Yeni Sözcükler'in sosyal medya hesaplarında süresiz ve
+                    ücretsiz olarak yayımlanmasına, bu amaçla düzenlenmesine, görsel ve videoya dönüştürülmesine
+                    izin verir. Bu paylaşımlarda sözcüğü ekleyenin kullanıcı adı gösterilebilir.
                 </p>
 
                 <div class="about-section-title">Açık Rıza Hakkında Bilgilendirme</div>
@@ -256,6 +273,14 @@
             <div class="form-group" id="confirmPassGroup" style="display: none;">
                 <label>Şifre (Tekrar)</label>
                 <input type="password" id="authPasswordConfirm" maxlength="60" placeholder="••••••" autocomplete="new-password">
+            </div>
+
+            <div class="legal-texts-consent" id="legalTextsGroup" style="display: none;">
+                <input type="checkbox" id="authLegalTexts">
+                <span>
+                    <button type="button" class="legal-texts-link">Yasal metinleri</button>
+                    <label for="authLegalTexts">okudum ve kabul ediyorum.</label>
+                </span>
             </div>
 
             <div class="cf-turnstile" id="authFormTurnstile" data-sitekey="0x4AAAAAACKXoAcWo8k1VLPm" data-theme="auto" data-callback="turnstileSolved"></div>

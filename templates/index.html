@@ -216,6 +216,7 @@
     {% include 'partials/modals_auth.html' %}
     {% include 'partials/modals_user.html' %}
     {% include 'partials/modals_share.html' %}
+    {% if must_accept_legal_texts %}{% include 'partials/modal_legal_texts_update.html' %}{% endif %}
 {% endblock %}
 
 {% block scripts %}

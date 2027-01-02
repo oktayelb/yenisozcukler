@@ -19,6 +19,7 @@ from core.text import turkish_lower
 from core.http import universal_rate_key, login_username_key
 from core.turnstile import passed_turnstile
 from logs.logger import log_activity
+from .legal_texts import record_acceptance
 from .serializers import AuthSerializer, ChangeUsernameSerializer
 
 logger = logging.getLogger(__name__)
@@ -83,6 +84,7 @@ def register(request):
         try:
             with transaction.atomic():
                 user = User.objects.create_user(username=username, password=password)
+                record_acceptance(user)
                 auth.login(request, user)
                 return Response({'success': True, 'username': user.username, 'message': 'Kayıt başarılı.'}, status=201)
         except IntegrityError:
@@ -103,6 +105,12 @@ def register(request):
 def logout(request):
     log_activity(request, user=request.user)
     auth.logout(request)
+    return Response({'success': True})
+
+@ratelimit(key=universal_rate_key, rate='20/h', method='POST')
+@api_view(['POST'])
+def accept_legal_texts(request):
+    record_acceptance(request.user)
     return Response({'success': True})
 
 @ratelimit(key='ip', rate='300/m', method='GET')

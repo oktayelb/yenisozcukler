@@ -1,0 +1,15 @@
+<div id="legalTextsUpdateModal" class="auth-overlay show" role="dialog" aria-modal="true" aria-labelledby="legalTextsUpdateTitle">
+    <div class="auth-box">
+        <div class="auth-header">
+            <h2 id="legalTextsUpdateTitle">Yasal Metin Güncellemesi</h2>
+            <p>
+                Yasal metinlerimizin son güncellemesi: {{ legal_texts_updated_on|date:"j F Y" }}. Hesabınızla devam
+                etmek için güncel <button type="button" class="legal-texts-link">yasal metinleri</button> okuyup kabul
+                etmeniz gerekiyor.
+            </p>
+        </div>
+        <p id="legalTextsErrorMsg" class="legal-texts-error"></p>
+        <button class="auth-submit-btn" id="acceptLegalTextsBtn">Evet, okudum ve kabul ediyorum</button>
+        <button class="legal-texts-decline" id="declineLegalTextsBtn">Kabul etmiyorum, çıkış yap</button>
+    </div>
+</div>

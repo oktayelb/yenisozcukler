@@ -41,6 +41,10 @@ Düğmeler çalışmazsa `https://api.telegram.org/bot<TOKEN>/getWebhookInfo` ad
 
 `DEBUG` açıkken mesaj gönderilmez; düğmeler her zaman canlı siteye bağlıdır.
 
+## Yasal metinleri güncelleme
+
+Metinler `templates/partials/modals_auth.html` içindedir. Değiştirdiğinizde `accounts/legal_texts.py` dosyasındaki `LEGAL_TEXTS_UPDATED_ON` tarihini de güncelleyin. Böylece her üye siteyi ilk açışında yeni metni onaylar.
+
 ## Tavsiyeleriniz 
 
 Sitenin UI ve UX kısmının büyük gelişime ihtiyacı var. Bu konuda bir fikriniz varsa lütfen paylaşınız.

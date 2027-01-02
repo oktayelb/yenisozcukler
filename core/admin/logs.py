@@ -23,6 +23,7 @@ ACTION_COLORS = {
     'blocked': '#b71c1c',
     'ban_pass': '#558b2f',
     'ban_pass_failed': '#c62828',
+    'legal_accept': '#1565c0',
     'word_add': '#6a1b9a',
     'turnstile_check': '#8e24aa',
     'comment_add': '#00838f',

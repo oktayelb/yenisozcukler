@@ -8,6 +8,7 @@ class AuthSerializer(serializers.Serializer):
 
     username = serializers.CharField(max_length=30)
     password = serializers.CharField(min_length=6, max_length=60, write_only=True)
+    accepted_legal_texts = serializers.BooleanField(default=False)
 
     def validate_username(self, value):
         value = clean_username(value)
@@ -15,6 +16,11 @@ class AuthSerializer(serializers.Serializer):
         if value == 'anonim':
             raise serializers.ValidationError("Bu kullanıcı adı sistem tarafından ayrılmıştır, alınamaz.")
 
+        return value
+
+    def validate_accepted_legal_texts(self, value):
+        if not value:
+            raise serializers.ValidationError("Kayıt olmak için yasal metinleri kabul etmelisiniz.")
         return value
 
 class ChangeUsernameSerializer(serializers.Serializer):

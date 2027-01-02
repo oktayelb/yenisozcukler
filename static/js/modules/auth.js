@@ -27,6 +27,7 @@ export function toggleAuthMode(mode) {
     const tabLogin = document.getElementById('tabLogin');
     const tabRegister = document.getElementById('tabRegister');
     const confirmGroup = document.getElementById('confirmPassGroup');
+    const legalTextsGroup = document.getElementById('legalTextsGroup');
     const subtitle = document.getElementById('authSubtitle');
     const btn = document.getElementById('authSubmitBtn');
     const errorMsg = document.getElementById('authErrorMsg');
@@ -38,6 +39,7 @@ export function toggleAuthMode(mode) {
         if (tabRegister) tabRegister.classList.remove('active');
 
         if (confirmGroup) confirmGroup.style.display = 'none';
+        if (legalTextsGroup) legalTextsGroup.style.display = 'none';
         if (subtitle) subtitle.innerText = "Sözcüklerine adını eklemek ve oy vermek için giriş yap.";
         if (btn) btn.innerText = "Giriş Yap";
     } else {
@@ -45,6 +47,7 @@ export function toggleAuthMode(mode) {
         if (tabLogin) tabLogin.classList.remove('active');
 
         if (confirmGroup) confirmGroup.style.display = 'block';
+        if (legalTextsGroup) legalTextsGroup.style.display = 'flex';
         if (subtitle) subtitle.innerText = "Yeni bir hesap oluştur ve aramıza katıl!";
         if (btn) btn.innerText = "Kayıt Ol";
     }
@@ -94,6 +97,7 @@ export function handleAuthSubmit() {
     const u = document.getElementById('authUsername').value.trim();
     const p = document.getElementById('authPassword').value.trim();
     const pConfirm = document.getElementById('authPasswordConfirm').value.trim();
+    const acceptedLegalTexts = document.getElementById('authLegalTexts').checked;
     const t = getTurnstileToken('authForm');
     const err = document.getElementById('authErrorMsg');
     const btn = document.getElementById('authSubmitBtn');
@@ -128,6 +132,10 @@ export function handleAuthSubmit() {
             if (err) { err.innerText = "Şifreler eşleşmiyor."; err.style.display = 'block'; }
             return;
         }
+        if (!acceptedLegalTexts) {
+            if (err) { err.innerText = "Kayıt olmak için yasal metinleri kabul etmelisiniz."; err.style.display = 'block'; }
+            return;
+        }
     }
 
     if (!t && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
@@ -144,6 +152,7 @@ export function handleAuthSubmit() {
     .then(() => apiRequest(endpoint, 'POST', {
         username: u,
         password: p,
+        accepted_legal_texts: acceptedLegalTexts,
         cf_turnstile_response: t
     }))
     .then(data => {

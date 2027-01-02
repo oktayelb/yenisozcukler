@@ -249,7 +249,7 @@ class ActivityLogAttributionTests(TestCase):
         with mock.patch('accounts.views.passed_turnstile', return_value=True):
             response = self.client.post(
                 '/api/register',
-                data={'username': 'yenikullanici', 'password': self.PASSWORD},
+                data={'username': 'yenikullanici', 'password': self.PASSWORD, 'accepted_legal_texts': True},
                 content_type='application/json',
             )
         self.assertEqual(response.status_code, 201)

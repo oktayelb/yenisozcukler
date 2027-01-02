@@ -6,6 +6,7 @@ import { setupHeaderMenu } from './modules/headerMenu.js';
 import { setupRandomWord } from './modules/randomWord.js';
 import { closeAuthModal, showAboutInfo, closeAboutInfo, showKvkkInfo, closeKvkkInfo, showContactInfo, closeContactInfo, closeProfileModal, closeEditProfileModal, closeMyWordsModal } from './modules/modal.js';
 import { toggleAuthMode, setupAuthTriggers, handleAuthSubmit, handleLogout, openAuthModal } from './modules/auth.js';
+import { setupLegalTexts } from './modules/legalTexts.js';
 import { fetchCategories } from './modules/categories.js';
 import { fetchWords, clearCategoryFilter, loadMoreWords, executeSearch, focusContributionForm } from './modules/feed.js';
 import { toggleContributionForm, initTopAppBar, handleWordSubmit, initContributionDraft, initWordTurnstileCheck } from './modules/form.js';
@@ -25,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setupAllEventListeners();
 
     setupAuthTriggers();
+    setupLegalTexts();
     setupSortBar();
     setupTheme();
     setupHeaderMenu();
